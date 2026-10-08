@@ -110,7 +110,7 @@ const getWeather = async (latLon, haveDataCallback) => {
 	}
 
 	// pick the geocoding result closest to the coordinates we have weather for. Several places
-	// share names (Naples, Lincoln, Moreira...), and a lookup can also return nothing at all
+	// share names (Naples, Lincoln, Springfield...), and a lookup can also return nothing at all
 	// (e.g. a GPS query such as "38.7223, -9.1393"), so fall back to Open-Meteo's own timezone.
 	const results = locality?.results ?? [];
 	const distanceTo = (result) => Math.abs(result.latitude - latLon.lat) + Math.abs(result.longitude - latLon.lon);
