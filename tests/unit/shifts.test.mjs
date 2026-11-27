@@ -116,3 +116,9 @@ test('shiftSoon: a night shift over midnight counts from the evening before', ()
 	assert.equal(shiftSoon([night], at('2026-11-07T19:30')), true);
 	assert.equal(shiftSoon([night], at('2026-11-07T23:00')), false);
 });
+
+test('gateStaff: the partner comes after the owner, also in capitals', () => {
+	assert.deepEqual(gateStaff(['ANA M', 'SARA S', 'NUNO P'], 'NUNO P', nice, 'Sara S'), ['NUNO P', 'SARA S', 'Ana M']);
+	assert.deepEqual(gateStaff(['ANA M', 'SARA S'], 'NUNO P', nice, 'SARA S'), ['SARA S', 'Ana M']);
+	assert.deepEqual(gateStaff(['ANA M', 'SARA S'], 'NUNO P', nice, ''), ['Ana M', 'Sara S']);
+});
