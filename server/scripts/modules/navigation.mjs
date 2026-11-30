@@ -28,8 +28,8 @@ const DEFAULT_ORDER = [
 	'travel', 'regional-forecast', 'extended-forecast', 'almanac',
 	'radar', 'pollen', 'work-schedule',
 	'departures', 'cancellations', 'overhead', 'metar',
-	'news', 'f1-last-race', 'f1-photo', 'f1-grid', 'f1-telemetry',
-	'f1-standings', 'f1-next-race', 'f1-jet',
+	'news', 'f1-last-race', 'f1-grid', 'f1-telemetry',
+	'f1-standings', 'f1-next-race', 'f1-jet', 'f1-photo',
 	'plex', 'plex-now', 'status', 'gta',
 ];
 
