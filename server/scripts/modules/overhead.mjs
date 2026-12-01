@@ -65,6 +65,9 @@ const airlineCode = (callsign) => {
 // (letters in it, like RYR10UB, or no airline known) show the callsign instead
 // Lufthansa aircraft (DLH, and CityLine as DLH) keep the plane picture in its own colours
 const isLufthansa = (ac) => airlineCode(ac.callsign) === 'DLH';
+// the group's aircraft (the airlines of the Departures screen, as OVERHEAD_GROUP on the Pi): stand out on the airport plan
+const GROUP_CALLSIGNS = ['DLH', 'CLH', 'SWR', 'AUA', 'OCN', 'BEL', 'DLA', 'EWG', 'EDW'];
+const isGroup = (ac) => Boolean(ac.parked || ac.groupStand) || GROUP_CALLSIGNS.includes((ac.callsign ?? '').slice(0, 3));
 const flightText = (ac) => ac.flight ?? ac.callsign;
 const routeText = (ac) => (ac.from?.iata && ac.to?.iata ? `${ac.from.iata}-${ac.to.iata}` : '');
 
@@ -314,24 +317,27 @@ class Overhead extends WeatherDisplay {
 
 		// aircraft: arrow in the direction it points; flight number, and under it the stand or taxiway it is on
 		const LABEL_W = 70;
-		// every arrow is kept clear first, so no label covers another aircraft
-		this.onAirport.forEach((ac) => {
+		// the group's aircraft first, so their labels get the free spots
+		const onAirport = [...this.onAirport].sort((a, b) => isGroup(b) - isGroup(a));
+		// every arrow is kept clear first, so no label covers another aircraft (the group's have a ring around them)
+		onAirport.forEach((ac) => {
 			const p = project(ac.lat, ac.lon);
-			taken.push([p.x - 8, p.y - 10, 16, 20]);
+			taken.push(isGroup(ac) ? [p.x - 17, p.y - 17, 34, 34] : [p.x - 8, p.y - 10, 16, 20]);
 		});
-		const targets = this.onAirport.map((ac) => {
+		const targets = onAirport.map((ac) => {
 			const p = project(ac.lat, ac.lon);
+			const gap = isGroup(ac) ? 18 : 9;
 			let where = '';
 			if (ac.parked) where = ac.stand ?? '';
 			else if (ac.ground) where = whereOnGround(this.airport, ac);
 			const h = where ? 30 : 16;
-			const spot = [[9, -8], [-9 - LABEL_W, -8], [9, -h], [-9 - LABEL_W, -h], [9, 2], [-9 - LABEL_W, 2]]
+			const spot = [[gap, -8], [-gap - LABEL_W, -8], [gap, -h], [-gap - LABEL_W, -h], [gap, 2], [-gap - LABEL_W, 2]]
 				.map(([dx, dy]) => [p.x + dx, p.y + dy]).find(([x, y]) => free(x, y, LABEL_W, h));
 			if (spot) taken.push([...spot, LABEL_W, h]);
 			const side = spot && spot[0] < p.x ? 'left' : 'right';
 			const label = spot ? `<div class="label ${side}" style="left:${spot[0] - p.x}px; top:${spot[1] - p.y}px">`
 				+ `${escapeHtml(flightText(ac))}${where ? `<div class="where">${escapeHtml(where)}</div>` : ''}</div>` : '';
-			return `<div class="target${ac.ground ? '' : ' moving'}${ac.parked ? ' parked' : ''}" style="left:${p.x}px; top:${p.y}px">
+			return `<div class="target${ac.ground ? '' : ' moving'}${ac.parked ? ' parked' : ''}${isGroup(ac) ? ' group' : ''}" style="left:${p.x}px; top:${p.y}px">
 				<div class="plane${isLufthansa(ac) ? ' lh' : ''}" style="transform: rotate(${(Number(ac.track) || 0) + turn}deg)"></div>${label}</div>`;
 		});
 
