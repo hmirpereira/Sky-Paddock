@@ -509,6 +509,78 @@
 						text-align: right;
 					}
 				}
+
+				// the other aircraft step back a little, so the group's stand out
+				&:not(.group) {
+					.plane {
+						opacity: 0.7;
+					}
+
+					.label {
+						color: #b8c4d9;
+					}
+				}
+
+				// the group's aircraft: bigger, on a dark disc with an orange ring, the label on a dark box
+				// (transponder off: the ring dashed, the plane and the text grey)
+				&.group {
+					z-index: 2;
+
+					&::before {
+						content: '';
+						position: absolute;
+						left: -17px;
+						top: -17px;
+						width: 34px;
+						height: 34px;
+						box-sizing: border-box;
+						border: 2px solid av.$av-yellow;
+						border-radius: 50%;
+						background: rgba(0, 0, 0, 0.6);
+					}
+
+					.plane {
+						left: -14px;
+						top: -14px;
+						width: 28px;
+						height: 28px;
+						opacity: 1;
+					}
+
+					.plane:not(.lh) {
+						background-color: white;
+					}
+
+					.label {
+						box-sizing: border-box;
+						padding: 0 3px;
+						background: rgba(0, 0, 0, 0.7);
+						color: av.$av-yellow;
+
+						.where {
+							color: white;
+						}
+					}
+
+					&.parked {
+						&::before {
+							border-style: dashed;
+						}
+
+						.plane {
+							opacity: 0.8;
+						}
+
+						.plane:not(.lh) {
+							background-color: #8a93a6;
+						}
+
+						.label,
+						.label .where {
+							color: #b8c4d9;
+						}
+					}
+				}
 			}
 
 			// taxiway letters like the signs (yellow on black), stand numbers small
