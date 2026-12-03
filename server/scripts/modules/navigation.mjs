@@ -30,7 +30,7 @@ const DEFAULT_ORDER = [
 	'departures', 'cancellations', 'overhead', 'metar',
 	'news', 'f1-last-race', 'f1-grid', 'f1-telemetry',
 	'f1-standings', 'f1-next-race', 'f1-jet', 'f1-photo',
-	'plex', 'plex-now', 'status', 'gta',
+	'plex', 'plex-now', 'status',
 ];
 
 // The owner can change the order with the setting screenOrder (settings-screenOrder-text in the address: ids with commas, for example
@@ -408,10 +408,9 @@ const DISPLAY_GROUPS = [
 	{ title: 'Media', ids: ['plex', 'plex-now'] },
 	{ title: 'Formula 1', ids: ['f1-last-race', 'f1-photo', 'f1-grid', 'f1-telemetry', 'f1-standings', 'f1-next-race', 'f1-jet'] },
 	{ title: 'Debug', ids: ['status'] },
-	{ title: 'Games', ids: ['gta'] },
 ];
 // the only screens listed on the site are the weather ones (the airport's METAR is weather too). The others (aviation traffic,
-// personal, news, media, Formula 1, debug, games) are turned on and off in the TV address
+// personal, news, media, Formula 1, debug) are turned on and off in the TV address
 const listedOnSite = (id) => id === 'metar' || !DISPLAY_GROUPS.some((g) => g.ids?.includes(id));
 
 const generateCheckboxes = () => {

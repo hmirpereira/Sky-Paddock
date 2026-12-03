@@ -363,7 +363,7 @@ test('the owner settings are not shown but are read from the address', async ({ 
 	await expect(page.locator('#settings-debugMode-checkbox')).toHaveCount(0);
 	await expect(page.locator('#settings-personalSchedule-select')).toHaveCount(0);
 	// only the weather screens are listed, but the page still builds the address from the checkboxes of all of them
-	await Promise.all(['departures', 'f1-grid', 'news', 'gta'].map(async (id) => {
+	await Promise.all(['departures', 'f1-grid', 'news'].map(async (id) => {
 		await expect(page.locator(`#${id}-checkbox`)).toBeHidden();
 		await expect(page.locator(`#${id}-checkbox`)).toHaveCount(1);
 	}));
