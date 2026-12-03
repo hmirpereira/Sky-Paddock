@@ -272,44 +272,6 @@ const f1photo = (now) => ({
 	error: null,
 });
 
-// made-up projects (no real names), in the shape of the Pi's gta.json
-const gta = (now) => {
-	const project = (name, score, fps, story, gpu, stars, commits) => ({
-		name,
-		score,
-		stage: 'Playable',
-		fps,
-		ladder: [1, 1, 1, 1, 1],
-		tracks: {
-			story, render: 0.7, perf: Math.min(1, fps / 30), stability: 0.8,
-		},
-		gpu,
-		stars,
-		commits,
-	});
-	const day = 24 * HOUR;
-	return {
-		updated: iso(now - HOUR),
-		exe: { status: 'released', releasedAt: iso(now - 3 * day) },
-		tracked: 12,
-		leaders: [
-			project('Project One', 91.3, 22, 0.8, ['AMD'], 2071, 100),
-			project('Project Two', 89.6, 25, 0.8, [], null, null),
-			project('Project Three', 87.1, 16, 0.8, ['NVIDIA'], null, null),
-			project('Project Four', 84.8, 15, 0.7, [], null, null),
-			project('Project Five', 82.1, 4, 0.8, [], null, null),
-		],
-		history: [6.3, 8.8, 30, 61, 83.1, 91.3].map((leader, i) => ({ date: lisbonDate(now - (5 - i) * day), leader })),
-		news: [
-			{ date: lisbonDate(now - day), category: 'Port', title: 'Made-up headline about a build that runs well on an AMD card' },
-			{ date: lisbonDate(now - day), category: 'Port', title: 'Another made-up headline, a little shorter' },
-			{ date: lisbonDate(now - 2 * day), category: 'Leak', title: 'A third made-up headline about the missing file' },
-		],
-		ok: iso(now - 10 * MIN),
-		error: null,
-	};
-};
-
 const health = (now) => ({ generated: iso(now), problems: [] });
 
 // path on the Pi service -> answer
@@ -319,7 +281,6 @@ const piResponses = (now) => ({
 	'/overhead.json': overhead(now),
 	'/schedule.json': schedule(now),
 	'/f1jet.json': f1jet(now),
-	'/gta.json': gta(now),
 	'/news.json': news(now),
 	'/plex.json': plex(now),
 	'/plexnow.json': plexNow(now),
