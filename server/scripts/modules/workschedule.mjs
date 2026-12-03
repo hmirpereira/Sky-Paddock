@@ -333,8 +333,12 @@ class WorkSchedule extends WeatherDisplay {
 			list.style.setProperty('--gs', size);
 		}
 		// the bottom bar like the other screens: the supervisors of the day in order (morning, afternoon, night), "SPV: Tiago - Cristiano -
-		// Angela", and the page counter (1/2) when the flights take more than one page
-		const supv = ['morning', 'afternoon', 'night'].flatMap((part) => day?.supervisors?.[part] ?? []).map(niceName);
+		// Angela" (each name once), and the page counter (1/2) when the flights take more than one page
+		// "Angela (SV8)": the shift code (`spv`, from the Pi) after each name; the same name with the same code is already once there. An older Pi
+		// sends only the names (`supervisors`): each named once
+		const supv = day?.spv
+			? day.spv.map(({ name, code }) => (code ? `${niceName(name)} (${code})` : niceName(name)))
+			: [...new Set(['morning', 'afternoon', 'night'].flatMap((part) => day?.supervisors?.[part] ?? []).map(niceName))];
 		const text = document.createElement('span');
 		const label = document.createElement('span');
 		label.className = 'supv-label';

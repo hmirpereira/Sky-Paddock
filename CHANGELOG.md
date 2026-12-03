@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.54.7** (2026-12-03): Gates page: the supervisors in the bottom bar show their shift code (`Angela (CN6)`) and a supervisor with the same code is named once.
 - **1.54.6** (2026-12-03): the Debug mode text in the corner (version, network dot, track) is always over every other layer (the Christmas lights and snow hid it; it was under them, z-index 20 against 30); a smoke test compares the layers
 - **1.54.5** (2026-12-01): Overhead Ground: the group's aircraft stand out (bigger plane on a dark disc with an orange ring, dashed with the transponder off; flight number in orange on a dark box; their labels placed first); the other aircraft are a little faded
 - **1.54.4** (2026-11-30): F1 Photo is now the last screen of the F1 group (after F1 Jet)
