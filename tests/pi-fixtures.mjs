@@ -115,6 +115,7 @@ const gates = {
 		},
 	],
 	supervisors: { morning: ['EVA S'], afternoon: ['IVO S', 'ZE P'], night: [] },
+	spv: [{ name: 'EVA S', code: 'SM1' }, { name: 'IVO S', code: 'SV2' }, { name: 'ZE P', code: 'SN1' }],
 };
 // every gate of the day (Personal Gates off): mine and those of the others
 gates.allGates = [
