@@ -408,6 +408,29 @@ test('no name is highlighted on the Gates page with Personal Gates off', async (
 	expect(names.join(' ')).not.toMatch(/HUGO P/);
 });
 
+// Debug mode: the text in the corner (version, network dot, track) lies over every other layer, with the Christmas pictures on
+test('the debug text is over every other layer', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	await openRotation(page, piResponses(readMeta().time), ['metar'], {
+		'settings-debugMode-checkbox': 'true', 'settings-christmas-select': '2.00', 'settings-scanLines-checkbox': 'true', 'settings-vignette-checkbox': 'true',
+	});
+	await expect(page.locator('#divTwc.christmas')).toHaveCount(1);
+	const layers = await page.evaluate(() => {
+		const z = (el, pseudo) => Number.parseInt(getComputedStyle(el, pseudo).zIndex, 10);
+		const mine = z(document.querySelector('#version-mark'));
+		const others = [];
+		document.querySelectorAll('#divTwc *, #divTwc').forEach((el) => {
+			['', '::before', '::after'].forEach((pseudo) => {
+				const value = z(el, pseudo);
+				if (el.id !== 'version-mark' && !el.closest('#version-mark') && value >= mine) others.push(`${el.id || el.className || el.tagName}${pseudo}:${value}`);
+			});
+		});
+		return { mine, others };
+	});
+	expect(layers.mine).toBeGreaterThan(40);
+	expect(layers.others).toEqual([]);
+});
+
 // the rule of the aviation screens: where yellow would be used it is orange (#ffad00, $av-yellow in _aviation-theme.scss)
 test('the aviation screens use no yellow', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
