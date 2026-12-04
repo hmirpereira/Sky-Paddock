@@ -257,14 +257,21 @@ class Overhead extends WeatherDisplay {
 
 	async drawCanvas() {
 		super.drawCanvas();
+		// shows the page (and its title) of the screen index with the data at hand
+		const showPage = () => {
+			const page = this.pages[Math.min(Math.max(this.screenIndex, 0), this.pages.length - 1)];
+			['closest', 'radar', 'ground'].forEach((name) => {
+				this.elem.querySelector(`.overhead-page.${name}`).style.display = page === name ? 'block' : 'none';
+			});
+			const titles = { closest: 'Closest Now', radar: `Within ${RANGE_KM} km`, ground: `${this.airport?.name ?? ''} Ground` };
+			this.elem.querySelector('.header .title.dual .bottom').innerHTML = titles[page];
+			return page;
+		};
+		// at once, before asking the Pi: the screen is already on show, and until then it would keep the last page of the round before (the airport plan)
+		showPage();
 		// the data came with the refresh of the whole page (every 10 minutes), too old for a radar: the first page asks the Pi again
 		if (this.screenIndex === 0 && Date.now() - this.fetchedAt > REFRESH_MS && await this.fetchAircraft()) this.compute();
-		const page = this.pages[Math.min(Math.max(this.screenIndex, 0), this.pages.length - 1)];
-		['closest', 'radar', 'ground'].forEach((name) => {
-			this.elem.querySelector(`.overhead-page.${name}`).style.display = page === name ? 'block' : 'none';
-		});
-		const titles = { closest: 'Closest Now', radar: `Within ${RANGE_KM} km`, ground: `${this.airport?.name ?? ''} Ground` };
-		this.elem.querySelector('.header .title.dual .bottom').innerHTML = titles[page];
+		const page = showPage();
 		if (page === 'closest') this.drawClosest();
 		if (page === 'radar') this.drawRadar();
 		if (page === 'ground') this.drawGround();
