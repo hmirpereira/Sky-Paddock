@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.55.2** (2026-12-05): scan lines that read as a picture tube on the TV: a soft dark band every 3 device pixels (darkest 50 %) instead of a 22 % line of one pixel every two, which was lost on the TV; the unused copy drawn inside the screen is removed.
 - **1.55.1** (2026-12-04): Overhead: when the screen comes round, the first page shows at once with the data at hand; before, the last page of the round before (the airport plan) stayed on screen for a moment while the Pi was asked for new aircraft.
 - **1.55.0** (2026-12-03): the GTA VI on PC screen is removed for good (screen, styles, images, docs, test data and the Pi's `gta.json`).
 - **1.54.7** (2026-12-03): Gates page: the supervisors in the bottom bar show their shift code (`Angela (CN6)`) and a supervisor with the same code is named once.
