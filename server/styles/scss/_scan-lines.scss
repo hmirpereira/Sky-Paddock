@@ -1,16 +1,21 @@
-// The lines in real pixels. A picture tube draws the picture as bright lines with dark gaps, and the gap is soft: so every
-// 3 device pixels there is a dark band of about 1.5 with soft edges (a hard 1-pixel line, as before, is lost on a TV that
-// scales or sharpens the picture, and looks like a grid, not like a tube). --scan-px is one device pixel in CSS pixels (1px
-// on the TV, 0.8px on a screen at 125 %), set by resize() in navigation.mjs. --scan-dark is how dark the gap is.
+// The lines in real pixels, as a smooth wave: dark in the middle of every 4 device pixels, light between. A picture tube has no
+// hard lines, and a hard or triangular one is spoilt by the TV: its overscan scales the picture a few per cent, and the lines then come
+// out thick and thin along the screen (measured on a model of the scaling: a triangle of 3 pixels varies 13 % from line to line, a
+// cosine of 4 or more not at all, since a scaled cosine is still a cosine). --scan-px is one device pixel in CSS pixels (1px on the
+// TV, 0.8px on a screen at 125 %), set by resize() in navigation.mjs; --scan-dark is how dark the middle is.
 @mixin real-pixel-lines {
   pointer-events: none;
   background-image: repeating-linear-gradient(
     to bottom,
-    transparent 0,
-    rgba(0, 0, 0, calc(var(--scan-dark, 0.5) * 0.35)) calc(var(--scan-px, 1px) * 0.75),
-    rgba(0, 0, 0, var(--scan-dark, 0.5)) calc(var(--scan-px, 1px) * 1.5),
-    rgba(0, 0, 0, calc(var(--scan-dark, 0.5) * 0.35)) calc(var(--scan-px, 1px) * 2.25),
-    transparent calc(var(--scan-px, 1px) * 3)
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.000)) calc(var(--scan-px, 1px) * 0),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.146)) calc(var(--scan-px, 1px) * 0.5),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.500)) calc(var(--scan-px, 1px) * 1),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.854)) calc(var(--scan-px, 1px) * 1.5),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 1.000)) calc(var(--scan-px, 1px) * 2),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.854)) calc(var(--scan-px, 1px) * 2.5),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.500)) calc(var(--scan-px, 1px) * 3),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.146)) calc(var(--scan-px, 1px) * 3.5),
+    rgba(0, 0, 0, calc(var(--scan-dark, 0.55) * 0.000)) calc(var(--scan-px, 1px) * 4)
   );
 }
 
