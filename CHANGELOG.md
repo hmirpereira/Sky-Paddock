@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.55.5** (2026-12-06): docs: Departures and Cancellations come from the FLIC page, the AeroDataBox is only a backup (hub change on the Pi: refused 429 calls no longer use up the day's 4 calls, and no flight error is shown while the FLIC page serves).
 - **1.55.4** (2026-12-06): a 1px black outline on the Plex logo and a 1px red outline on the white F1 logo of the F1 screens (not News).
 - **1.55.3** (2026-12-06): scan lines even on the TV: a smooth cosine wave (darkest 55 % in the middle of every 4 device pixels) instead of the 3-pixel triangle of 1.55.2, which came out thick and thin along the screen when the TV's overscan scaled the picture.
 - **1.55.2** (2026-12-05): scan lines that read as a picture tube on the TV: a soft dark band every 3 device pixels (darkest 50 %) instead of a 22 % line of one pixel every two, which was lost on the TV; the unused copy drawn inside the screen is removed.
