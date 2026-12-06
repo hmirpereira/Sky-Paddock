@@ -45,6 +45,8 @@ $f1-text: white;
 	height: 21px;
 	margin-right: 10px;
 	vertical-align: baseline;
+	// a 1px red outline on the white logo (the News page has its own white one below)
+	filter: drop-shadow(1px 0 0 #e10600) drop-shadow(-1px 0 0 #e10600) drop-shadow(0 1px 0 #e10600) drop-shadow(0 -1px 0 #e10600);
 }
 
 // a thin white outline for the red logo of the F1 News page, to read better on the red band (the file is used as given)

@@ -33,3 +33,5 @@
 - **Retro effects on the decorations**: the Christmas and Halloween decorations are part of the picture, so the scan lines and the vignette go over them, and the pictures get the colour fringe on pictures.
 
 The settings in the address and the TV command are described under [Settings and the TV address](../README.md#settings-and-the-tv-address) in the README.
+
+- **Logo outlines**: the Plex logo has a 1px black outline and the white F1 logo of the F1 screens a 1px red one (`filter: drop-shadow`); the F1 News page keeps its white outline.
