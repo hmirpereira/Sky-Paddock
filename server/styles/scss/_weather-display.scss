@@ -162,22 +162,35 @@
 	background: rgba(0, 0, 0, 0.55);
 
 	.fill {
+		position: relative;
+		overflow: hidden;
 		height: 100%;
-		background:
-			linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60% 100%) 0 0 / 200% 100%,
-			linear-gradient(90deg, var(--bar-from), var(--bar-mid), var(--bar-to));
+		background: linear-gradient(90deg, var(--bar-from), var(--bar-mid), var(--bar-to));
 		clip-path: inset(0 100% 0 0);
-		animation: countdown-glint 2s steps(16) infinite;
+
+		// the glint slides by transform, not by background-position: the Pi's page then does not repaint the bar at every step
+		// (measured: 5 % of the main thread of a PC down to 0.3 %)
+		&::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			width: 200%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60% 100%);
+			animation: countdown-glint 2s steps(16) infinite;
+			will-change: transform;
+		}
 	}
 }
 
 @keyframes countdown-glint {
 	from {
-		background-position: 100% 0, 0 0;
+		transform: translateX(-50%);
 	}
 
 	to {
-		background-position: -100% 0, 0 0;
+		transform: translateX(50%);
 	}
 }
 

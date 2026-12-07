@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.55.6** (2026-12-07): lighter on the Pi: the glint of the countdown bar slides by `transform` (an `::after`) instead of `background-position`, so the page no longer repaints the bar at every step (5 % of the main thread of a PC down to 0.3 %).
 - **1.55.5** (2026-12-06): docs: Departures and Cancellations come from the FLIC page, the AeroDataBox is only a backup (hub change on the Pi: refused 429 calls no longer use up the day's 4 calls, and no flight error is shown while the FLIC page serves).
 - **1.55.4** (2026-12-06): a 1px black outline on the Plex logo and a 1px red outline on the white F1 logo of the F1 screens (not News).
 - **1.55.3** (2026-12-06): scan lines even on the TV: a smooth cosine wave (darkest 55 % in the middle of every 4 device pixels) instead of the 3-pixel triangle of 1.55.2, which came out thick and thin along the screen when the TV's overscan scaled the picture.

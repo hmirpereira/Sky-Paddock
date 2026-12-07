@@ -35,3 +35,4 @@
 The settings in the address and the TV command are described under [Settings and the TV address](../README.md#settings-and-the-tv-address) in the README.
 
 - **Logo outlines**: the Plex logo has a 1px black outline and the white F1 logo of the F1 screens a 1px red one (`filter: drop-shadow`); the F1 News page keeps its white outline.
+- **Countdown bar**: the glint that runs along the bar under the screen is a `::after` that slides by `transform` (`_weather-display.scss`), not a `background-position` animation: the Pi's page does not repaint the bar at every step (measured on a PC: 5 % of the main thread down to 0.3 %). Same look, 2 s in 16 steps.
