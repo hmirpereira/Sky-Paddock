@@ -1,4 +1,4 @@
-// F1 Photo from r/F1Porn: one picture an hour, chosen at random and kept by the skypaddock-hub service on the Pi
+// F1 Photo from r/F1Porn: one picture a day, chosen at random and kept by the skypaddock-hub service on the Pi
 // (hub_f1photo.py reads the public Atom feed of the subreddit and downloads the file from i.redd.it); anywhere else the
 // screen is skipped. The title of the post is shown under the picture, without the resolution the posts usually carry.
 import STATUS from './status.mjs';

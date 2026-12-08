@@ -52,7 +52,7 @@ In rotation order. "Pi" means the screen only works on the Raspberry Pi and is s
 | Plex Recommends (Pi) | Two pages: the movie added most recently to the Plex library and an unwatched movie picked at random, each with its poster, title, year, runtime, Rotten Tomatoes scores (critics and audience) and synopsis | [Tautulli](https://tautulli.com) (connected to Plex) |
 | Plex Now Playing (Pi) | What is playing on the Plex server now, one page per session (3 at most): poster, title (with season, episode and name for a series), playing or paused, who is watching and on which device, a progress bar with the time played and when it ends, and the synopsis. Skipped when nothing is playing | Tautulli |
 | F1 Last Race | Podium and fastest lap of the latest Grand Prix or sprint | [Jolpica F1](https://github.com/jolpica/jolpica-f1), [OpenF1](https://openf1.org) |
-| F1 Photo (Pi) | One random picture an hour from the top of r/F1Porn, with the title of the post under it | [r/F1Porn](https://www.reddit.com/r/F1Porn/) (public feed) |
+| F1 Photo (Pi) | One random picture a day from the top of r/F1Porn, with the title of the post under it | [r/F1Porn](https://www.reddit.com/r/F1Porn/) (public feed) |
 | F1 Grid | Starting order of the next sprint or race | Jolpica F1, OpenF1 |
 | F1 Telemetry | The two fastest laps of the latest practice or qualifying: times, the track coloured by who was faster where, and speed along the lap | OpenF1 |
 | F1 Drivers | Drivers' championship, scrolling through the field | Jolpica F1 |

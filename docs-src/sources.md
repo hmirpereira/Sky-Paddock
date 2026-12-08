@@ -32,7 +32,7 @@ Every outside source the screens or the Pi service ask, how often, what limits i
 | [OurAirports](https://ourairports.com) | Airport names, Verstappen Jet airports | Monthly copy | |
 | [Celebplanes](https://www.celebplanes.com) | Verstappen Jet (missing airports) | With its permission, once a day at most, and only while the last flight lacks an airport | Then AeroDataBox is asked |
 | RSS feeds of RTP, Expresso, Publico, CNN Portugal, Aviacao TV, FlyingLapF1, F1PT, PlanetF1 | News | Every 10 minutes, conditional requests, so an unchanged feed is not downloaded again | The headline list simply does not change |
-| [r/F1Porn](https://www.reddit.com/r/F1Porn/) (public Atom feed) | F1 Photo | Two feed requests an hour; one download per Lisbon hour | The JSON is refused to anonymous clients and is not worked around |
+| [r/F1Porn](https://www.reddit.com/r/F1Porn/) (public Atom feed) | F1 Photo | One request a day for the list and one download per Lisbon day; after a failure it waits 2, 4, then 8 hours | The JSON is refused to anonymous clients and is not worked around |
 | [Tautulli](https://tautulli.com) (on another Raspberry Pi at home, connected to Plex) | Plex Recommends, Plex Now Playing | Recommends every 30 minutes (every 5 after a failure); Now Playing kept for 15 seconds and asked by the page once a minute. Key `TAUTULLI_KEY` in the Pi's configuration | Screens are skipped; the Pi warning line adds `Plex stale since ...` after 3 hours |
 
 ## Rules that apply to all of them
