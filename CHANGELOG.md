@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.55.8** (2026-12-13): more airline tails: easyJet (EC, U2, DS), Ryanair (FR), Iberia (IB), Transavia (TO, HV) and Volotea (V7), also on the Cancellations screen.
 - **1.55.7** (2026-12-13): two new airline tails, KLM and United (`KL.png`, `UA.png`), also on the Cancellations screen, which draws only the tails of a list.
 - **1.55.6** (2026-12-07): lighter on the Pi: the glint of the countdown bar slides by `transform` (an `::after`) instead of `background-position`, so the page no longer repaints the bar at every step (5 % of the main thread of a PC down to 0.3 %).
 - **1.55.5** (2026-12-06): docs: Departures and Cancellations come from the FLIC page, the AeroDataBox is only a backup (hub change on the Pi: refused 429 calls no longer use up the day's 4 calls, and no flight error is shown while the FLIC page serves).
