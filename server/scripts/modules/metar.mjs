@@ -5,6 +5,7 @@ import WeatherDisplay from './weatherdisplay.mjs';
 import { registerDisplay } from './navigation.mjs';
 import decodeMetar from './utils/metar-decoder.mjs';
 import { airport, loadAirportCity, placeTitle } from './utils/local-place.mjs';
+import { workMode } from './utils/work-mode.mjs';
 import fillFooter from './utils/footer.mjs';
 
 // metar.vatsim.net mirrors real-world METARs and allows browser (CORS) requests without a key
@@ -61,7 +62,7 @@ class Metar extends WeatherDisplay {
 		const available = main.clientHeight - rawElem.offsetHeight - this.elem.querySelector('.source-footer').offsetHeight - 24;
 		list.style.height = `${Math.max(available, 0)}px`;
 
-		this.elem.querySelector('.header .title.dual .top').textContent = placeTitle('Airport');
+		this.elem.querySelector('.header .title.dual .top').textContent = workMode() ? 'METAR' : placeTitle('Airport');
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = `${airport().icao} METAR`;
 		fillFooter(this.elem, [], pageIndex, this.pages.length);
 

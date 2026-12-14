@@ -306,7 +306,7 @@ test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Ove
 		await page.waitForTimeout(100);
 	}
 	expect([...seen].sort()).toEqual(['cancellations', 'departures', 'metar', 'overhead', 'work-schedule']);
-	expect([...titles].every((title) => title.startsWith('All Gates'))).toBe(true);
+	expect([...titles].every((title) => title && !/^(All|Next)/.test(title))).toBe(true); // work mode: just the day ("Today"), not "All Gates Today"
 	// the logo of work mode (images/workmode-logo.png, which the build gives a new name) instead of the Sky Paddock logo
 	expect(await page.locator('.weather-display.show .header .logo img').evaluate((img) => getComputedStyle(img).content)).toMatch(/workmode-logo/);
 	// the star of a gate with the owner and a colleague together (the Pi marks it, also on the gates of everybody) is never drawn in work mode

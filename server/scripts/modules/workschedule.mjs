@@ -197,7 +197,10 @@ class WorkSchedule extends WeatherDisplay {
 		this.elem.querySelector('.source-footer').style.display = page === 2 ? '' : 'none';
 		// the day of the Gates page in the title: "Gates Today", "Gates Tomorrow" or the date from two days on ("Gates Fri 20/11")
 		const gatesDate = this.gates.day ? ` ${gatesLabel(this.gates.day.date, DateTime.now().setZone(LOCAL_TZ))}` : '';
-		this.elem.querySelector('.header .title.dual .bottom').innerHTML = ['Next Shift', 'Next 7 Days', `${this.allGates ? 'All ' : ''}Gates${gatesDate}`][page];
+		// work mode: "Gates" and, below, only the day ("Today")
+		this.elem.querySelector('.header .title.dual .top').textContent = workMode() ? 'Gates' : 'Work Schedule';
+		this.elem.querySelector('.header .title.dual .bottom').innerHTML = workMode() ? gatesDate.trim() || 'Today'
+			: ['Next Shift', 'Next 7 Days', `${this.allGates ? 'All ' : ''}Gates${gatesDate}`][page];
 		if (page === 0) this.drawNext(); else if (page === 1) this.drawWeek(); else this.drawAssignments(screen - 2);
 		this.finishDraw();
 	}

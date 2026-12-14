@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.55.9** (2026-12-14): work mode only: the header has the logo "Lufthansa Services Portugal" (crane and name, white) instead of the OPO one, larger titles, and no subtitle where it says nothing new (Departures, Cancelled, METAR; the Gates page: "Gates" and the day).
 - **1.55.8** (2026-12-13): more airline tails: easyJet (EC, U2, DS), Ryanair (FR), Iberia (IB), Transavia (TO, HV) and Volotea (V7), also on the Cancellations screen.
 - **1.55.7** (2026-12-13): two new airline tails, KLM and United (`KL.png`, `UA.png`), also on the Cancellations screen, which draws only the tails of a list.
 - **1.55.6** (2026-12-07): lighter on the Pi: the glint of the countdown bar slides by `transform` (an `::after`) instead of `background-position`, so the page no longer repaints the bar at every step (5 % of the main thread of a PC down to 0.3 %).

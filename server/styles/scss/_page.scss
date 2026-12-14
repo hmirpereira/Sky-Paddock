@@ -585,19 +585,56 @@ body {
 	}
 }
 
-// work mode (a break room): the logo of the owner (images/workmode-logo.png, 1276 x 572, as given) instead of the Sky Paddock logo, on the
-// screens (110 px wide, in the place of the Sky Paddock logo) and on the loading screen
+// work mode (a break room): the logo of the owner (images/workmode-logo-lhsp.png, 1400 x 303: crane and "Lufthansa Services Portugal", white)
+// instead of the Sky Paddock logo, on the screens (170 px wide, from 12 px left of the Sky Paddock logo; the title moves 55 px to the right to make room, the date and time stay) and on the loading screen
 body.work-mode {
 	.header .logo img {
-		content: url(/images/workmode-logo.png);
-		width: 110px;
+		content: url(/images/workmode-logo-lhsp.png);
+		width: 170px;
 		height: auto;
-		margin-top: 9px; // the Sky Paddock logo is 67 px high: this one, 49 px, is centred on the same place
+		margin: 15px 0 0 -12px; // the Sky Paddock logo is 67 px high: this one, 37 px, is centred on the same place; 12 px to the left
 		filter: url(#text-shadow); // the picture has no shadow: this is the one of the white text (index.ejs)
 	}
 
+	.weather-display .header .title.dual,
+	.weather-display .header .title.single {
+		left: 225px; // 170 px, normally; "Porto Departures", the longest title, still ends before the time
+	}
+
+	// titles: larger; one line (no subtitle) where the subtitle says nothing new (the logo already says Lufthansa, the airport is the one of the break room)
+	.weather-display .header .title {
+		font-size: 27pt;
+	}
+
+	#metar-html,
+	#departures-html,
+	#cancellations-html {
+		.header .title.dual {
+			.bottom {
+				display: none;
+			}
+
+			.top {
+				top: 14px;
+			}
+		}
+	}
+
+	#overhead-html,
+	#work-schedule-html {
+		.header .title.dual {
+			.top {
+				top: -6px;
+			}
+
+			.bottom {
+				top: 29px;
+			}
+		}
+	}
+
 	#loading .logo {
-		content: url(/images/workmode-logo.png);
+		content: url(/images/workmode-logo-lhsp.png);
 		width: 280px;
 		height: auto;
 		filter: url(#text-shadow);

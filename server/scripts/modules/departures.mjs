@@ -9,6 +9,7 @@ import { json } from './utils/fetch.mjs';
 import WeatherDisplay from './weatherdisplay.mjs';
 import { registerDisplay } from './navigation.mjs';
 import { loadAirportCity, placeTitle } from './utils/local-place.mjs';
+import { workMode } from './utils/work-mode.mjs';
 import ConversionHelpers from './utils/conversionHelpers.mjs';
 import fillFooter from './utils/footer.mjs';
 import { fitRows, scaleSteps } from './utils/fit-rows.mjs';
@@ -74,7 +75,7 @@ class Departures extends WeatherDisplay {
 
 	async drawCanvas() {
 		super.drawCanvas();
-		this.elem.querySelector('.header .title.dual .top').textContent = placeTitle('Departures');
+		this.elem.querySelector('.header .title.dual .top').textContent = workMode() ? 'Departures' : placeTitle('Departures'); // work mode: no city (the subtitle is hidden: _page.scss)
 
 		const pageIndex = Math.min(Math.max(this.screenIndex, 0), this.pages.length - 1);
 
