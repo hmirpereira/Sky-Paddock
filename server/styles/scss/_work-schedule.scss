@@ -286,7 +286,7 @@
 
 				.crew {
 					position: relative;
-					font-size: 16pt;
+					font-size: 14pt; // every name the same size, alone on a line or two on a line (a gate of three or more), so that long names are not cut
 					line-height: 20px;
 
 					// the star of a starred team, to the right of the names and centred on them
@@ -301,11 +301,6 @@
 					div {
 						overflow: hidden;
 						text-overflow: ellipsis;
-					}
-
-					// two names on a line (a gate of three or more): smaller, so that long names are not cut
-					div.pair {
-						font-size: 14pt;
 					}
 
 					// the owner's name is in the colour of the flight numbers (_aviation-theme.scss), the partner's in green

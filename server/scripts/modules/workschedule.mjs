@@ -289,8 +289,6 @@ class WorkSchedule extends WeatherDisplay {
 			// my name (in the orange of the flight numbers) and the partner's (green) are the ones the Pi gave in capitals
 			const crewLine = (names) => {
 				const line = div('.crew', '');
-				// two names on a line: smaller letters, so that long names are not cut
-				if (names.length > 1) line.classList.add('pair');
 				names.forEach((name, n) => {
 					if (n) line.append(' - ');
 					const span = document.createElement('span');
