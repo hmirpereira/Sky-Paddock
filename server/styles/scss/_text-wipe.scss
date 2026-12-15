@@ -37,6 +37,12 @@
         color: #ff4040;
     }
 
+    // work mode, Gates screen: the notice that the list is only information; orange and blinking (steps, like the minutes of a flight)
+    .text-layer.notice .text-content {
+        color: #ffad00;
+        animation: gate-blink 1.5s steps(1) infinite;
+    }
+
 }
 
 // IPMA warnings (utils/hazard-lines.mjs): the label in the colour of the level, white letters (the hazard-lines

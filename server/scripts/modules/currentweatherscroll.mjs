@@ -8,6 +8,7 @@ import { hazardLines } from './utils/hazard-lines.mjs';
 // eslint-disable-next-line import/no-cycle
 import settings from './settings.mjs';
 import { plainText } from './utils/text.mjs';
+import { workMode } from './utils/work-mode.mjs';
 
 // constants
 const degree = String.fromCharCode(176);
@@ -71,6 +72,10 @@ const drawScreen = async () => {
 	const list = allScreens();
 	if (screenIndex >= list.length) screenIndex = 0;
 	const item = list[screenIndex];
+	if (item?.notice) {
+		drawCondition(item.notice).forEach((layer) => layer.classList.add('notice'));
+		return undefined;
+	}
 	if (item?.news || item?.alert) return drawNews(item);
 	// Pi warnings are drawn in red
 	drawCondition(typeof item === 'string' ? item : item(data), typeof item === 'string');
@@ -142,7 +147,14 @@ const screens = [
 
 // the weather lines, then one line per IPMA warning (the most severe three), then one line per warning from the
 // Pi services (only when there is a problem), then this round's news headlines (if turned on)
-const allScreens = () => [...screens, ...hazardLines(), ...piProblems(), ...roundNews];
+// work mode, only while the Gates list is on the screen: a line that it is only information
+const GATES_NOTICE = 'Information only. Changes may occur. Confirm with the duty supervisor.';
+const gatesNotice = () => {
+	const gates = document.querySelector('#work-schedule-html .schedule-page.assignments');
+	return workMode() && gates?.offsetParent && !gates.classList.contains('message') ? [{ notice: GATES_NOTICE }] : [];
+};
+
+const allScreens = () => [...screens, ...hazardLines(), ...piProblems(), ...gatesNotice(), ...roundNews];
 
 // a headline or an IPMA warning: its label, then the text, which crawls to the left until its end is shown.
 // In a headline the whole line crawls; in a warning only the text does, so its label stays in view.
