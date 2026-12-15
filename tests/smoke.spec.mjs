@@ -366,11 +366,16 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 	const canvas = await page.locator('#container').boundingBox();
 	// the canvas is 854 units wide: 30 units are this many pixels
 	const margin = (canvas.width / 854) * 29;
+	const unit = canvas.width / 854;
+	const main = await page.locator('#metar-html .main.metar').boundingBox();
 	const boxes = await Promise.all(['.metar-hero', '.tile.temperature', '.tile.pressure', '.tile.humidity', '.tile.visibility', '.tile.clouds']
 		.map((selector) => page.locator(`#metar-html ${selector}`).boundingBox()));
 	boxes.forEach((box) => {
 		expect(box.x - canvas.x, 'left margin').toBeGreaterThanOrEqual(margin);
 		expect(canvas.x + canvas.width - (box.x + box.width), 'right margin').toBeGreaterThanOrEqual(margin);
+		// and clear of the header band above and of the bottom line below
+		expect(box.y - main.y, 'top gap').toBeGreaterThanOrEqual(unit * 7);
+		expect(main.y + main.height - (box.y + box.height), 'bottom gap').toBeGreaterThanOrEqual(unit * 7);
 	});
 	// without a runway plan the compass is drawn, and it has its styles (an SVG shape without them is a black disc)
 	if (await page.locator('#metar-html .compass').isVisible()) {

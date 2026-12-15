@@ -515,11 +515,10 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 	const visibilityCategory = d.visibilityMetres === null ? null : flightCategory({ visibilityMetres: d.visibilityMetres, cloudLayers: [], cavok: false });
 	// one sentence: the weather (or that there is none)
 	const sentence = d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (nil ? '' : 'No significant weather');
-	// the weather in words goes in the main card, under the report time, where there is room for it; a long sentence (several kinds of weather) stays in the
-	// visibility tile, in a smaller type, so that it does not push the runway box out of the card
-	const short = sentence.length <= 40;
-	const visibility = tile('visibility', visibilityText(d), short ? '' : sentence, tone(visibilityCategory));
-	set(hero, '.hero-weather', short ? sentence : '');
+	// the weather in words goes in the main card, under the wind, where there is room for it (a long sentence, of several kinds of weather, in a smaller type)
+	const visibility = tile('visibility', visibilityText(d), '', tone(visibilityCategory));
+	set(hero, '.hero-weather', sentence);
+	hero.querySelector('.hero-weather').classList.toggle('long', sentence.length > 40);
 	// the marker on the scale: 0 to 10 km, as far right as 10 km or more
 	const mark = d.visibilityMetres === null ? null : Math.min(100, d.visibilityMetres / 100);
 	visibility.querySelector('.vis-scale').hidden = mark === null;

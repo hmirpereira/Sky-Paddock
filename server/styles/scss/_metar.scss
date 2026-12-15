@@ -88,7 +88,7 @@ $soft: av.$av-light-blue;
 				.calm { fill: $soft; font-size: 11pt; }
 			}
 
-			.hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px; white-space: normal; }
+			.hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; white-space: normal; }
 			.hero-text .rwy { margin-top: auto; }
 			.hero-id {
 				min-width: 0;
@@ -111,6 +111,7 @@ $soft: av.$av-light-blue;
 			}
 
 			.hero-weather { font-size: 11pt; line-height: 16px; color: $soft; }
+			.hero-weather.long { font-size: 9pt; line-height: 13px; }
 			.hero-weather:empty { display: none; }
 
 			.hero-meta { font-size: 9pt; line-height: 14px; color: $soft; span { display: block; } }
@@ -119,14 +120,14 @@ $soft: av.$av-light-blue;
 				display: grid;
 				grid-template-columns: 1fr auto;
 				gap: 0 6px;
-				padding: 2px 6px;
+				padding: 1px 6px;
 				border: 2px solid $panel-edge;
 				border-radius: 8px;
 				background: $panel;
 
-				.rwy-id { grid-column: 1 / -1; font-size: 15pt; line-height: 21px; color: av.$av-yellow; }
-				.rwy-line { display: contents; .label { font-size: 9pt; line-height: 16px; color: $soft; } b { font-size: 10pt; line-height: 16px; text-align: right; } }
-				.rwy-side { grid-column: 1 / -1; font-size: 8pt; line-height: 13px; color: $soft; }
+				.rwy-id { grid-column: 1 / -1; font-size: 13pt; line-height: 18px; color: av.$av-yellow; }
+				.rwy-line { display: contents; .label { font-size: 9pt; line-height: 14px; color: $soft; } b { font-size: 10pt; line-height: 14px; text-align: right; } }
+				.rwy-side { grid-column: 1 / -1; font-size: 8pt; line-height: 12px; color: $soft; }
 				.rwy-side:empty { display: none; }
 				&.strong .cross b { color: av.$av-yellow; }
 			}
@@ -304,7 +305,7 @@ $soft: av.$av-light-blue;
 body:not(.work-mode) #divTwc.wide .weather-display .main.metar.main {
 	margin-left: -107px;
 	margin-right: -107px;
-	padding: 0 30px;
+	padding: 10px 36px 12px;
 	width: 854px;
 	// the 640 px column of the page has its own, lighter background: this one covers it, as the work mode background does
 	background: linear-gradient(#0b2060, #0a1e5b 60%, #030e36);

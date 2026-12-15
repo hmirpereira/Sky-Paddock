@@ -127,7 +127,7 @@ body.work-mode #divTwc.wide {
 		margin-left: 0;
 		margin-right: 0;
 
-		padding: 0 30px;
+		padding: 10px 36px 12px; // the cells keep clear of the header, the bottom line and the overscan of the sides
 	}
 
 	// Overhead: the radar in the left half, the list of aircraft (with the route) in the right one; the airport plan across the canvas
