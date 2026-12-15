@@ -162,7 +162,7 @@ const screens = [
 // Pi services (only when there is a problem), then this round's news headlines (if turned on)
 // work mode, only while the Gates list is on the screen: a line that it is only information
 // two lines: the first larger, the second smaller (see _text-wipe.scss)
-const GATES_NOTICE = ['Information only. Changes may occur.', 'Confirm with the duty supervisor. Stands are subject to change.'];
+const GATES_NOTICE = ['Information only. Changes may occur.', 'Confirm with the duty supervisor.'];
 const gatesNotice = () => {
 	// the screen is the one being shown (.show; the hidden ones keep their size) and its Gates page is the page on (the others are display: none)
 	const gates = document.querySelector('#work-schedule-html.show .schedule-page.assignments');
