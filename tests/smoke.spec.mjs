@@ -357,6 +357,37 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 	await expect(notice).toHaveText('Information only. Changes may occur.Confirm with the duty supervisor.');
 });
 
+// work mode: the METAR screen (a hero with the compass, the category and the wind, and tiles) stays inside the margins of the TV overscan
+[['work mode', { 'settings-workMode-checkbox': 'true' }], ['personal mode', { 'settings-wide-checkbox': 'true' }]].forEach(([mode, settings]) => test(`${mode}: the METAR hero and tiles are whole and 30 px in from the sides`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['metar'], settings);
+	await expect(page.locator('#metar-html .metar-hero .badge .cat')).toHaveText(/^(VFR|MVFR|IFR|LIFR|—)$/);
+	const canvas = await page.locator('#container').boundingBox();
+	// the canvas is 854 units wide: 30 units are this many pixels
+	const margin = (canvas.width / 854) * 29;
+	const unit = canvas.width / 854;
+	const main = await page.locator('#metar-html .main.metar').boundingBox();
+	const boxes = await Promise.all(['.metar-hero', '.tile.temperature', '.tile.pressure', '.tile.humidity', '.tile.visibility', '.tile.clouds']
+		.map((selector) => page.locator(`#metar-html ${selector}`).boundingBox()));
+	boxes.forEach((box) => {
+		expect(box.x - canvas.x, 'left margin').toBeGreaterThanOrEqual(margin);
+		expect(canvas.x + canvas.width - (box.x + box.width), 'right margin').toBeGreaterThanOrEqual(margin);
+		// and clear of the header band above and of the bottom line below
+		expect(box.y - main.y, 'top gap').toBeGreaterThanOrEqual(unit * 7);
+		expect(main.y + main.height - (box.y + box.height), 'bottom gap').toBeGreaterThanOrEqual(unit * 7);
+	});
+	// without a runway plan the compass is drawn, and it has its styles (an SVG shape without them is a black disc)
+	if (await page.locator('#metar-html .compass').isVisible()) {
+		expect(await page.locator('#metar-html .compass .ring').evaluate((e) => getComputedStyle(e).fill)).not.toBe('rgb(0, 0, 0)');
+	}
+	// the marker of the visibility scale is on the scale
+	const track = await page.locator('#metar-html .vis-scale .track').boundingBox();
+	const mark = await page.locator('#metar-html .vis-scale .mark').boundingBox();
+	expect(mark.x).toBeGreaterThanOrEqual(track.x - 3);
+	expect(mark.x + mark.width).toBeLessThanOrEqual(track.x + track.width + 3);
+}));
+
 // the version mark: the site's number, or in work mode the one of the work screen (a beta)
 test('the version mark says W0.7.1 beta in work mode and the site version outside it', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');

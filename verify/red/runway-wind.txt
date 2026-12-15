@@ -1,0 +1,156 @@
+# made by 100x verify mutate
+# command: node --test tests/unit/metar-view.test.mjs
+# defect: server/scripts/modules/utils/metar-view.mjs:33 word: 'VFR' becomes 'left'
+# exit: 1
+# digest: 894204fb1a16694a
+FAIL  runway-wind. a planted defect made the check fail at server/scripts/modules/utils/metar-view.mjs:33: word: 'VFR' becomes 'left' (exit 1)
+TAP version 13
+# Subtest: flight category: the standard cases, worked out by hand
+not ok 1 - flight category: the standard cases, worked out by hand
+  ---
+  duration_ms: 4.861798
+  type: 'test'
+  location: '<project>/tests/unit/metar-view.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'left' !== 'VFR'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'VFR'
+  actual: 'left'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<project>/tests/unit/metar-view.test.mjs:13:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: flight category: the worse of visibility and ceiling wins, and unknown values never invent a category
+ok 2 - flight category: the worse of visibility and ceiling wins, and unknown values never invent a category
+  ---
+  duration_ms: 20.083355
+  type: 'test'
+  ...
+# Subtest: flight category is monotonic: a lower ceiling or a lower visibility never gives a better category
+ok 3 - flight category is monotonic: a lower ceiling or a lower visibility never gives a better category
+  ---
+  duration_ms: 0.702484
+  type: 'test'
+  ...
+# Subtest: ceiling: only broken, overcast and vertical visibility count
+ok 4 - ceiling: only broken, overcast and vertical visibility count
+  ---
+  duration_ms: 0.184767
+  type: 'test'
+  ...
+# Subtest: decoder numbers for the view: wind, visibility, layers, pressure; the text fields stay as they were
+ok 5 - decoder numbers for the view: wind, visibility, layers, pressure; the text fields stay as they were
+  ---
+  duration_ms: 1.551488
+  type: 'test'
+  ...
+# Subtest: flight category: the edges of every limit, in metres (1 mi = 1,609 m, 3 mi = 4,828 m, 5 mi = 8,047 m) and feet
+ok 6 - flight category: the edges of every limit, in metres (1 mi = 1,609 m, 3 mi = 4,828 m, 5 mi = 8,047 m) and feet
+  ---
+  duration_ms: 0.389649
+  type: 'test'
+  ...
+# Subtest: flight category: whole statute miles sit exactly on the limits (1 SM is IFR, 3 SM is MVFR, 5 SM is MVFR, 6 SM is VFR)
+ok 7 - flight category: whole statute miles sit exactly on the limits (1 SM is IFR, 3 SM is MVFR, 5 SM is MVFR, 6 SM is VFR)
+  ---
+  duration_ms: 0.457969
+  type: 'test'
+  ...
+# Subtest: flight category: a missing visibility never proves a good category
+not ok 8 - flight category: a missing visibility never proves a good category
+  ---
+  duration_ms: 0.471656
+  type: 'test'
+  location: '<project>/tests/unit/metar-view.test.mjs:106:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    'left' !== 'VFR'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'VFR'
+  actual: 'left'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<project>/tests/unit/metar-view.test.mjs:116:9)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: decoder: statute miles with P (more than) and M (less than)
+ok 9 - decoder: statute miles with P (more than) and M (less than)
+  ---
+  duration_ms: 0.449842
+  type: 'test'
+  ...
+# Subtest: decoder: a layer without a height (BKN///) and a visibility with a direction (4000NE)
+ok 10 - decoder: a layer without a height (BKN///) and a visibility with a direction (4000NE)
+  ---
+  duration_ms: 1.454789
+  type: 'test'
+  ...
+# Subtest: an obscured sky of unknown height (VV///) counts as a ceiling of 0 ft
+ok 11 - an obscured sky of unknown height (VV///) counts as a ceiling of 0 ft
+  ---
+  duration_ms: 0.247535
+  type: 'test'
+  ...
+# Subtest: a wind of 000 degrees (calm with gusts) has no direction
+ok 12 - a wind of 000 degrees (calm with gusts) has no direction
+  ---
+  duration_ms: 0.135438
+  type: 'test'
+  ...
+# Subtest: runway wind: the end with the most headwind, the wind along it and across it
+ok 13 - runway wind: the end with the most headwind, the wind along it and across it
+  ---
+  duration_ms: 0.388648
+  type: 'test'
+  ...
+# Subtest: runway wind: nothing without a direction, a speed or a runway
+ok 14 - runway wind: nothing without a direction, a speed or a runway
+  ---
+  duration_ms: 0.107213
+  type: 'test'
+  ...
+# Subtest: runway wind: the components add up to the wind (planted: every direction, every runway)
+ok 15 - runway wind: the components add up to the wind (planted: every direction, every runway)
+  ---
+  duration_ms: 0.936505
+  type: 'test'
+  ...
+# Subtest: runway number: 100 degrees is 10, 280 is 28, 0 is 36
+ok 16 - runway number: 100 degrees is 10, 280 is 28, 0 is 36
+  ---
+  duration_ms: 0.100161
+  type: 'test'
+  ...
+# Subtest: fog risk: within 2 degrees of the dew point and a light wind
+ok 17 - fog risk: within 2 degrees of the dew point and a light wind
+  ---
+  duration_ms: 0.136823
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 15
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 120.069333

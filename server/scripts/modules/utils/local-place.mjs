@@ -39,10 +39,12 @@ const placeTitle = (word) => {
 };
 
 // where the local airport is ({ lat, lon }), or null when the Pi has not said (yet)
+const airportCity = () => cities[airport().icao] ?? '';
+
 const airportPoint = () => points[airport().icao] ?? null;
 
 const warningArea = () => ipmaArea(settings.ipmaArea?.value);
 
 export {
-	airport, airportPoint, loadAirportCity, placeTitle, warningArea,
+	airport, airportCity, airportPoint, loadAirportCity, placeTitle, warningArea,
 };

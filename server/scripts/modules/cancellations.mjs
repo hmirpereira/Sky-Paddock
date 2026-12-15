@@ -79,7 +79,7 @@ class Cancellations extends WeatherDisplay {
 			const timeText = time.hasSame(today, 'day') ? ConversionHelpers.formatTime(time) : `${time.toFormat('ccc')} ${ConversionHelpers.formatTime(time)}`;
 			const row = this.fillTemplate('cancellations-row', {
 				flight: flight.number,
-				destination: plainText(flight.destinationName ?? flight.destination ?? ''),
+				destination: plainText(flight.destination ?? flight.destinationName ?? ''),
 				// "?" when AeroDataBox is not sure about the cancellation
 				time: `${timeText}${flight.uncertain ? '?' : ''}`,
 			});

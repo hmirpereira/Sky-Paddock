@@ -4,12 +4,15 @@ import { text, json } from './utils/fetch.mjs';
 import WeatherDisplay from './weatherdisplay.mjs';
 import { registerDisplay, timeZone } from './navigation.mjs';
 import decodeMetar from './utils/metar-decoder.mjs';
+import decodeTaf from './utils/taf-decoder.mjs';
 import {
-	airport, airportPoint, loadAirportCity, placeTitle,
+	airport, airportCity, airportPoint, loadAirportCity, placeTitle,
 } from './utils/local-place.mjs';
 import { workMode } from './utils/work-mode.mjs';
 import fillFooter from './utils/footer.mjs';
-import { flightCategory, ceilingFeet } from './utils/metar-view.mjs';
+import {
+	flightCategory, ceilingFeet, runwayNumber, runwayWind, fogRisk,
+} from './utils/metar-view.mjs';
 
 // metar.vatsim.net mirrors real-world METARs and allows browser (CORS) requests without a key
 const METAR_URL = (icao) => `https://metar.vatsim.net/${icao}`;
@@ -32,7 +35,7 @@ class Metar extends WeatherDisplay {
 			return;
 		}
 		const [metar] = await Promise.all([getMetar(icao), loadAirportCity()]);
-		this.runways = metar ? await getRunways() : [];
+		[this.runways, this.taf] = metar ? await Promise.all([getRunways(), getTaf(icao)]) : [[], null];
 		if (!metar) {
 			this.setStatus(STATUS.failed);
 			return;
@@ -48,7 +51,7 @@ class Metar extends WeatherDisplay {
 	async drawCanvas() {
 		super.drawCanvas();
 
-		drawMetar(this.elem, this.data, this.runways ?? []);
+		drawMetar(this.elem, this.data, this.runways ?? [], this.taf ?? null);
 
 		this.elem.querySelector('.header .title.dual .top').textContent = workMode() ? 'METAR' : placeTitle('Airport');
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = `${airport().icao} METAR`;
@@ -69,12 +72,23 @@ const getMetar = async (icao) => {
 	}
 };
 
+// the forecast (TAF) of the airport: the Pi fetches it (the NOAA site does not answer a browser) for the one airport of its configuration, so it is
+// shown only when that is the airport of the screen; null otherwise
+const getTaf = async (icao) => {
+	try {
+		const data = await json('http://127.0.0.1:8095/taf.json', { signal: AbortSignal.timeout(10000) });
+		return data?.station === icao && data.raw ? decodeTaf(data.raw) : null;
+	} catch (error) {
+		return null;
+	}
+};
+
 // the runways of the airport, from the plan the Pi keeps (the same one of the Overhead screen): heading of each one (degrees, from its first
 // point to its last) and its length; none when the plan is of another airport or the Pi does not answer
 const getRunways = async () => {
 	try {
 		const point = airportPoint();
-		const plan = (await json('http://127.0.0.1:8095/overhead.json', { signal: AbortSignal.timeout(3000) })).airport;
+		const plan = (await json('http://127.0.0.1:8095/overhead.json', { signal: AbortSignal.timeout(10000) })).airport;
 		if (!point || !plan?.map?.runways?.length || Math.abs(plan.lat - point.lat) > 0.05 || Math.abs(plan.lon - point.lon) > 0.05) return [];
 		return plan.map.runways.slice(0, 4).map((way) => {
 			const [a, b] = [way[0], way.at(-1)];
@@ -118,15 +132,8 @@ const polar = (cx, cy, radius, deg) => [cx + radius * Math.sin((deg * Math.PI) /
 const pt = (point) => point.map((n) => n.toFixed(1)).join(' ');
 const arc = (cx, cy, radius, from, to) => `M${pt(polar(cx, cy, radius, from))}A${radius} ${radius} 0 ${(to - from + 360) % 360 > 180 ? 1 : 0} 1 ${pt(polar(cx, cy, radius, to))}`;
 
-// colour class of a card: the flight category it gives, or a neutral one
+// colour class of a value: the flight category it gives, or a neutral one
 const tone = (category) => (category ? category.toLowerCase() : 'none');
-const card = (elem, name, value, caption, colour) => {
-	const node = elem.querySelector(`.card.${name}`);
-	node.className = `card ${name} c-${colour}`;
-	node.querySelector('.value').textContent = value;
-	node.querySelector('.value').classList.toggle('long', value.length > 8 || (value.length > 7 && value.includes(',')));
-	if (caption !== undefined) node.querySelector('.caption').textContent = caption;
-};
 
 // short enough for the card: "10 km+", "6 mi+", "Under 1/4 mi"
 // metric units: metres, kilometres, hPa (the report gives feet, statute miles or inHg); the wind stays in knots, as the pilots and the owner read it
@@ -140,39 +147,7 @@ const visibilityText = (d) => {
 };
 
 // wind compass: 36 ticks, the arrow comes in from where the wind blows from, a band shows a variable direction
-// runway number from a heading: 100 degrees is 10, 280 is 28
-const runwayNumber = (heading) => String(Math.round(heading / 10) % 36 || 36).padStart(2, '0');
-// the runways as thin strips along their heading, with the numbers at the ends; the end that faces the wind (the one to land on, with the most headwind) is in orange
-const drawRunways = (compass, runways, wind) => {
-	const longest = Math.max(...runways.map((way) => way.length));
-	compass.querySelector('.runways').replaceChildren(...runways.map((way) => {
-		// drawn flat, turned to its heading, the numbers reading left to right
-		let angle = way.heading - 90;
-		if (angle > 90) angle -= 180;
-		if (angle <= -90) angle += 180;
-		const right = (angle + 90 + 360) % 360;
-		const half = Math.floor(44 * Math.max(0.6, way.length / longest));
-		// the headwind of each end: the cosine of the angle between its landing heading and where the wind comes from
-		const headwind = (heading) => (wind === null ? -2 : Math.cos(((heading - wind) * Math.PI) / 180));
-		const leftInto = headwind(right) >= headwind(right + 180);
-		const group = svgEl('g', { transform: `rotate(${angle.toFixed(1)} 80 80)` });
-		group.append(
-			svgEl('rect', {
-				x: 80 - half, y: 74, width: half * 2, height: 12, rx: 1,
-			}),
-			svgEl('path', { d: `M${80 - half + 18} 80H${80 + half - 18}` }),
-			svgEl('text', {
-				x: 80 - half + 8, y: 83, 'text-anchor': 'middle', class: wind !== null && leftInto ? 'into' : '',
-			}, runwayNumber(right)),
-			svgEl('text', {
-				x: 80 + half - 8, y: 83, 'text-anchor': 'middle', class: wind !== null && !leftInto ? 'into' : '',
-			}, runwayNumber(right + 180)),
-		);
-		return group;
-	}));
-};
-
-const drawCompass = (elem, d, runways) => {
+const drawCompass = (elem, d) => {
 	const compass = elem.querySelector('.compass');
 	const ticks = [];
 	for (let deg = 0; deg < 360; deg += 10) ticks.push(`M${pt(polar(80, 80, deg % 30 ? 46 : 42, deg))}L${pt(polar(80, 80, 50, deg))}`);
@@ -188,31 +163,7 @@ const drawCompass = (elem, d, runways) => {
 	let centre = 'VRB';
 	if (d.windSpeedKt === 0) centre = 'CALM';
 	if (d.windSpeedKt === null) centre = 'n/a';
-	drawRunways(compass, runways, known && d.windSpeedKt > 0 ? d.windDirection : null);
-	// the runways take the middle of the compass, so the direction is then written in the wind card
-	set(compass, '.centre', runways.length ? '' : (known && `${String(d.windDirection).padStart(3, '0')}°`) || centre);
-};
-
-// wind speed dial: 0 to 45 kt over 270 degrees, green up to 15, orange up to 25, red above; a needle and a mark for the gusts
-const SPEED_MAX = 45;
-const speedAngle = (kt) => -135 + (270 * Math.min(kt, SPEED_MAX)) / SPEED_MAX;
-const drawSpeed = (elem, d) => {
-	const dial = elem.querySelector('.speed');
-	dial.querySelector('.band.green').setAttribute('d', arc(70, 80, 52, speedAngle(0), speedAngle(15)));
-	dial.querySelector('.band.orange').setAttribute('d', arc(70, 80, 52, speedAngle(15), speedAngle(25)));
-	dial.querySelector('.band.red').setAttribute('d', arc(70, 80, 52, speedAngle(25), speedAngle(SPEED_MAX)));
-	dial.querySelector('.labels').replaceChildren(...[0, 10, 20, 30, 40].map((kt) => {
-		const [x, y] = polar(70, 83, 64, speedAngle(kt));
-		return svgEl('text', { x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': 'middle' }, String(kt));
-	}));
-	const known = d.windSpeedKt !== null;
-	const needle = dial.querySelector('.needle');
-	needle.classList.toggle('hidden', !known);
-	if (known) needle.setAttribute('transform', `rotate(${speedAngle(d.windSpeedKt)} 70 80)`);
-	dial.querySelector('.gustmark').setAttribute('d', d.windGustKt ? `M${pt(polar(70, 80, 46, speedAngle(d.windGustKt)))}L${pt(polar(70, 80, 56, speedAngle(d.windGustKt)))}` : '');
-	set(dial, '.reading', known ? String(d.windSpeedKt) : 'n/a');
-	dial.querySelector('.unit').classList.toggle('hidden', !known);
-	set(dial, '.gusts', d.windGustKt ? `gusts ${d.windGustKt} kt` : '');
+	set(compass, '.centre', (known && `${String(d.windDirection).padStart(3, '0')}°`) || centre);
 };
 
 // cloud chart: the height scale on the left, every layer drawn as a row of clouds at its base, a label with cover and height
@@ -237,7 +188,7 @@ const drawSky = (elem, d) => {
 	const CHART = {
 		left: 42, right: width - 8, top: 12, bottom: height - 16, puffsFrom: 62, puffsTo: width - 62,
 	};
-	const high = Math.max(0, ...d.cloudLayers.map((layer) => (layer.feet === null ? 0 : metres(layer.feet))));
+	const high = Math.max(0, ...d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet).slice(0, 4).map((layer) => metres(layer.feet)));
 	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
 	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
 		.find((option) => high <= option.max * 0.85) ?? { max: 15000, step: 3000 };
@@ -248,11 +199,16 @@ const drawSky = (elem, d) => {
 	for (let i = 0; d.cloudLayers.length && i <= max / scale.step; i += 1) {
 		const feet = scale.step * i;
 		nodes.push(svgEl('path', { class: 'grid', d: `M${CHART.left} ${y(feet).toFixed(1)}H${CHART.right}` }));
-		nodes.push(svgEl('text', {
-			class: 'axis', x: CHART.left - 5, y: (y(feet) + 3).toFixed(1), 'text-anchor': 'end',
-		}, feet.toLocaleString('en-US')));
+		// a small chart has room for a figure every other line only
+		if (height >= 120 || i % 2 === 0) {
+			nodes.push(svgEl('text', {
+				class: 'axis', x: CHART.left - 5, y: (y(feet) + 3).toFixed(1), 'text-anchor': 'end',
+			}, feet.toLocaleString('en-US')));
+		}
 	}
-	const drawn = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	// more than four layers do not fit as labels: the lowest four (the ceiling is among them) are drawn and the rest is counted
+	const drawn = known.slice(0, 4);
 	const labels = [];
 	drawn.forEach((layer) => {
 		const base = y(metres(layer.feet));
@@ -270,23 +226,29 @@ const drawSky = (elem, d) => {
 			);
 		}
 		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
-		labels.push({ y: base - 8, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
+		labels.push({ y: base - 8, base: base - 3, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
 	});
-	// labels at the right edge, pushed apart so that they never overlap
+	// labels at the right edge, each at the height of its layer; where two would overlap they are pushed apart, half each way, and a short line joins each pill to its layer
+	const gap = 18;
 	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
-	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - 18) label.y = labels[i - 1].y - 18; });
-	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + 18 * (labels.length - 1 - i)); });
+	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - gap) label.y = labels[i - 1].y - gap; });
+	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + gap * (labels.length - 1 - i)); });
+	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 6); });
 	labels.forEach((label) => {
 		const pillWidth = label.text.length * 7 + 12;
 		const lab = svgEl('g', { class: 'pill' });
+		if (Math.abs(label.y - label.base) > 3) nodes.push(svgEl('path', { class: 'leader', d: `M${CHART.right + 4 - pillWidth} ${label.y.toFixed(1)}L${CHART.right - pillWidth - 2} ${label.base.toFixed(1)}` }));
 		lab.append(svgEl('rect', {
 			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
 		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
 		nodes.push(lab);
 	});
-	// layers without a known height cannot be drawn: they are named at the top
+	// layers without a known height cannot be drawn, and the ones above the fourth are not: they are named at the bottom, under the 0 line
 	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);
-	if (unknown.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: CHART.top + 12 }, `${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`));
+	const notes = [];
+	if (unknown.length) notes.push(`${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`);
+	if (known.length > drawn.length) notes.push(`+${known.length - drawn.length} higher`);
+	if (notes.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: height - 3 }, notes.join(' - ')));
 	if (!d.cloudLayers.length) {
 		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
 		// two lines, centred in the box
@@ -301,56 +263,280 @@ const drawSky = (elem, d) => {
 	sky.replaceChildren(...nodes);
 };
 
-const drawMetar = (elem, d, runways = []) => {
+// "100° · 11 kt", "Calm", "VRB · 5 kt", "n/a"
+const windText = (d) => {
+	if (d.windSpeedKt === null) return 'n/a';
+	if (d.windSpeedKt === 0 && !d.windGustKt) return 'Calm';
+	const direction = d.windDirection === null ? 'VRB' : `${String(d.windDirection).padStart(3, '0')}°`;
+	return `${direction} ${d.windSpeedKt}\u00a0kt`;
+};
+
+// the forecast: a timeline of the next 24 hours coloured by flight category (a thin lane for the temporary changes) and the next periods in words
+const TAF_KIND = {
+	BASE: 'Base', BECMG: 'Then', FM: 'From', TEMPO: 'Temp', PROB: 'Prob',
+};
+const localHour = (date) => date.toLocaleTimeString([], {
+	hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
+});
+const localDay = (date) => date.toLocaleDateString('en-GB', { weekday: 'short', timeZone: timeZone() });
+const drawTaf = (elem, taf, nowMs = Date.now()) => {
+	const tile = elem.querySelector('.tile.taf');
+	tile.hidden = !taf || taf.validTo <= nowMs;
+	if (tile.hidden) return;
+	const start = nowMs;
+	const end = Math.min(taf.validTo.getTime(), start + 24 * 3600 * 1000);
+	const place = (time) => Math.max(0, Math.min(100, ((time - start) / (end - start)) * 100));
+	const segments = (kinds) => taf.periods.filter((period) => kinds.includes(period.kind) && period.to > start && period.from < end).map((period) => {
+		const bar = document.createElement('i');
+		bar.className = `c-${tone(period.category)}${period.prob ? ' prob' : ''}`;
+		bar.style.left = `${place(period.from)}%`;
+		bar.style.width = `${place(period.to) - place(period.from)}%`;
+		return bar;
+	});
+	tile.querySelector('.lane.base').replaceChildren(...segments(['BASE', 'BECMG', 'FM']));
+	tile.querySelector('.lane.change').replaceChildren(...segments(['TEMPO', 'PROB']));
+	// a mark every six hours of the local time
+	const marks = [];
+	for (let time = Math.ceil(start / 3600000) * 3600000; time < end; time += 3600000) {
+		const hour = new Date(time);
+		if (localHour(hour).endsWith(':00') && Number(localHour(hour).slice(0, 2)) % 6 === 0 && place(time) > 6 && place(time) < 94) {
+			const mark = document.createElement('em');
+			mark.textContent = localHour(hour);
+			mark.style.left = `${place(time)}%`;
+			marks.push(mark);
+		}
+	}
+	tile.querySelector('.axis').replaceChildren(...marks);
+	// the next periods (those not over), the soonest first
+	const coming = taf.periods.filter((period) => period.to > start).sort((a, b) => a.from - b.from);
+	const shown = coming.slice(0, 3);
+	tile.querySelector('.more').textContent = coming.length > shown.length ? `+${coming.length - shown.length} more` : '';
+	tile.querySelector('.periods').replaceChildren(...shown.map((period) => {
+		const row = document.createElement('div');
+		row.className = `period c-${tone(period.category)}`;
+		const when = document.createElement('span');
+		when.className = 'when';
+		const from = new Date(Math.max(period.from.getTime(), start));
+		const day = (date) => (localDay(date) === localDay(new Date(start)) ? '' : `${localDay(date)} `);
+		when.textContent = `${period.prob ? `${period.prob}% ` : ''}${TAF_KIND[period.kind]} ${day(from)}${localHour(from)}-${localHour(period.to)}`;
+		const chip = document.createElement('b');
+		chip.className = 'chip';
+		chip.textContent = period.category ?? '';
+		const r = period.report;
+		const base = taf.periods[0].report;
+		const shownLayer = r.cloudLayers.find((layer) => ['BKN', 'OVC', 'VV'].includes(layer.cover)) ?? r.cloudLayers[0];
+		const layers = [shownLayer].filter(Boolean).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
+		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
+		const words = [
+			// the wind only when it differs from the one of the base forecast
+			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
+			r.cavok ? 'CAVOK' : visibility,
+			r.weather.join(', ').toLowerCase(),
+			layers,
+		].filter(Boolean).join(' - ');
+		const detail = document.createElement('span');
+		detail.className = 'text';
+		detail.textContent = words;
+		row.append(when, chip, detail);
+		return row;
+	}));
+};
+
+// only the runway, as it lies on the ground (north up): a tall strip for a north-south one like Porto's. The wind is an arrow from where it blows from, split into
+// the part across the runway and the part along it (the headwind) by a right angle, each with its figure; without a wind the strip alone
+const drawRunwayView = (elem, d, runways, rwy) => {
+	const view = elem.querySelector('.rwyview');
+	const compass = elem.querySelector('.compass');
+	// (SVG elements have no `hidden` property: the attribute does it)
+	view.toggleAttribute('hidden', !runways.length);
+	compass.toggleAttribute('hidden', runways.length > 0);
+	if (!runways.length) return;
+	const [cx, cy] = [108, 135];
+	const heading = rwy ? rwy.heading : [...runways].sort((a, b) => b.length - a.length)[0].heading;
+	const rad = (deg) => (deg * Math.PI) / 180;
+	// the strip as long as the picture allows at this heading (200 x 270): an east-west one is shorter
+	const length = Math.min(250, 140 / (Math.abs(Math.sin(rad(heading))) + 0.001), 250 / (Math.abs(Math.cos(rad(heading))) + 0.001));
+	const axis = [Math.sin(rad(heading)), -Math.cos(rad(heading))];
+	const along = (distance) => [cx + axis[0] * distance, cy + axis[1] * distance];
+	const upright = (point, content, extra = {}) => svgEl('text', {
+		class: 'number', x: point[0].toFixed(1), y: (point[1] + 5).toFixed(1), 'text-anchor': 'middle', ...extra,
+	}, content);
+	const nodes = [
+		svgEl('text', {
+			class: 'north', x: 12, y: 16, 'text-anchor': 'middle',
+		}, 'N'),
+		svgEl('path', { class: 'north-line', d: 'M10 22V44M5 30l5-8 5 8' }),
+		svgEl('g', { transform: `rotate(${heading} ${cx} ${cy})` }),
+	];
+	nodes[2].append(
+		svgEl('rect', {
+			class: 'strip', x: cx - 14, y: cy - length / 2, width: 28, height: length, rx: 3,
+		}),
+		svgEl('path', { class: 'centreline', d: `M${cx} ${cy - length / 2 + 30}V${cy + length / 2 - 30}` }),
+		// the landing direction: a chevron near the threshold, pointing along the runway
+		svgEl('path', { class: 'landing', d: `M${cx - 6} ${cy + length / 2 - 38}l6 -8 6 8` }),
+	);
+	// the threshold (landing end) is at the back of the heading, the far end at the front
+	nodes.push(upright(along(-(length / 2 - 14)), runwayNumber(heading)), upright(along(length / 2 - 14), runwayNumber(heading + 180)));
+	if (rwy) {
+		const from = rad(d.windDirection);
+		const speed = d.windSpeedKt;
+		const k = Math.min(8, 66 / (speed * Math.abs(Math.sin(from)) + 0.001), 118 / (speed * Math.abs(Math.cos(from)) + 0.001));
+		const tip = [cx + speed * k * Math.sin(from), cy - speed * k * Math.cos(from)];
+		// the foot of the perpendicular on the runway axis
+		const reach = (tip[0] - cx) * axis[0] + (tip[1] - cy) * axis[1];
+		const foot = [cx + axis[0] * reach, cy + axis[1] * reach];
+		const pointOf = (start, end, t) => [start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t];
+		const f = (n) => n.toFixed(1);
+		nodes.push(
+			svgEl('path', { class: 'part', d: `M${f(tip[0])} ${f(tip[1])}L${f(foot[0])} ${f(foot[1])}L${cx} ${cy}` }),
+			svgEl('path', { class: 'wind', d: `M${f(tip[0])} ${f(tip[1])}L${cx} ${cy}` }),
+			svgEl('circle', {
+				class: 'wind-tail', cx: f(tip[0]), cy: f(tip[1]), r: 4,
+			}),
+		);
+		const long = Math.hypot(cx - tip[0], cy - tip[1]) || 1;
+		const [ux, uy] = [(cx - tip[0]) / long, (cy - tip[1]) / long];
+		const base = [cx - 15 * ux, cy - 15 * uy];
+		nodes.push(svgEl('path', { class: 'wind-head', d: `M${cx} ${cy}L${f(base[0] - 7 * uy)} ${f(base[1] + 7 * ux)}L${f(base[0] + 7 * uy)} ${f(base[1] - 7 * ux)}Z` }));
+		// the figures beside the two parts of the right angle: each one at the first place that is inside the picture and clear of the strip and of the other
+		// figure (the strip is sampled along its axis)
+		const half = length / 2;
+		const onStrip = (x0, y0, x1, y1) => {
+			for (let t = -half; t <= half; t += 6) {
+				const [px, py] = along(t);
+				if (px > x0 - 16 && px < x1 + 16 && py > y0 - 14 && py < y1 + 14) return true;
+			}
+			return false;
+		};
+		// the figures in one block near the tail of the arrow, on its side of the strip: the first place of a grid that is inside the picture and clear of the strip,
+		// of the arrow and of the north arrow (the strip is sampled along its axis)
+		const lines = [[tip, [cx, cy]], [tip, foot], [foot, [cx, cy]]];
+		const onLines = (x0, y0, x1, y1) => lines.some(([start, end]) => [0, 0.2, 0.4, 0.6, 0.8, 1].some((t) => {
+			const [px, py] = pointOf(start, end, t);
+			return px > x0 - 3 && px < x1 + 3 && py > y0 - 3 && py < y1 + 3;
+		}));
+		const entries = [];
+		if (rwy.cross) entries.push([rwy.cross, 'cross']);
+		entries.push([Math.abs(rwy.head), rwy.head < 0 ? 'tail' : 'head']);
+		const width = Math.max(...entries.map(([figure, role]) => `${figure} kt ${role}`.length)) * 9;
+		const height = entries.length * 16;
+		let best = null;
+		for (let x0 = 2; x0 <= 198 - width; x0 += 6) {
+			for (let y0 = 8; y0 <= 262 - height; y0 += 6) {
+				const [x1, y1] = [x0 + width, y0 + height];
+				const free = !(x0 < 26 && y0 < 50) && !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1);
+				// near the tail of the arrow; the side of the strip the arrow is on is preferred
+				const distance = Math.hypot((x0 + x1) / 2 - tip[0], (y0 + y1) / 2 - tip[1]) + (((x0 + x1) / 2 - cx) * (tip[0] - cx) < 0 ? 70 : 0);
+				if (free && (!best || distance < best.distance)) best = { x0, y0, distance };
+			}
+		}
+		const spot = best ?? { x0: 2, y0: 56 };
+		entries.forEach(([figure, role], i) => {
+			const node = svgEl('text', {
+				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12 + 16 * i), 'text-anchor': 'start',
+			}, `${figure} kt `);
+			node.append(svgEl('tspan', { class: 'role' }, role));
+			nodes.push(node);
+		});
+	}
+	view.replaceChildren(...nodes);
+};
+
+const drawMetar = (elem, d, runways = [], taf = null) => {
+	drawTaf(elem, taf);
+	const nil = /\sNIL$/.test(d.raw);
 	const category = flightCategory(d);
 	let caption = 'No category';
 	if (category) caption = CATEGORY_TEXT[category];
-	else if (/\sNIL$/.test(d.raw)) caption = 'No report';
-	card(elem, 'category', category ?? '—', caption, tone(category));
+	else if (nil) caption = 'No report';
+	const hero = elem.querySelector('.metar-hero');
+	hero.className = `metar-hero c-${tone(category)}`;
+	set(hero, '.badge .cat', category ?? '—');
+	set(hero, '.cat-text', caption);
+	set(hero, '.place .icao', airport().icao);
+	set(hero, '.place .city', airportCity() ? ` - ${airportCity()}` : '');
 
-	card(elem, 'temperature', d.temperature === null ? 'n/a' : `${d.temperature}°C`, d.dewPoint !== null ? `dew ${d.dewPoint}°` : 'Temperature', 'temp');
-
+	// the wind, large; orange above 15 kt, red above 25 (the worst of the wind and the gusts)
 	const worst = Math.max(d.windSpeedKt ?? 0, d.windGustKt ?? 0);
 	let windColour = 'vfr';
 	if (worst > 25) windColour = 'ifr';
 	else if (worst > 15) windColour = 'orange';
-	let windValue = `${d.windSpeedKt} kt`;
-	if (d.windSpeedKt === null) windValue = 'n/a';
-	else if (d.windSpeedKt === 0 && !d.windGustKt) windValue = 'Calm';
-	let windCaption = 'Wind';
-	if (d.windDirection !== null) windCaption = `${String(d.windDirection).padStart(3, '0')}°${d.windGustKt ? ` G${d.windGustKt}` : ''}`;
-	else if (d.windGustKt) windCaption = `gusts ${d.windGustKt} kt`;
-	else if (d.windSpeedKt) windCaption = 'Variable';
-	card(elem, 'wind', windValue, windCaption, d.windSpeedKt === null ? 'none' : windColour);
+	const windMain = hero.querySelector('.wind-main');
+	windMain.textContent = windText(d);
+	windMain.className = `wind-main c-${d.windSpeedKt === null ? 'none' : windColour}`;
+	const more = [d.windGustKt ? `gusts ${d.windGustKt} kt` : '', d.windVariation ? `varying ${String(d.windVariation.from).padStart(3, '0')}°-${String(d.windVariation.to).padStart(3, '0')}°` : ''].filter(Boolean);
+	set(hero, '.wind-more', more.join(' - '));
+
+	// the time of the report in the local time of the screen, and how old it is; what is going to change
+	if (d.observed) {
+		const local = d.observed.toLocaleTimeString([], {
+			hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
+		});
+		set(hero, '.age', `${local} - ${ageText(Math.max(0, Math.round((Date.now() - d.observed) / 60000)))}`);
+	} else set(hero, '.age', '');
+	set(hero, '.trend', d.trend && d.trend !== 'No significant change expected' ? d.trend.replace(/ \(.*\)$/, '') : '');
+
+	// the runway to land on and the wind along it and across it; nothing without the runways or a known wind direction
+	const rwy = runwayWind(runways, d.windDirection, d.windSpeedKt, d.windGustKt);
+	const rwyBox = hero.querySelector('.rwy');
+	rwyBox.hidden = !rwy;
+	if (rwy) {
+		const gust = (part) => (rwy.gust ? ` (G${Math.abs(rwy.gust[part])})` : '');
+		set(rwyBox, '.rwy-id', `RWY ${rwy.number}`);
+		set(rwyBox, '.head .label', 'Headwind');
+		set(rwyBox, '.head b', `${Math.abs(rwy.head)} kt${gust('head')}`);
+		set(rwyBox, '.cross .label', 'Crosswind');
+		set(rwyBox, '.cross b', `${rwy.cross} kt${gust('cross')}`);
+		set(rwyBox, '.rwy-side', rwy.cross ? `from the ${rwy.from}` : '');
+		rwyBox.className = `rwy${rwy.cross > 15 ? ' strong' : ''}`;
+	}
+
+	const tile = (name, value, sub, colour) => {
+		const node = elem.querySelector(`.tile.${name}`);
+		node.className = `tile ${name} c-${colour}`;
+		node.querySelector('.value').textContent = value;
+		if (sub !== undefined) {
+			node.querySelector('.sub').textContent = sub;
+			// a long sentence (several kinds of weather) gets a smaller type rather than being cut
+			node.querySelector('.sub').classList.toggle('long', sub.length > 36);
+		}
+		return node;
+	};
+	tile('temperature', d.temperature === null ? 'n/a' : `${d.temperature}°C`, d.dewPoint === null ? '' : `dew point ${d.dewPoint}°`, 'temp');
+	tile('pressure', d.pressureHpa === null ? 'n/a' : `${Math.round(d.pressureHpa)} hPa`, undefined, 'temp');
+	const spread = d.temperature !== null && d.dewPoint !== null ? d.temperature - d.dewPoint : null;
+	let humiditySub = spread === null ? '' : `spread ${spread}°`;
+	if (fogRisk(d)) humiditySub = 'Fog risk';
+	const humidity = tile('humidity', d.humidity === null ? 'n/a' : `${d.humidity}%`, humiditySub, fogRisk(d) ? 'ifr' : 'temp');
+	humidity.querySelector('.meter').style.setProperty('--p', `${d.humidity ?? 0}%`);
 
 	// the visibility and the ceiling are coloured by the category each one gives alone
 	const visibilityCategory = d.visibilityMetres === null ? null : flightCategory({ visibilityMetres: d.visibilityMetres, cloudLayers: [], cavok: false });
-	card(elem, 'visibility', visibilityText(d), undefined, tone(visibilityCategory));
+	// one sentence: the weather (or that there is none)
+	const sentence = d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (nil ? '' : 'No significant weather');
+	// the weather in words goes in the main card, under the wind, where there is room for it (a long sentence, of several kinds of weather, in a smaller type)
+	const visibility = tile('visibility', visibilityText(d), '', tone(visibilityCategory));
+	set(hero, '.hero-weather', sentence);
+	hero.querySelector('.hero-weather').classList.toggle('long', sentence.length > 40);
+	// the marker on the scale: 0 to 10 km, as far right as 10 km or more
+	const mark = d.visibilityMetres === null ? null : Math.min(100, d.visibilityMetres / 100);
+	visibility.querySelector('.vis-scale').hidden = mark === null;
+	if (mark !== null) visibility.querySelector('.mark').style.left = `${mark}%`;
+
 	// the ceiling by its own category: unknown heights are not a ceiling of 0 or of none
 	const ceilingCategory = flightCategory({ visibilityMetres: 10000, cloudLayers: d.cloudLayers, cavok: false });
 	const ceiling = ceilingFeet(d.cloudLayers);
 	const noHeight = d.cloudLayers.some((layer) => layer.feet === null && ['BKN', 'OVC', 'VV'].includes(layer.cover));
-	if (/\sNIL$/.test(d.raw)) card(elem, 'ceiling', 'n/a', undefined, 'none');
-	else if (d.cloudLayers.some((layer) => layer.cover === 'VV' && layer.feet === null)) card(elem, 'ceiling', 'Obscured', undefined, 'lifr');
-	else if (ceiling === null && noHeight) card(elem, 'ceiling', 'n/a', undefined, 'none');
-	else card(elem, 'ceiling', ceiling === null ? 'None' : `${metres(ceiling).toLocaleString('en-US')} m`, undefined, tone(ceilingCategory));
-
-	card(elem, 'pressure', d.pressureHpa === null ? 'n/a' : `${Math.round(d.pressureHpa)} hPa`, undefined, 'temp');
-
-	drawCompass(elem, d, runways);
-	drawSpeed(elem, d);
+	let ceilingText = ceiling === null ? 'None' : `${metres(ceiling).toLocaleString('en-US')} m`;
+	let ceilingColour = tone(ceilingCategory);
+	if (nil || (ceiling === null && noHeight)) [ceilingText, ceilingColour] = ['n/a', 'none'];
+	else if (d.cloudLayers.some((layer) => layer.cover === 'VV' && layer.feet === null)) [ceilingText, ceilingColour] = ['Obscured', 'lifr'];
+	tile('clouds', ceilingText === 'None' ? 'no ceiling' : `ceiling ${ceilingText}`, undefined, ceilingColour);
 	drawSky(elem, d);
 
-	// one sentence: the weather, then what is going to change; the age of the report at the right
-	const sentence = [d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (/\sNIL$/.test(d.raw) ? '' : 'No significant weather'), d.trend && d.trend !== 'No significant change expected' ? d.trend.replace(/ \(.*\)$/, '') : ''].filter(Boolean).join(' - ');
-	set(elem, '.metar-notes .sentence', sentence.charAt(0).toUpperCase() + sentence.slice(1));
-	if (d.observed) {
-		// the time of the report in the local time of the screen
-		const local = d.observed.toLocaleTimeString([], {
-			hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
-		});
-		set(elem, '.metar-notes .age', `${local}, ${ageText(Math.max(0, Math.round((Date.now() - d.observed) / 60000)))}`);
-	} else set(elem, '.metar-notes .age', '');
+	drawCompass(elem, d);
+	drawRunwayView(elem, d, runways, rwy);
 };
 
 // register display

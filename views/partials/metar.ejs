@@ -1,14 +1,7 @@
 <%- include('header.ejs', {titleDual:{ top: 'Airport' , bottom: 'METAR' }, hasTime: true, noaaLogo: false}) %>
 	<div class="main has-scroll has-box metar">
-		<div class="metar-cards">
-			<div class="card category"><div class="value"></div><div class="caption"></div></div>
-			<div class="card temperature"><div class="value"></div><div class="caption"></div></div>
-			<div class="card wind"><div class="value"></div><div class="caption"></div></div>
-			<div class="card visibility"><div class="value"></div><div class="caption">Visibility</div></div>
-			<div class="card ceiling"><div class="value"></div><div class="caption">Ceiling</div></div>
-			<div class="card pressure"><div class="value"></div><div class="caption">Pressure</div></div>
-		</div>
-		<div class="metar-graphics">
+		<div class="metar-hero">
+			<svg class="rwyview" viewBox="0 0 200 270" aria-hidden="true"></svg>
 			<svg class="compass" viewBox="0 0 160 160" aria-hidden="true">
 				<circle class="ring" cx="80" cy="80" r="50"></circle>
 				<g class="ticks"></g>
@@ -17,26 +10,45 @@
 				<text class="cardinal" x="136" y="86" text-anchor="middle">E</text>
 				<text class="cardinal" x="80" y="144" text-anchor="middle">S</text>
 				<text class="cardinal" x="24" y="86" text-anchor="middle">W</text>
-				<g class="runways"></g>
 				<g class="arrow"><path d="M80 2V12M72 6l8 9 8-9"></path></g>
 				<text class="centre" x="80" y="88" text-anchor="middle"></text>
 			</svg>
-			<svg class="speed" viewBox="0 0 140 160" aria-hidden="true">
-				<path class="band green" d=""></path>
-				<path class="band orange" d=""></path>
-				<path class="band red" d=""></path>
-				<g class="labels"></g>
-				<path class="gustmark" d=""></path>
-				<g class="needle"><path d="M70 82L66 80 70 38 74 80Z"></path></g>
-				<circle class="hub" cx="70" cy="80" r="5"></circle>
-				<text class="reading" x="70" y="116" text-anchor="middle"></text>
-				<text class="unit" x="70" y="132" text-anchor="middle">kt</text>
-				<text class="gusts" x="70" y="152" text-anchor="middle"></text>
-			</svg>
-			<svg class="sky" viewBox="0 0 230 150" aria-hidden="true"></svg>
+			<div class="hero-text">
+				<div class="hero-id">
+					<span class="badge"><b class="cat"></b></span>
+					<i class="cat-text"></i>
+					<span class="place"><b class="icao"></b><span class="city"></span></span>
+				</div>
+				<div class="hero-wind"><b class="wind-main"></b><span class="wind-more"></span></div>
+				<div class="hero-weather"></div>
+				<div class="hero-meta"><span class="age"></span><span class="trend"></span></div>
+				<div class="rwy" hidden>
+					<div class="rwy-id"></div>
+					<div class="rwy-line head"><span class="label"></span><b></b></div>
+					<div class="rwy-line cross"><span class="label"></span><b></b></div>
+					<div class="rwy-side"></div>
+				</div>
+			</div>
 		</div>
-		<div class="metar-bottom">
-			<div class="metar-notes"><span class="sentence"></span><span class="age"></span></div>
+		<div class="metar-side">
+			<div class="metar-tiles">
+				<div class="tile temperature"><small>Temperature</small><b class="value"></b><span class="sub"></span></div>
+				<div class="tile pressure"><small>Pressure</small><b class="value"></b><span class="sub">QNH</span></div>
+				<div class="tile humidity"><small>Humidity</small><b class="value"></b><span class="sub"></span><i class="meter"></i></div>
+				<div class="tile visibility">
+					<small>Visibility</small><b class="value"></b><span class="sub"></span>
+					<div class="vis-scale">
+						<div class="track"><i class="lifr"></i><i class="ifr"></i><i class="mvfr"></i><i class="vfr"></i><b class="mark"></b></div>
+						<div class="marks"><em>1.6 km</em><em>4.8</em><em>8</em></div>
+					</div>
+				</div>
+				<div class="tile clouds"><small>Clouds</small><b class="value"></b><svg class="sky" viewBox="0 0 230 150" aria-hidden="true"></svg></div>
+			</div>
+			<div class="tile taf" hidden>
+				<small>Forecast (TAF)</small><b class="more"></b>
+				<div class="timeline"><div class="lane base"></div><div class="lane change"></div><div class="axis"></div></div>
+				<div class="periods"></div>
+			</div>
 		</div>
 		<%- include('footer.ejs') %>
 	</div>

@@ -38,4 +38,30 @@ const flightCategory = ({ visibilityMetres = null, cloudLayers = [], cavok = fal
 	return NAMES[Math.min(visibility, ceiling)];
 };
 
-export { flightCategory, ceilingFeet };
+// runway number from a heading: 100 degrees is 10, 280 is 28
+const runwayNumber = (heading) => String(Math.round(heading / 10) % 36 || 36).padStart(2, '0');
+
+// the runway end to land on: of every end of every runway (heading and its opposite), the one with the most headwind, and the wind along it
+// and across it in knots (gusts too); `from` is the side the crosswind comes from, as the pilot sees it. null without a wind direction, a wind speed or a runway
+const runwayWind = (runways, direction, speed, gust = null) => {
+	if (direction === null || !speed || !runways.length) return null;
+	const ends = runways.flatMap((way) => [way.heading, (way.heading + 180) % 360]);
+	// the angle between the end's heading and where the wind comes from, -180 to 180: 0 is a pure headwind, +90 a wind from the right
+	const angle = (end) => ((direction - end + 540) % 360) - 180;
+	const end = ends.reduce((best, one) => (Math.cos((angle(one) * Math.PI) / 180) > Math.cos((angle(best) * Math.PI) / 180) ? one : best));
+	const parts = (kt) => ({
+		head: Math.round(kt * Math.cos((angle(end) * Math.PI) / 180)),
+		cross: Math.abs(Math.round(kt * Math.sin((angle(end) * Math.PI) / 180))),
+	});
+	const wind = parts(speed);
+	return {
+		number: runwayNumber(end), heading: end, angle: angle(end), ...wind, from: angle(end) >= 0 ? 'right' : 'left', gust: gust ? parts(gust) : null,
+	};
+};
+
+// a risk of fog: the temperature within 2 degrees of the dew point, and a light wind
+const fogRisk = (d) => d.temperature !== null && d.dewPoint !== null && d.temperature - d.dewPoint <= 2 && d.windSpeedKt !== null && d.windSpeedKt < 8;
+
+export {
+	flightCategory, ceilingFeet, runwayNumber, runwayWind, fogRisk,
+};
