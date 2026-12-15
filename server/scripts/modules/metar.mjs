@@ -393,7 +393,7 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 			const mid = pointOf(a, b, 0.5);
 			const side = mid[0] >= cx ? 1 : -1;
 			const node = svgEl('text', {
-				class: 'figure', x: f(side > 0 ? mid[0] + 6 : Math.max(mid[0] - 6, 84)), y: f(mid[1] + 4), 'text-anchor': side > 0 ? 'start' : 'end',
+				class: 'figure', x: f(side > 0 ? Math.min(mid[0] + 6, 104) : Math.max(mid[0] - 6, 84)), y: f(mid[1] + 4), 'text-anchor': side > 0 ? 'start' : 'end',
 			}, `${figure} kt `);
 			node.append(svgEl('tspan', { class: 'role' }, role));
 			return node;
