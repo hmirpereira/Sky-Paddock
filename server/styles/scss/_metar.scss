@@ -44,7 +44,7 @@ $soft: av.$av-light-blue;
 		// the main card: the whole height at the left (the compass, the category, the wind, the runway)
 		.metar-hero {
 			flex: none;
-			width: 410px;
+			width: 424px;
 			display: flex;
 			flex-direction: row;
 			gap: 8px;
@@ -56,7 +56,7 @@ $soft: av.$av-light-blue;
 
 			.rwyview {
 				flex: none;
-				width: 170px;
+				width: 200px;
 				height: 100%;
 				font-family: 'Star4000 Large';
 
@@ -151,7 +151,7 @@ $soft: av.$av-light-blue;
 
 				.meter {
 					position: absolute;
-					left: 38%;
+					left: 52%;
 					right: 12px;
 					top: 30px;
 					height: 6px;
@@ -164,7 +164,7 @@ $soft: av.$av-light-blue;
 				grid-column: span 5;
 
 				// the weather in words: up to two lines
-				.sub { min-height: 42px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 14px; }
+				.sub { min-height: 42px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 14px; &.long { font-size: 8pt; line-height: 12px; -webkit-line-clamp: 4; } }
 			}
 			// the clouds by height: the chart under the label and the ceiling
 			.tile.clouds {
@@ -276,4 +276,22 @@ $soft: av.$av-light-blue;
 		}
 
 	}
+}
+
+// the normal widescreen mode keeps the 640 px column: the main card is narrower (the runway and the wind, with less text) and the tiles of the
+// humidity and the forecast (TAF) are left out, so the rest stay readable
+body:not(.work-mode) .weather-display .main.metar.main {
+	.metar-hero {
+		width: 300px;
+		gap: 4px;
+		padding: 4px 6px 4px 2px;
+
+		.rwyview { width: 130px; }
+		.hero-wind .wind-main { font-size: 16pt; line-height: 24px; }
+		.hero-meta .trend, .rwy .rwy-side { display: none; }
+		.rwy .rwy-id { font-size: 12pt; line-height: 18px; }
+	}
+
+	.tile.humidity, .tile.taf { display: none; }
+	.tile.temperature, .tile.pressure { grid-column: span 6; }
 }

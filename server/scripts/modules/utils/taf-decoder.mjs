@@ -7,6 +7,8 @@ import { flightCategory } from './metar-view.mjs';
 const resolve = (day, hour, ref) => {
 	let date = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), day, hour));
 	if (date - ref < -12 * 3600 * 1000) date = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() + 1, day, hour));
+	// a day far ahead of the reference belongs to the month before it (a TAF of the 31st read just after midnight of the 1st)
+	else if (date - ref > 20 * 24 * 3600 * 1000) date = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth() - 1, day, hour));
 	return date;
 };
 
@@ -67,10 +69,19 @@ const decodeTaf = (raw, now = new Date()) => {
 	// the base forecast and the changes that stay end where the next one that stays begins; the temporary ones keep their own end
 	const stays = periods.filter((period) => !['TEMPO', 'PROB'].includes(period.kind));
 	stays.forEach((period, i) => { if (stays[i + 1]) period.to = stays[i + 1].from; });
+	// a change that says nothing about the wind, the visibility or the clouds leaves them as they were: it takes them from the forecast in force
+	// (the base or the last change that stays); a temporary change does not become the one in force
+	let current = null;
 	periods.forEach((period) => {
 		const report = decodeMetar(`${station} 010000Z ${period.body.join(' ')}`, new Date(Date.UTC(2000, 0, 1)));
+		if (current && period.kind !== 'FM') {
+			if (report.windSpeedKt === null) Object.assign(report, { windDirection: current.windDirection, windSpeedKt: current.windSpeedKt, windGustKt: current.windGustKt });
+			if (report.visibilityMetres === null) Object.assign(report, { visibility: current.visibility, visibilityMetres: current.visibilityMetres });
+			if (!report.clouds.length) Object.assign(report, { clouds: current.clouds, cloudLayers: current.cloudLayers, cavok: current.cavok });
+		}
 		Object.assign(period, { report, category: flightCategory(report) });
 		delete period.body;
+		if (!['TEMPO', 'PROB'].includes(period.kind)) current = report;
 	});
 	return {
 		station, issued, validFrom, validTo, periods,

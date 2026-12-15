@@ -190,6 +190,6 @@ test('fog risk: within 2 degrees of the dew point and a light wind', () => {
 	assert.equal(fogRisk({ ...base, dewPoint: 1 }), true); // exactly 2
 	assert.equal(fogRisk({ ...base, dewPoint: 0 }), false); // 3 degrees
 	assert.equal(fogRisk({ ...base, windSpeedKt: 8 }), false);
-	assert.equal(fogRisk({ ...base, windSpeedKt: null }), true);
+	assert.equal(fogRisk({ ...base, windSpeedKt: null }), false); // no wind known, no judgement
 	assert.equal(fogRisk({ ...base, dewPoint: null }), false);
 });

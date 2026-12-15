@@ -60,3 +60,12 @@ test('TAF: a text that is not a TAF gives null; a TAF over the end of the month'
 	assert.equal(decodeTaf(null, TAF_NOW), null);
 	assert.equal(decodeTaf('TAF LPPT 311610Z 3116/0118 13007KT CAVOK', new Date('2026-12-31T16:30:00Z')).validTo.toISOString(), '2027-01-01T18:00:00.000Z');
 });
+
+test('a TAF change that says nothing of the visibility keeps the one in force; a TAF of the 31st read after midnight of the 1st keeps its month', () => {
+	const taf = decodeTaf('TAF LPPT 312300Z 0100/0124 36005KT 4000 BR BKN005 BECMG 0106/0108 20010KT', new Date(Date.UTC(2027, 0, 1, 0, 30)));
+	assert.equal(taf.issued.toISOString(), '2026-12-31T23:00:00.000Z');
+	assert.equal(taf.periods[1].report.visibilityMetres, 4000);
+	assert.equal(taf.periods[1].report.cloudLayers.length, 1);
+	assert.equal(taf.periods[1].report.windSpeedKt, 10);
+	assert.equal(taf.periods[1].category, 'IFR');
+});

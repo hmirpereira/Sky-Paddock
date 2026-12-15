@@ -60,7 +60,7 @@ const runwayWind = (runways, direction, speed, gust = null) => {
 };
 
 // a risk of fog: the temperature within 2 degrees of the dew point, and a light wind
-const fogRisk = (d) => d.temperature !== null && d.dewPoint !== null && d.temperature - d.dewPoint <= 2 && (d.windSpeedKt ?? 0) < 8;
+const fogRisk = (d) => d.temperature !== null && d.dewPoint !== null && d.temperature - d.dewPoint <= 2 && d.windSpeedKt !== null && d.windSpeedKt < 8;
 
 export {
 	flightCategory, ceilingFeet, runwayNumber, runwayWind, fogRisk,
