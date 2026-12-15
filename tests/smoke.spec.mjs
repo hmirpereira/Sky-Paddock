@@ -343,7 +343,7 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 	await expect(notice).toHaveCount(0);
 	await openRotation(page, piResponses(readMeta().time), ['work-schedule'], { 'settings-workMode-checkbox': 'true' });
 	await expect(notice).toHaveCount(1, { timeout: 10_000 });
-	await expect(notice).toHaveText('Information only. Changes may occur.' + 'Confirm with the duty supervisor.');
+	await expect(notice).toHaveText('Information only. Changes may occur.Confirm with the duty supervisor.');
 });
 
 // the version mark: the site's number, or in work mode the one of the work screen (a beta)
