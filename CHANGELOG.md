@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.56.1** (2026-12-15): Overhead marks only LH, LX and OS aircraft; work mode: the Gates notice runs in the bottom line while the Gates page is shown; the debug network dot is centred between its brackets; METAR: the empty-sky message is centred and the cloud chart is drawn again once its box has a size.
 - **1.56.0** (2026-12-15): Airport METAR redrawn after metar-taf.com: six cards (flight category, temperature, wind in knots, visibility, ceiling, pressure), a wind compass with the runways of the airport and the end facing the wind in orange, a speed dial, a chart of the clouds by height, local times and metric units (wind stays in knots); work mode: the Gates page has a blinking notice that the list is only information and must be confirmed with the duty supervisor.
 - **1.55.10** (2026-12-14): Gates: every name of a team has the same size (14 pt), also those on a line of two names.
 - **1.55.9** (2026-12-14): work mode only: the header has the logo "Lufthansa Services Portugal" (crane and name, white) instead of the OPO one, larger titles, and no subtitle where it says nothing new (Departures, Cancelled, METAR; the Gates page: "Gates" and the day).
