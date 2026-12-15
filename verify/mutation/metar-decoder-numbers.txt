@@ -1,0 +1,229 @@
+$ node --test tests/unit/metar-view.test.mjs tests/unit/decoders.test.mjs
+mutate metar-decoder-numbers
+files server/scripts/modules/utils/metar-decoder.mjs
+planted 120 of 669 possible edits (sampled, seed 1, at most 120).
+killed    30. The check failed on a planted defect.
+survived  90. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     30 of 120 caught of the defects that ran, 25%.
+
+survivors. Each is a defect the check did not notice.
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'N' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NE' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NE' becomes 'SE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'E' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'ESE' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'ESE' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SE' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SSE' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'S' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'S' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SSW' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SSW' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SW' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'W' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NW' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NNW' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NNW' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NNW' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:19  word: 'TCU' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:19  word: 'TCU' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:23  word: 'shallow' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:24  word: 'partial' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:28  word: 'showers' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:34  word: 'drizzle' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:35  word: 'rain' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:35  word: 'rain' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:40  word: 'hail' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:40  word: 'hail' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:44  word: 'fog' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:45  word: 'smoke' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:47  word: 'dust' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:47  word: 'dust' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:47  word: 'dust' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:48  word: 'sand' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:49  word: 'haze' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:50  word: 'spray' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:50  word: 'spray' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:52  word: 'squalls' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:54  word: 'sandstorm' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:54  word: 'sandstorm' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:54  word: 'sandstorm' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:55  word: 'duststorm' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:62  number: 22.5 becomes 23.5
+  server/scripts/modules/utils/metar-decoder.mjs:62  number: 16 becomes 17
+  server/scripts/modules/utils/metar-decoder.mjs:67  number: 243.04 becomes 244.04
+  server/scripts/modules/utils/metar-decoder.mjs:86  word: 'TS' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:86  word: 'TS' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:89  word: 'showers' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:92  word: '-' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:92  word: 'heavy' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:95  word: 'TS' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:99  condition: intensity === 'VC' becomes false
+  server/scripts/modules/utils/metar-decoder.mjs:99  word: 'VC' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:99  word: 'VC' becomes 'NE'
+  server/scripts/modules/utils/metar-decoder.mjs:99  word: 'VC' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'SPECI' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'COR' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'COR' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'AUTO' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:157  operand: delete || t === 'TEMPO'
+  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'BECMG' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'TEMPO' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'TEMPO' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'TEMPO' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:158  word: 'BECMG' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:158  word: 'BECMG' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:165  word: 'MPS' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:171  condition: speed === 0 && !gust becomes false
+  server/scripts/modules/utils/metar-decoder.mjs:172  word: 'Calm' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:172  word: 'Calm' becomes 'ESE'
+  server/scripts/modules/utils/metar-decoder.mjs:203  number: 9999 becomes 10000
+  server/scripts/modules/utils/metar-decoder.mjs:205  condition: metres >= 5000 becomes false
+  server/scripts/modules/utils/metar-decoder.mjs:211  logic: && becomes ||
+  server/scripts/modules/utils/metar-decoder.mjs:221  compare: === becomes !==
+  server/scripts/modules/utils/metar-decoder.mjs:223  number: 1609.344 becomes 1610.344
+  server/scripts/modules/utils/metar-decoder.mjs:243  number: 1 becomes 0
+  server/scripts/modules/utils/metar-decoder.mjs:243  number: 1 becomes 0
+  server/scripts/modules/utils/metar-decoder.mjs:243  arithmetic: * becomes /
+  server/scripts/modules/utils/metar-decoder.mjs:243  number: 100 becomes 101
+  server/scripts/modules/utils/metar-decoder.mjs:247  word: 'NSC' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:247  word: 'NSC' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:249  word: 'SKC' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:249  word: 'SKC' becomes 'NNE'
+  server/scripts/modules/utils/metar-decoder.mjs:249  word: 'SKC' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:269  logic: || becomes &&
+  server/scripts/modules/utils/metar-decoder.mjs:269  compare: === becomes !==
+  server/scripts/modules/utils/metar-decoder.mjs:269  word: 'WS' becomes 'N'
+  server/scripts/modules/utils/metar-decoder.mjs:269  word: 'WS' becomes 'ENE'
+  server/scripts/modules/utils/metar-decoder.mjs:269  word: 'WS' becomes 'E'
+  server/scripts/modules/utils/metar-decoder.mjs:273  condition: weather becomes false
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'N' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NE' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NE' becomes 'SE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'E' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'ESE' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'ESE' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SE' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SSE' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'S' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'S' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SSW' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SSW' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'SW' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'W' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NW' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NNW' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NNW' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:7  word: 'NNW' becomes 'E'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:18  word: 'CB' becomes 'NE'. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:19  word: 'TCU' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:19  word: 'TCU' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:23  word: 'shallow' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:24  word: 'partial' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:28  word: 'showers' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:34  word: 'drizzle' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:35  word: 'rain' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:35  word: 'rain' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:40  word: 'hail' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:40  word: 'hail' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:44  word: 'fog' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:45  word: 'smoke' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:47  word: 'dust' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:47  word: 'dust' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:47  word: 'dust' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:48  word: 'sand' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:49  word: 'haze' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:50  word: 'spray' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:50  word: 'spray' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:52  word: 'squalls' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:54  word: 'sandstorm' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:54  word: 'sandstorm' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:54  word: 'sandstorm' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:55  word: 'duststorm' becomes 'ESE'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:60  word: 'en-US' becomes 'ENE'. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:62  number: 22.5 becomes 23.5
+  survived  server/scripts/modules/utils/metar-decoder.mjs:62  number: 16 becomes 17
+  survived  server/scripts/modules/utils/metar-decoder.mjs:67  number: 243.04 becomes 244.04
+  killed    server/scripts/modules/utils/metar-decoder.mjs:68  arithmetic: * becomes /. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:72  word: 'M' becomes 'NNE'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:72  word: 'M' becomes 'NE'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:72  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:76  operand: delete !match ||. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:86  word: 'TS' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:86  word: 'TS' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:89  word: 'showers' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:92  word: '-' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:92  word: 'heavy' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:95  word: 'TS' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:99  condition: intensity === 'VC' becomes false
+  survived  server/scripts/modules/utils/metar-decoder.mjs:99  word: 'VC' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:99  word: 'VC' becomes 'NE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:99  word: 'VC' becomes 'ENE'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:107  condition: date - now > 12 * 3600 * 1000 becomes true. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'SPECI' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'COR' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'COR' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:140  word: 'AUTO' becomes 'N'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:146  condition: time becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:156  word: 'NOSIG' becomes 'N'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:156  word: 'NOSIG' becomes 'NNE'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:156  word: 'NOSIG' becomes 'ESE'. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:157  operand: delete || t === 'TEMPO'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:157  compare: === becomes !==. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'BECMG' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'TEMPO' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'TEMPO' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:157  word: 'TEMPO' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:158  word: 'BECMG' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:158  word: 'BECMG' becomes 'ESE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:165  word: 'MPS' becomes 'E'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:165  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:167  number: 3 becomes 4. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:171  condition: speed === 0 && !gust becomes false
+  survived  server/scripts/modules/utils/metar-decoder.mjs:172  word: 'Calm' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:172  word: 'Calm' becomes 'ESE'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:173  word: 'VRB' becomes 'NNE'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:173  word: 'VRB' becomes 'ENE'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:173  word: 'VRB' becomes 'E'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:176  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:185  condition: m && result.wind becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:191  word: 'CAVOK' becomes 'ESE'. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:203  number: 9999 becomes 10000
+  killed    server/scripts/modules/utils/metar-decoder.mjs:205  condition: metres >= 5000 becomes true. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:205  condition: metres >= 5000 becomes false
+  killed    server/scripts/modules/utils/metar-decoder.mjs:211  condition: /^\d$/.test(t) && /^\d\/\dSM$/.test(tokens[i + 1] ?? '') && result.visibility === null becomes false. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:211  logic: && becomes ||
+  killed    server/scripts/modules/utils/metar-decoder.mjs:212  word: 'SM' becomes 'NE'. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:221  logic: && becomes ||. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:221  compare: === becomes !==
+  survived  server/scripts/modules/utils/metar-decoder.mjs:223  number: 1609.344 becomes 1610.344
+  killed    server/scripts/modules/utils/metar-decoder.mjs:233  condition: m becomes true. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:243  number: 1 becomes 0
+  survived  server/scripts/modules/utils/metar-decoder.mjs:243  number: 1 becomes 0
+  survived  server/scripts/modules/utils/metar-decoder.mjs:243  arithmetic: * becomes /
+  survived  server/scripts/modules/utils/metar-decoder.mjs:243  number: 100 becomes 101
+  survived  server/scripts/modules/utils/metar-decoder.mjs:247  word: 'NSC' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:247  word: 'NSC' becomes 'E'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:248  compare: === becomes !==. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:249  word: 'SKC' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:249  word: 'SKC' becomes 'NNE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:249  word: 'SKC' becomes 'E'
+  killed    server/scripts/modules/utils/metar-decoder.mjs:253  condition: m becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:266  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-decoder.mjs:266  number: 100 becomes 101. exit 1
+  survived  server/scripts/modules/utils/metar-decoder.mjs:269  logic: || becomes &&
+  survived  server/scripts/modules/utils/metar-decoder.mjs:269  compare: === becomes !==
+  survived  server/scripts/modules/utils/metar-decoder.mjs:269  word: 'WS' becomes 'N'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:269  word: 'WS' becomes 'ENE'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:269  word: 'WS' becomes 'E'
+  survived  server/scripts/modules/utils/metar-decoder.mjs:273  condition: weather becomes false

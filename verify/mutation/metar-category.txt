@@ -1,0 +1,135 @@
+$ node --test tests/unit/metar-view.test.mjs
+mutate metar-category
+files server/scripts/modules/utils/metar-view.mjs
+planted 107 edits, every one this command can make here.
+killed    98. The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     98 of 107 caught of the defects that ran, 91.6%.
+
+survivors. Each is a defect the check did not notice.
+  server/scripts/modules/utils/metar-view.mjs:15  operand: delete || metres === undefined
+  server/scripts/modules/utils/metar-view.mjs:17  compare: < becomes <=
+  server/scripts/modules/utils/metar-view.mjs:18  compare: < becomes <=
+  server/scripts/modules/utils/metar-view.mjs:19  compare: <= becomes <
+  server/scripts/modules/utils/metar-view.mjs:20  number: 3 becomes 4
+  server/scripts/modules/utils/metar-view.mjs:23  operand: delete || feet === undefined
+  server/scripts/modules/utils/metar-view.mjs:23  number: 3 becomes 4
+  server/scripts/modules/utils/metar-view.mjs:27  number: 3 becomes 4
+  server/scripts/modules/utils/metar-view.mjs:35  number: 3 becomes 4
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    server/scripts/modules/utils/metar-view.mjs:4  number: 1609.344 becomes 1610.344. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'BKN' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'BKN' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'BKN' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'BKN' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'BKN' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'BKN' becomes 'VFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'OVC' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'OVC' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'OVC' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'OVC' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'OVC' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'OVC' becomes 'VFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'VV' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'VV' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'VV' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'VV' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'VV' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:8  word: 'VV' becomes 'VFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'LIFR' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'LIFR' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'LIFR' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'LIFR' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'LIFR' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'LIFR' becomes 'VFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'IFR' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'IFR' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'IFR' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'IFR' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'IFR' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'IFR' becomes 'VFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'MVFR' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'MVFR' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'MVFR' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'MVFR' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'MVFR' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'MVFR' becomes 'VFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'VFR' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'VFR' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'VFR' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'VFR' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'VFR' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:13  word: 'VFR' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:15  condition: metres === null || metres === undefined becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:15  condition: metres === null || metres === undefined becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:15  operand: delete metres === null ||. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:15  operand: delete || metres === undefined
+  killed    server/scripts/modules/utils/metar-view.mjs:15  compare: === becomes !==. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:15  logic: || becomes &&. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:15  compare: === becomes !==. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:16  arithmetic: / becomes *. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:17  condition: miles < 1 becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:17  condition: miles < 1 becomes false. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:17  compare: < becomes <=
+  killed    server/scripts/modules/utils/metar-view.mjs:17  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:17  number: 0 becomes 1. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:18  condition: miles < 3 becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:18  condition: miles < 3 becomes false. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:18  compare: < becomes <=
+  killed    server/scripts/modules/utils/metar-view.mjs:18  number: 3 becomes 4. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:18  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:19  condition: miles <= 5 becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:19  condition: miles <= 5 becomes false. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:19  compare: <= becomes <
+  killed    server/scripts/modules/utils/metar-view.mjs:19  number: 5 becomes 6. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:19  number: 2 becomes 3. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:20  number: 3 becomes 4
+  killed    server/scripts/modules/utils/metar-view.mjs:23  condition: feet === null || feet === undefined becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:23  condition: feet === null || feet === undefined becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:23  operand: delete feet === null ||. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:23  operand: delete || feet === undefined
+  killed    server/scripts/modules/utils/metar-view.mjs:23  compare: === becomes !==. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:23  logic: || becomes &&. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:23  compare: === becomes !==. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:23  number: 3 becomes 4
+  killed    server/scripts/modules/utils/metar-view.mjs:24  condition: feet < 500 becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:24  condition: feet < 500 becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:24  compare: < becomes <=. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:24  number: 500 becomes 501. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:24  number: 0 becomes 1. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:25  condition: feet < 1000 becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:25  condition: feet < 1000 becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:25  compare: < becomes <=. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:25  number: 1000 becomes 1001. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:25  number: 1 becomes 0. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:26  condition: feet <= 3000 becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:26  condition: feet <= 3000 becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:26  compare: <= becomes <. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:26  number: 3000 becomes 3001. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:26  number: 2 becomes 3. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:27  number: 3 becomes 4
+  killed    server/scripts/modules/utils/metar-view.mjs:31  boolean: false becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  condition: cavok becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  condition: cavok becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  word: 'VFR' becomes 'BKN'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  word: 'VFR' becomes 'OVC'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  word: 'VFR' becomes 'VV'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  word: 'VFR' becomes 'LIFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  word: 'VFR' becomes 'IFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:32  word: 'VFR' becomes 'MVFR'. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:34  condition: visibility === null && !cloudLayers.length becomes true. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:34  condition: visibility === null && !cloudLayers.length becomes false. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:34  operand: delete visibility === null &&. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:34  operand: delete && !cloudLayers.length. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:34  compare: === becomes !==. exit 1
+  killed    server/scripts/modules/utils/metar-view.mjs:34  logic: && becomes ||. exit 1
+  survived  server/scripts/modules/utils/metar-view.mjs:35  number: 3 becomes 4

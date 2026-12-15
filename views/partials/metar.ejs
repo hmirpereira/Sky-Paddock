@@ -1,12 +1,43 @@
 <%- include('header.ejs', {titleDual:{ top: 'Airport' , bottom: 'METAR' }, hasTime: true, noaaLogo: false}) %>
 	<div class="main has-scroll has-box metar">
-		<div class="metar-lines">
-			<div class="metar-row template">
-				<div class="label"></div>
-				<div class="value"></div>
-			</div>
+		<div class="metar-cards">
+			<div class="card category"><div class="value"></div><div class="caption"></div></div>
+			<div class="card temperature"><div class="value"></div><div class="caption"></div></div>
+			<div class="card wind"><div class="value"></div><div class="caption"></div></div>
+			<div class="card visibility"><div class="value"></div><div class="caption">Visibility</div></div>
+			<div class="card ceiling"><div class="value"></div><div class="caption">Ceiling</div></div>
+			<div class="card pressure"><div class="value"></div><div class="caption">Pressure</div></div>
 		</div>
-		<div class="metar-raw"></div>
+		<div class="metar-graphics">
+			<svg class="compass" viewBox="0 0 160 160" aria-hidden="true">
+				<circle class="ring" cx="80" cy="80" r="50"></circle>
+				<g class="ticks"></g>
+				<path class="sector" d=""></path>
+				<text class="cardinal" x="80" y="26" text-anchor="middle">N</text>
+				<text class="cardinal" x="136" y="86" text-anchor="middle">E</text>
+				<text class="cardinal" x="80" y="144" text-anchor="middle">S</text>
+				<text class="cardinal" x="24" y="86" text-anchor="middle">W</text>
+				<g class="runways"></g>
+				<g class="arrow"><path d="M80 2V12M72 6l8 9 8-9"></path></g>
+				<text class="centre" x="80" y="88" text-anchor="middle"></text>
+			</svg>
+			<svg class="speed" viewBox="0 0 140 160" aria-hidden="true">
+				<path class="band green" d=""></path>
+				<path class="band orange" d=""></path>
+				<path class="band red" d=""></path>
+				<g class="labels"></g>
+				<path class="gustmark" d=""></path>
+				<g class="needle"><path d="M70 82L66 80 70 38 74 80Z"></path></g>
+				<circle class="hub" cx="70" cy="80" r="5"></circle>
+				<text class="reading" x="70" y="116" text-anchor="middle"></text>
+				<text class="unit" x="70" y="132" text-anchor="middle">kt</text>
+				<text class="gusts" x="70" y="152" text-anchor="middle"></text>
+			</svg>
+			<svg class="sky" viewBox="0 0 230 150" aria-hidden="true"></svg>
+		</div>
+		<div class="metar-bottom">
+			<div class="metar-notes"><span class="sentence"></span><span class="age"></span></div>
+		</div>
 		<%- include('footer.ejs') %>
 	</div>
 	<%- include('scroll.ejs') %>

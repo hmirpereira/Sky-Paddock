@@ -48,16 +48,6 @@ $av-yellow: #ffad00;
 	background: url(/images/BackGround1_1_wide_aviation.png);
 }
 
-.weather-display .main.metar.main {
-	.metar-lines .metar-row .label {
-		color: $av-light-blue;
-	}
-
-	.metar-raw {
-		color: $av-raw;
-	}
-}
-
 .weather-display .main.departures.main,
 .weather-display .main.cancellations.main,
 .weather-display .main.work-schedule.main {

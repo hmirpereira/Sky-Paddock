@@ -2,7 +2,7 @@
 // (a token-by-token parser reads more clearly with early "continue")
 // Decodes a raw METAR string into plain English fields.
 // Covers the common ICAO METAR groups; anything unrecognised is ignored
-// (the raw report is always shown on screen alongside the decoded values).
+// (the screen shows the decoded values only).
 
 const COMPASS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
@@ -117,13 +117,21 @@ const decodeMetar = (raw, now = new Date()) => {
 		observed: null,
 		ageMinutes: null,
 		wind: null,
+		windDirection: null, // degrees; null when calm or variable (VRB)
+		windSpeedKt: null,
+		windGustKt: null,
+		windVariation: null, // { from, to } in degrees
 		visibility: null,
+		visibilityMetres: null,
+		cavok: false,
 		weather: [],
 		clouds: [],
+		cloudLayers: [], // { cover: FEW|SCT|BKN|OVC|VV, feet, type } in the order of the report
 		temperature: null,
 		dewPoint: null,
 		humidity: null,
 		pressure: null,
+		pressureHpa: null,
 		trend: null,
 	};
 
@@ -157,6 +165,9 @@ const decodeMetar = (raw, now = new Date()) => {
 			const toKnots = m[4] === 'MPS' ? 1.94384 : 1;
 			const speed = Math.round(Number(m[2]) * toKnots);
 			const gust = m[3] ? Math.round(Number(m[3]) * toKnots) : null;
+			result.windSpeedKt = speed;
+			result.windGustKt = gust;
+			if (m[1] !== 'VRB' && m[1] !== '000' && (speed > 0 || gust)) result.windDirection = Number(m[1]);
 			if (speed === 0 && !gust) {
 				result.wind = 'Calm';
 			} else if (m[1] === 'VRB') {
@@ -173,29 +184,44 @@ const decodeMetar = (raw, now = new Date()) => {
 		m = t.match(/^(\d{3})V(\d{3})$/);
 		if (m && result.wind) {
 			result.windVariable = `Varying between ${m[1]}° and ${m[2]}°`;
+			result.windVariation = { from: Number(m[1]), to: Number(m[2]) };
 			continue;
 		}
 
 		if (t === 'CAVOK') {
+			result.cavok = true;
+			result.visibilityMetres = 10000;
 			result.visibility = '10 km or more';
 			result.clouds.push('No significant cloud');
 			continue;
 		}
 
 		// visibility in metres
-		m = t.match(/^(\d{4})(NDV)?$/);
+		m = t.match(/^(\d{4})(NDV|N|NE|E|SE|S|SW|W|NW)?$/);
 		if (m && result.visibility === null) {
 			const metres = Number(m[1]);
+			result.visibilityMetres = metres === 9999 ? 10000 : metres;
 			if (metres === 9999) result.visibility = '10 km or more';
 			else if (metres >= 5000) result.visibility = `${metres / 1000} km`;
 			else result.visibility = `${formatNumber(metres)} m`;
 			continue;
 		}
 
+		// visibility in statute miles with a whole part and a fraction ("1 1/2SM": two tokens, the whole number first)
+		if (/^\d$/.test(t) && /^\d\/\dSM$/.test(tokens[i + 1] ?? '') && result.visibility === null) {
+			const [numerator, denominator] = tokens[i + 1].replace('SM', '').split('/').map(Number);
+			result.visibilityMetres = Math.round((Number(t) + numerator / denominator) * 1609.344);
+			result.visibility = `${t} ${tokens[i + 1].replace('SM', '')} mi`;
+			i += 1;
+			continue;
+		}
+
 		// visibility in statute miles
-		m = t.match(/^(P)?(\d+)?(?:\s)?(\d\/\d)?SM$/);
+		m = t.match(/^(P|M)?(\d+)?(?:\s)?(\d\/\d)?SM$/);
 		if (m && result.visibility === null) {
-			result.visibility = `${m[1] ? 'More than ' : ''}${t.replace('SM', '').replace('P', '')} mi`;
+			const [numerator, denominator] = (m[3] ?? '0/1').split('/').map(Number);
+			result.visibilityMetres = Math.round((Number(m[2] ?? 0) + numerator / denominator) * 1609.344);
+			result.visibility = `${{ P: 'More than ', M: 'Less than ' }[m[1]] ?? ''}${t.replace('SM', '').replace(/^[PM]/, '')} mi`;
 			continue;
 		}
 
@@ -203,16 +229,21 @@ const decodeMetar = (raw, now = new Date()) => {
 		if (/^R\d{2}[LCR]?\//.test(t)) continue;
 
 		// clouds
-		m = t.match(/^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU|\/\/\/)?$/);
+		m = t.match(/^(FEW|SCT|BKN|OVC)(\d{3}|\/\/\/)(CB|TCU|\/\/\/)?$/);
 		if (m) {
-			const feet = Number(m[2]) * 100;
-			let text = `${CLOUD_COVER[m[1]]} at ${formatNumber(feet)} ft`;
+			// an automatic station that cannot measure the height sends ///: the layer is shown without a height
+			const feet = m[2] === '///' ? null : Number(m[2]) * 100;
+			let text = `${CLOUD_COVER[m[1]]}${feet === null ? '' : ` at ${formatNumber(feet)} ft`}`;
 			if (CLOUD_TYPE[m[3]]) text += ` (${CLOUD_TYPE[m[3]]})`;
 			result.clouds.push(text);
+			result.cloudLayers.push({ cover: m[1], feet, type: CLOUD_TYPE[m[3]] ?? null });
 			continue;
 		}
 		m = t.match(/^VV(\d{3}|\/\/\/)$/);
 		if (m) {
+			if (m[1] !== '///') result.cloudLayers.push({ cover: 'VV', feet: Number(m[1]) * 100, type: null });
+			// an obscured sky of unknown height (VV///) is kept as a layer without a height
+			if (m[1] === '///') result.cloudLayers.push({ cover: 'VV', feet: null, type: null });
 			result.clouds.push(m[1] === '///' ? 'Sky obscured' : `Sky obscured, vertical visibility ${formatNumber(Number(m[1]) * 100)} ft`);
 			continue;
 		}
@@ -233,9 +264,9 @@ const decodeMetar = (raw, now = new Date()) => {
 
 		// pressure
 		m = t.match(/^Q(\d{4})$/);
-		if (m) { result.pressure = `${Number(m[1])} hPa`; continue; }
+		if (m) { result.pressure = `${Number(m[1])} hPa`; result.pressureHpa = Number(m[1]); continue; }
 		m = t.match(/^A(\d{4})$/);
-		if (m) { result.pressure = `${(Number(m[1]) / 100).toFixed(2)} inHg`; continue; }
+		if (m) { result.pressure = `${(Number(m[1]) / 100).toFixed(2)} inHg`; result.pressureHpa = Math.round((Number(m[1]) / 100) * 33.8639); continue; }
 
 		// recent weather and wind shear are not shown
 		if (/^RE/.test(t) || t === 'WS') continue;

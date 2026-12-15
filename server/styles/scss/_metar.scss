@@ -2,52 +2,154 @@
 @use 'shared/_utils'as u;
 @use 'aviation-theme'as av;
 
+// flight category colours: the standard aviation ones (VFR green, MVFR blue, IFR red, LIFR magenta)
+$vfr: #19a84a;
+$mvfr: #2f6be0;
+$ifr: #d42a2a;
+$lifr: #b02bb8;
+$none: #5a6682;
+$temp: #3a4f86;
+$panel: rgba(1, 6, 24, 0.5);
+$panel-edge: rgba(169, 196, 239, 0.3);
+$soft: av.$av-light-blue;
+
+// Six cards on top (value on a colour, caption under it), then a wind compass, a wind speed dial and a chart of the clouds by height, then the report.
 .weather-display .main.metar {
 	&.main {
 		overflow: hidden;
+		font-family: 'Star4000 Large';
+		font-weight: bold;
+		@include u.text-shadow();
 
-		.metar-lines {
-			margin-top: 8px;
-			// rows are spread evenly over the height set in metar.mjs
-			display: flex;
-			flex-direction: column;
-			justify-content: space-evenly;
-			font-family: 'Star4000 Large';
-			font-size: 15pt;
-			font-weight: bold;
-			@include u.text-shadow();
+		[hidden],
+		.hidden { display: none !important; }
 
-			.metar-row {
-				display: flex;
-				flex: none;
-				height: 23px;
+		// the content is centred in the box, so a short report does not leave a band of empty blue at the bottom
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+
+		.metar-cards {
+			display: grid;
+			grid-template-columns: repeat(6, 1fr);
+			gap: 6px;
+			margin: 0 6px;
+
+			.card {
+				overflow: hidden;
+				border: 2px solid $panel-edge;
+				border-radius: 8px;
+				background: $panel;
+				text-align: center;
 				white-space: nowrap;
 
-				.label {
-					width: 140px;
-					flex: none;
-					margin-left: 10px;
-					color: av.$av-yellow;
+				.value {
+					height: 32px;
+					font-size: 13pt;
+					line-height: 32px;
 				}
 
-				.value {
-					overflow: hidden;
-					text-overflow: ellipsis;
+				.value.long { font-size: 10pt; }
+
+				.caption {
+					font-size: 9pt;
+					line-height: 22px;
+					color: $soft;
 				}
+
+				&.c-vfr .value { background: $vfr; }
+				&.c-mvfr .value { background: $mvfr; }
+				&.c-ifr .value { background: $ifr; }
+				&.c-lifr .value { background: $lifr; }
+				&.c-orange .value { background: av.$av-yellow; }
+				&.c-none .value { background: $none; }
+				&.c-temp .value { background: $temp; }
 			}
 		}
 
-		.metar-raw {
-			position: absolute;
-			// above the bottom bar (28px)
-			bottom: 34px;
-			left: 10px;
-			right: 10px;
-			font-family: 'Star4000 Small';
-			font-size: 20pt;
-			line-height: 20px;
-			color: c.$extended-low;
-			@include u.text-shadow();
+		.metar-graphics {
+			display: flex;
+			gap: 8px;
+			margin: 8px 6px 0;
+			height: 176px;
+
+			svg {
+				flex: none;
+				height: 176px;
+				overflow: visible;
+				font-family: 'Star4000 Large';
+			}
+
+			.compass {
+				width: 168px;
+
+				.ring { fill: $panel; stroke: $panel-edge; stroke-width: 2; }
+				.ticks path { fill: none; stroke: $soft; stroke-width: 1; }
+				.sector { fill: rgba(255, 173, 0, 0.5); }
+				.cardinal { fill: $soft; font-size: 9pt; }
+				.centre { fill: #fff; font-size: 15pt; }
+				.runways rect { fill: #1b1d21; stroke: #e6ebf5; stroke-width: 1; }
+				.runways path { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 5 4; }
+				.runways text { fill: #fff; font-size: 7pt; }
+				.runways text.into { fill: av.$av-yellow; }
+				.arrow path { fill: none; stroke: av.$av-yellow; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+			}
+
+			.speed {
+				width: 132px;
+
+				.band { fill: none; stroke-width: 9; }
+				.band.green { stroke: $vfr; }
+				.band.orange { stroke: av.$av-yellow; }
+				.band.red { stroke: $ifr; }
+				.labels text { fill: $soft; font-size: 8pt; }
+				.gustmark { stroke: #fff; stroke-width: 3; }
+				.needle path { fill: #fff; stroke: #fff; stroke-width: 1; stroke-linejoin: round; }
+				.hub { fill: #0b1c4a; stroke: #fff; stroke-width: 2; }
+				.reading { fill: #fff; font-size: 17pt; }
+				.unit { fill: $soft; font-size: 9pt; }
+				.gusts { fill: av.$av-yellow; font-size: 9pt; }
+			}
+
+			.sky {
+				flex: 1;
+				min-width: 0;
+				border-radius: 8px;
+				background: $panel;
+				border: 2px solid $panel-edge;
+				box-sizing: border-box;
+				height: 176px;
+
+				.grid { stroke: rgba(169, 196, 239, 0.25); stroke-width: 1; }
+				.axis { fill: $soft; font-size: 8pt; }
+				.base { stroke: #5aa0ff; stroke-width: 2; }
+				.puffs { fill: #eef1f8; }
+								.puffs.storm { fill: #7d89a6; }
+				.pill rect { fill: $mvfr; }
+				.pill text { fill: #fff; font-size: 9pt; }
+				.note { fill: $soft; font-size: 8pt; }
+				.none { fill: #fff; font-size: 11pt; }
+			}
+		}
+
+		// one sentence about the weather and the age of the report
+		.metar-bottom {
+			margin-top: 8px;
+		}
+
+		.metar-notes {
+			display: flex;
+			justify-content: space-between;
+			margin: 0 14px;
+			font-size: 10pt;
+			line-height: 16px;
+			.sentence {
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.age { flex: none; margin-left: 10px; font-size: 9pt; color: $soft; }
 		}
 	}
 }

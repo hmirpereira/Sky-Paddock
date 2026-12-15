@@ -42,6 +42,10 @@ const FORECAST_CACHE_MINUTES = 60;
 // the Gates page: all the flights of the day go on one page, at the biggest size that fits them (down to 60%); only with more than the
 // smallest size takes are there more pages (1/2, 2/2). 252 px: the 280 of the lines minus the 28 of the line of the supervisors
 const GATES_HEIGHT = 252;
+// work mode: a line of notice under the rows, so the rows have that much less (18 px, one line)
+const NOTICE_HEIGHT = 18;
+const GATES_NOTICE = 'Information only. Changes may occur. Confirm with the duty supervisor.';
+const gatesHeight = () => GATES_HEIGHT - (workMode() ? NOTICE_HEIGHT : 0);
 const GATE_SCALES = scaleSteps(0.6, 0.02);
 // the names of a gate: one per line, or in pairs from three on (see drawAssignments); each line is 20 px
 const crewLines = (names) => (names <= 2 ? names : Math.ceil(names / 2));
@@ -166,7 +170,7 @@ class WorkSchedule extends WeatherDisplay {
 	// the flights in pages and the size of the rows (utils/fit-rows.mjs); each page is one more screen
 	gateLayout() {
 		const flights = this.gateFlights();
-		const { scale, pages } = fitRows(flights.map(gateHeight), GATES_HEIGHT, GATE_SCALES);
+		const { scale, pages } = fitRows(flights.map(gateHeight), gatesHeight(), GATE_SCALES);
 		return { scale, pages: pages.map((rows) => rows.map((i) => flights[i])) };
 	}
 
@@ -250,6 +254,9 @@ class WorkSchedule extends WeatherDisplay {
 		const box = this.elem.querySelector('.schedule-page.assignments');
 		box.classList.toggle('message', !!message);
 		box.querySelector('.assign-message').textContent = message;
+		// work mode: the list is only information, and the supervisor of the day has the last word
+		box.classList.toggle('with-notice', workMode() && !message);
+		box.querySelector('.gates-notice').textContent = GATES_NOTICE;
 		const { scale, pages } = this.gateLayout();
 		// flights may have left since the pages were counted: never past the last page
 		const shown = Math.min(pageIndex, pages.length - 1);

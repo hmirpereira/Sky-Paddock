@@ -195,6 +195,30 @@
 				overflow: hidden;
 			}
 
+			// work mode: a line of notice over the bar of the supervisors (18 px less for the rows)
+			.gates-notice {
+				display: none;
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 28px;
+				height: 18px;
+				line-height: 18px;
+				font-family: 'Star4000 Small';
+				font-size: 11pt;
+				text-align: center;
+				white-space: nowrap;
+				overflow: hidden;
+				// orange and blinking (the same two steps as the minutes left of a flight), to draw the eye
+				color: av.$av-yellow;
+				animation: gate-blink 1.5s steps(1) infinite;
+			}
+
+			&.with-notice {
+				.gates-notice { display: block; }
+				.assign-lines { padding-bottom: 46px; }
+			}
+
 			// a flight: number | staff of its gate (one name under the other) | stand | ETA
 			// The rows get smaller when there are many flights (--gs, from 1 to 0.6, set by the script: workschedule.mjs, utils/fit-rows.mjs).
 			// zoom makes everything in a row smaller; the widths are divided by it, so that the columns stay where the headers are

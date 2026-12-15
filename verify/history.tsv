@@ -1,0 +1,8 @@
+ts	id	event	commit	hash	note	result
+2026-12-14T22:26:23Z	metar-category	add	2edefe9	8db408741b3a52b8	CAVOK gives VFR; a ceiling under 500 ft or visibility under 1 mi gives LIFR; the worse of visibility and ceiling wins; unknown values never invent a category; lowering the ceiling or the visibility never improves the category	unchecked
+2026-12-14T22:26:24Z	metar-decoder-numbers	add	2edefe9	4950176dd508cdf3	the numeric fields the view reads (wind direction and speed, gust, variation, visibility in metres, cloud layers, pressure in hPa) match the report, and the decoder's text fields do not change	unchecked
+2026-12-14T22:26:24Z	metar-category	run	2edefe9	8db408741b3a52b8	exit 0, 0.2 s	holds
+2026-12-14T22:26:24Z	metar-decoder-numbers	run	2edefe9	4950176dd508cdf3	exit 0, 0.2 s	holds
+2026-12-14T22:26:44Z	metar-category	mutate	2edefe9	8db408741b3a52b8	killed 90, survived 17, invalid 0. 107 planted. Report in verify/mutation/metar-category.txt	killed 90 of 107
+2026-12-14T22:27:15Z	metar-category	mutate	2edefe9	8db408741b3a52b8	killed 98, survived 9, invalid 0. 107 planted. Report in verify/mutation/metar-category.txt	killed 98 of 107
+2026-12-14T22:27:45Z	metar-decoder-numbers	mutate	2edefe9	4950176dd508cdf3	killed 30, survived 90, invalid 0. 120 planted of 669 possible, seed 1. Report in verify/mutation/metar-decoder-numbers.txt	killed 30 of 120
