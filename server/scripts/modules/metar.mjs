@@ -221,9 +221,18 @@ const COVER_PUFFS = {
 };
 const drawSky = (elem, d) => {
 	const sky = elem.querySelector('.sky');
-	// the chart is drawn at the width the box has on this screen
+	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
+	// drawn again as soon as it has one
+	sky.skyData = d;
+	if (!sky.skyWatch) {
+		sky.skyWatch = new ResizeObserver(() => {
+			if (sky.clientWidth && `${sky.clientWidth}x${sky.clientHeight}` !== sky.skySize) drawSky(elem, sky.skyData);
+		});
+		sky.skyWatch.observe(sky);
+	}
 	const width = sky.clientWidth || 230;
 	const height = sky.clientHeight || 150;
+	sky.skySize = `${sky.clientWidth}x${sky.clientHeight}`;
 	sky.setAttribute('viewBox', `0 0 ${width} ${height}`);
 	const CHART = {
 		left: 42, right: width - 8, top: 12, bottom: height - 16, puffsFrom: 62, puffsTo: width - 62,
@@ -280,9 +289,14 @@ const drawSky = (elem, d) => {
 	if (unknown.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: CHART.top + 12 }, `${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`));
 	if (!d.cloudLayers.length) {
 		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
-		nodes.push(svgEl('text', {
-			class: 'none', x: (CHART.left + CHART.right) / 2, y: height / 2, 'text-anchor': 'middle',
-		}, message));
+		// two lines, centred in the box
+		const words = message.split(' ');
+		const cut = Math.ceil(words.length / 2);
+		[words.slice(0, cut).join(' '), words.slice(cut).join(' ')].filter(Boolean).forEach((line, i, all) => {
+			nodes.push(svgEl('text', {
+				class: 'none', x: width / 2, y: height / 2 + (i - (all.length - 1) / 2) * 18 + 4, 'text-anchor': 'middle',
+			}, line));
+		});
 	}
 	sky.replaceChildren(...nodes);
 };
