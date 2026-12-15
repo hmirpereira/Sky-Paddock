@@ -228,13 +228,16 @@ const drawSky = (elem, d) => {
 	});
 	// labels at the right edge, pushed apart so that they never overlap
 	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
-	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - 18) label.y = labels[i - 1].y - 18; });
-	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + 18 * (labels.length - 1 - i)); });
+	// (with many layers the gap and the pill shrink, so that all of them fit between the top and the 0 line)
+	const gap = Math.min(18, (CHART.bottom - CHART.top - 16) / Math.max(1, labels.length - 1));
+	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - gap) label.y = labels[i - 1].y - gap; });
+	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + gap * (labels.length - 1 - i)); });
+	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 6); });
 	labels.forEach((label) => {
 		const pillWidth = label.text.length * 7 + 12;
 		const lab = svgEl('g', { class: 'pill' });
 		lab.append(svgEl('rect', {
-			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
+			x: CHART.right + 4 - pillWidth, y: (label.y - Math.min(16, gap) / 2).toFixed(1), width: pillWidth, height: Math.min(16, gap), rx: 8,
 		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
 		nodes.push(lab);
 	});
@@ -315,10 +318,12 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		chip.className = 'chip';
 		chip.textContent = period.category ?? '';
 		const r = period.report;
-		const layers = r.cloudLayers.slice(0, 2).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
+		const base = taf.periods[0].report;
+		const layers = r.cloudLayers.slice(0, 1).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
 		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
 		const words = [
-			r.windSpeedKt === null ? '' : windText(r),
+			// the wind only when it differs from the one of the base forecast
+			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
 			r.cavok ? 'CAVOK' : visibility,
 			r.weather.join(', ').toLowerCase(),
 			layers,
@@ -388,12 +393,41 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 		const [ux, uy] = [(cx - tip[0]) / long, (cy - tip[1]) / long];
 		const base = [cx - 15 * ux, cy - 15 * uy];
 		nodes.push(svgEl('path', { class: 'wind-head', d: `M${cx} ${cy}L${f(base[0] - 7 * uy)} ${f(base[1] + 7 * ux)}L${f(base[0] + 7 * uy)} ${f(base[1] - 7 * ux)}Z` }));
-		// the figures beside the two parts of the right angle, on the outer side of the corner
+		// the figures beside the two parts of the right angle: each one at the first place that is inside the picture and clear of the strip and of the other
+		// figure (the strip is sampled along its axis)
+		const half = length / 2;
+		const onStrip = (x0, y0, x1, y1) => {
+			for (let t = -half; t <= half; t += 6) {
+				const [px, py] = along(t);
+				if (px > x0 - 16 && px < x1 + 16 && py > y0 - 14 && py < y1 + 14) return true;
+			}
+			return false;
+		};
+		// (the north arrow at the top left is taken)
+		const taken = [[0, 8, 26, 50]];
+		// points of the arrow and of its two parts, which a figure should not sit on
+		const lines = [[tip, [cx, cy]], [tip, foot], [foot, [cx, cy]]];
+		const onLines = (x0, y0, x1, y1) => lines.some(([start, end]) => [0, 0.2, 0.4, 0.6, 0.8, 1].some((t) => {
+			const [px, py] = pointOf(start, end, t);
+			return px > x0 - 3 && px < x1 + 3 && py > y0 - 3 && py < y1 + 3;
+		}));
 		const label = (a, b, figure, role) => {
+			const width = `${figure} kt ${role}`.length * 9;
 			const mid = pointOf(a, b, 0.5);
-			const side = mid[0] >= cx ? 1 : -1;
+			// every place of a grid that is inside the picture and clear of the strip, of the arrow and of the other figure; the nearest to the middle of its part wins
+			let best = null;
+			for (let x0 = 2; x0 <= 198 - width; x0 += 6) {
+				for (let y0 = 8; y0 <= 252; y0 += 6) {
+					const [x1, y1] = [x0 + width, y0 + 16];
+					const free = !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1) && !taken.some((box) => x0 < box[2] + 4 && x1 > box[0] - 4 && y0 < box[3] && y1 > box[1]);
+					const distance = Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]);
+					if (free && (!best || distance < best.distance)) best = { x0, y0, distance };
+				}
+			}
+			const spot = best ?? { x0: 2, y0: mid[1] - 10 };
+			taken.push([spot.x0, spot.y0, spot.x0 + width, spot.y0 + 16]);
 			const node = svgEl('text', {
-				class: 'figure', x: f(side > 0 ? Math.min(mid[0] + 6, 104) : Math.max(mid[0] - 6, 84)), y: f(mid[1] + 4), 'text-anchor': side > 0 ? 'start' : 'end',
+				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12), 'text-anchor': 'start',
 			}, `${figure} kt `);
 			node.append(svgEl('tspan', { class: 'role' }, role));
 			return node;
@@ -418,7 +452,7 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 	set(hero, '.place .icao', airport().icao);
 	set(hero, '.place .city', airportCity() ? ` - ${airportCity()}` : '');
 
-	// the wind, large; orange from 15 kt, red from 25 (the worst of the wind and the gusts)
+	// the wind, large; orange above 15 kt, red above 25 (the worst of the wind and the gusts)
 	const worst = Math.max(d.windSpeedKt ?? 0, d.windGustKt ?? 0);
 	let windColour = 'vfr';
 	if (worst > 25) windColour = 'ifr';

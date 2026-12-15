@@ -68,7 +68,7 @@ const decodeTaf = (raw, now = new Date()) => {
 
 	// the base forecast and the changes that stay end where the next one that stays begins; the temporary ones keep their own end
 	const stays = periods.filter((period) => !['TEMPO', 'PROB'].includes(period.kind));
-	stays.forEach((period, i) => { if (stays[i + 1]) period.to = stays[i + 1].from; });
+	stays.forEach((period, i) => { period.to = stays[i + 1] ? stays[i + 1].from : validTo; });
 	// a change that says nothing about the wind, the visibility or the clouds leaves them as they were: it takes them from the forecast in force
 	// (the base or the last change that stays); a temporary change does not become the one in force
 	let current = null;

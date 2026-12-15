@@ -69,3 +69,9 @@ test('a TAF change that says nothing of the visibility keeps the one in force; a
 	assert.equal(taf.periods[1].report.windSpeedKt, 10);
 	assert.equal(taf.periods[1].category, 'IFR');
 });
+
+test('a TAF that ends with a BECMG holds its last change to the end of the TAF', () => {
+	const taf = decodeTaf('TAF LPPT 150500Z 1506/1612 36005KT 9999 BKN030 BECMG 1520/1522 20010KT 0800 FG VV002', new Date(Date.UTC(2026, 11, 15, 5, 30)));
+	assert.equal(taf.periods.at(-1).to.toISOString(), '2026-12-16T12:00:00.000Z');
+	assert.equal(taf.periods.at(-1).category, 'LIFR');
+});
