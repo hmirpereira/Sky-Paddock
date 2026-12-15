@@ -65,8 +65,8 @@ const airlineCode = (callsign) => {
 // (letters in it, like RYR10UB, or no airline known) show the callsign instead
 // Lufthansa aircraft (DLH, and CityLine as DLH) keep the plane picture in its own colours
 const isLufthansa = (ac) => airlineCode(ac.callsign) === 'DLH';
-// the group's aircraft (the airlines of the Departures screen, as OVERHEAD_GROUP on the Pi): stand out on the airport plan
-const GROUP_CALLSIGNS = ['DLH', 'CLH', 'SWR', 'AUA', 'OCN', 'BEL', 'DLA', 'EWG', 'EDW'];
+// the group's aircraft (Lufthansa, Swiss and Austrian: DLH, CLH, SWR, AUA; OVERHEAD_GROUP on the Pi): stand out on the airport plan
+const GROUP_CALLSIGNS = ['DLH', 'CLH', 'SWR', 'AUA'];
 const isGroup = (ac) => Boolean(ac.parked || ac.groupStand) || GROUP_CALLSIGNS.includes((ac.callsign ?? '').slice(0, 3));
 const flightText = (ac) => ac.flight ?? ac.callsign;
 const routeText = (ac) => (ac.from?.iata && ac.to?.iata ? `${ac.from.iata}-${ac.to.iata}` : '');
