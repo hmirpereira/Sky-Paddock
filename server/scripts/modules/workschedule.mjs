@@ -345,8 +345,15 @@ class WorkSchedule extends WeatherDisplay {
 		}
 		// work mode: a gate with many names has them on one line, in a smaller font until they all fit (no cut name)
 		if (workMode()) {
-			list.querySelectorAll('.crew').forEach((crew) => {
+			// (measured when the page has a size: while it is hidden everything measures 0, so a ResizeObserver does it once it is shown)
+			const fit = (crew) => {
+				if (!crew.clientWidth) return;
+				crew.style.fontSize = '';
 				for (let pt = 17; crew.scrollWidth > crew.clientWidth && pt > 10; pt -= 1) crew.style.fontSize = `${pt - 1}pt`;
+			};
+			list.querySelectorAll('.crew > div').forEach((crew) => {
+				fit(crew);
+				new ResizeObserver(() => fit(crew)).observe(crew);
 			});
 		}
 		// the bottom bar like the other screens: the supervisors of the day in order (morning, afternoon, night), "SPV: Tiago - Cristiano -

@@ -60,12 +60,12 @@ body.work-mode #divTwc.wide {
 		.column-headers {
 			.flight { left: 92px; }
 			.crew { left: 260px; }
-			.stand { left: 560px; width: 130px; }
-			.eta { left: 690px; width: 134px; }
+			.stand { left: 600px; width: 100px; }
+			.eta { left: 700px; width: 94px; }
 		}
 
 		.assign-gate {
-			grid-template-columns: calc(230px / var(--gs, 1)) calc(300px / var(--gs, 1)) calc(130px / var(--gs, 1)) auto;
+			grid-template-columns: calc(230px / var(--gs, 1)) calc(340px / var(--gs, 1)) calc(100px / var(--gs, 1)) auto;
 			padding: 1px calc(30px / var(--gs, 1)) 1px calc(30px / var(--gs, 1));
 
 			.crew {
