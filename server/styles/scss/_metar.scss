@@ -110,6 +110,9 @@ $soft: av.$av-light-blue;
 				.wind-more:empty { display: none; }
 			}
 
+			.hero-weather { font-size: 11pt; line-height: 16px; color: $soft; }
+			.hero-weather:empty { display: none; }
+
 			.hero-meta { font-size: 9pt; line-height: 14px; color: $soft; span { display: block; } }
 
 			.rwy {
@@ -180,7 +183,7 @@ $soft: av.$av-light-blue;
 				grid-column: span 5;
 
 				// the weather in words: up to two lines
-				.sub { min-height: 42px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 14px; &.long { font-size: 8pt; line-height: 12px; -webkit-line-clamp: 4; } }
+				.sub { min-height: 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 14px; &.long { font-size: 8pt; line-height: 12px; -webkit-line-clamp: 4; } }
 			}
 			// the clouds by height: the chart under the label and the ceiling
 			.tile.clouds {
@@ -206,6 +209,7 @@ $soft: av.$av-light-blue;
 					.pill rect { fill: $mvfr; }
 					.pill text { fill: #fff; font-size: 9pt; }
 					.note { fill: $soft; font-size: 8pt; }
+					.leader { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-width: 1; }
 					.none { fill: #fff; font-size: 11pt; }
 				}
 			}
@@ -233,6 +237,7 @@ $soft: av.$av-light-blue;
 
 				.marks {
 					position: relative;
+					margin-top: 3px;
 					height: 13px;
 					font-size: 8pt;
 					line-height: 13px;

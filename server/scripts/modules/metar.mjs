@@ -188,7 +188,7 @@ const drawSky = (elem, d) => {
 	const CHART = {
 		left: 42, right: width - 8, top: 12, bottom: height - 16, puffsFrom: 62, puffsTo: width - 62,
 	};
-	const high = Math.max(0, ...d.cloudLayers.map((layer) => (layer.feet === null ? 0 : metres(layer.feet))));
+	const high = Math.max(0, ...d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet).slice(0, 4).map((layer) => metres(layer.feet)));
 	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
 	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
 		.find((option) => high <= option.max * 0.85) ?? { max: 15000, step: 3000 };
@@ -226,18 +226,18 @@ const drawSky = (elem, d) => {
 			);
 		}
 		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
-		labels.push({ y: base - 8, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
+		labels.push({ y: base - 8, base: base - 3, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
 	});
-	// labels at the right edge, pushed apart so that they never overlap
-	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
-	// (with many layers the gap and the pill shrink, so that all of them fit between the top and the 0 line)
+	// labels at the right edge, each at the height of its layer; where two would overlap they are pushed apart, half each way, and a short line joins each pill to its layer
 	const gap = 18;
+	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
 	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - gap) label.y = labels[i - 1].y - gap; });
 	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + gap * (labels.length - 1 - i)); });
 	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 6); });
 	labels.forEach((label) => {
 		const pillWidth = label.text.length * 7 + 12;
 		const lab = svgEl('g', { class: 'pill' });
+		if (Math.abs(label.y - label.base) > 3) nodes.push(svgEl('path', { class: 'leader', d: `M${CHART.right + 4 - pillWidth} ${label.y.toFixed(1)}L${CHART.right - pillWidth - 2} ${label.base.toFixed(1)}` }));
 		lab.append(svgEl('rect', {
 			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
 		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
@@ -324,7 +324,8 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		chip.textContent = period.category ?? '';
 		const r = period.report;
 		const base = taf.periods[0].report;
-		const layers = r.cloudLayers.slice(0, 1).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
+		const shownLayer = r.cloudLayers.find((layer) => ['BKN', 'OVC', 'VV'].includes(layer.cover)) ?? r.cloudLayers[0];
+		const layers = [shownLayer].filter(Boolean).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
 		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
 		const words = [
 			// the wind only when it differs from the one of the base forecast
@@ -385,7 +386,7 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 		// the foot of the perpendicular on the runway axis
 		const reach = (tip[0] - cx) * axis[0] + (tip[1] - cy) * axis[1];
 		const foot = [cx + axis[0] * reach, cy + axis[1] * reach];
-		const pointOf = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+		const pointOf = (start, end, t) => [start[0] + (end[0] - start[0]) * t, start[1] + (end[1] - start[1]) * t];
 		const f = (n) => n.toFixed(1);
 		nodes.push(
 			svgEl('path', { class: 'part', d: `M${f(tip[0])} ${f(tip[1])}L${f(foot[0])} ${f(foot[1])}L${cx} ${cy}` }),
@@ -408,38 +409,36 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 			}
 			return false;
 		};
-		// (the north arrow at the top left is taken)
-		const taken = [[0, 8, 26, 50]];
-		// points of the arrow and of its two parts, which a figure should not sit on
+		// the figures in one block near the tail of the arrow, on its side of the strip: the first place of a grid that is inside the picture and clear of the strip,
+		// of the arrow and of the north arrow (the strip is sampled along its axis)
 		const lines = [[tip, [cx, cy]], [tip, foot], [foot, [cx, cy]]];
 		const onLines = (x0, y0, x1, y1) => lines.some(([start, end]) => [0, 0.2, 0.4, 0.6, 0.8, 1].some((t) => {
 			const [px, py] = pointOf(start, end, t);
 			return px > x0 - 3 && px < x1 + 3 && py > y0 - 3 && py < y1 + 3;
 		}));
-		const label = (a, b, figure, role) => {
-			const width = `${figure} kt ${role}`.length * 9;
-			const mid = pointOf(a, b, 0.5);
-			// every place of a grid that is inside the picture and clear of the strip, of the arrow and of the other figure; the nearest to the middle of its part wins
-			let best = null;
-			for (let x0 = 2; x0 <= 198 - width; x0 += 6) {
-				for (let y0 = 8; y0 <= 252; y0 += 6) {
-					const [x1, y1] = [x0 + width, y0 + 16];
-					const free = !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1) && !taken.some((box) => x0 < box[2] + 4 && x1 > box[0] - 4 && y0 < box[3] && y1 > box[1]);
-					// the side of the strip the arrow is on is preferred
-					const distance = Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]) + (((x0 + x1) / 2 - cx) * (tip[0] - cx) < 0 ? 70 : 0);
-					if (free && (!best || distance < best.distance)) best = { x0, y0, distance };
-				}
+		const entries = [];
+		if (rwy.cross) entries.push([rwy.cross, 'cross']);
+		entries.push([Math.abs(rwy.head), rwy.head < 0 ? 'tail' : 'head']);
+		const width = Math.max(...entries.map(([figure, role]) => `${figure} kt ${role}`.length)) * 9;
+		const height = entries.length * 16;
+		let best = null;
+		for (let x0 = 2; x0 <= 198 - width; x0 += 6) {
+			for (let y0 = 8; y0 <= 262 - height; y0 += 6) {
+				const [x1, y1] = [x0 + width, y0 + height];
+				const free = !(x0 < 26 && y0 < 50) && !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1);
+				// near the tail of the arrow; the side of the strip the arrow is on is preferred
+				const distance = Math.hypot((x0 + x1) / 2 - tip[0], (y0 + y1) / 2 - tip[1]) + (((x0 + x1) / 2 - cx) * (tip[0] - cx) < 0 ? 70 : 0);
+				if (free && (!best || distance < best.distance)) best = { x0, y0, distance };
 			}
-			const spot = best ?? { x0: 2, y0: mid[1] - 10 };
-			taken.push([spot.x0, spot.y0, spot.x0 + width, spot.y0 + 16]);
+		}
+		const spot = best ?? { x0: 2, y0: 56 };
+		entries.forEach(([figure, role], i) => {
 			const node = svgEl('text', {
-				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12), 'text-anchor': 'start',
+				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12 + 16 * i), 'text-anchor': 'start',
 			}, `${figure} kt `);
 			node.append(svgEl('tspan', { class: 'role' }, role));
-			return node;
-		};
-		if (rwy.cross) nodes.push(label(tip, foot, rwy.cross, 'cross'));
-		nodes.push(label(foot, [cx, cy], Math.abs(rwy.head), rwy.head < 0 ? 'tail' : 'head'));
+			nodes.push(node);
+		});
 	}
 	view.replaceChildren(...nodes);
 };
@@ -516,7 +515,11 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 	const visibilityCategory = d.visibilityMetres === null ? null : flightCategory({ visibilityMetres: d.visibilityMetres, cloudLayers: [], cavok: false });
 	// one sentence: the weather (or that there is none)
 	const sentence = d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (nil ? '' : 'No significant weather');
-	const visibility = tile('visibility', visibilityText(d), sentence, tone(visibilityCategory));
+	// the weather in words goes in the main card, under the report time, where there is room for it; a long sentence (several kinds of weather) stays in the
+	// visibility tile, in a smaller type, so that it does not push the runway box out of the card
+	const short = sentence.length <= 40;
+	const visibility = tile('visibility', visibilityText(d), short ? '' : sentence, tone(visibilityCategory));
+	set(hero, '.hero-weather', short ? sentence : '');
 	// the marker on the scale: 0 to 10 km, as far right as 10 km or more
 	const mark = d.visibilityMetres === null ? null : Math.min(100, d.visibilityMetres / 100);
 	visibility.querySelector('.vis-scale').hidden = mark === null;
