@@ -44,23 +44,23 @@ $soft: av.$av-light-blue;
 		// the main card: the whole height at the left (the compass, the category, the wind, the runway)
 		.metar-hero {
 			flex: none;
-			width: 340px;
+			width: 396px;
 			display: flex;
-			flex-direction: column;
-			justify-content: space-between;
-			padding: 4px 10px 6px;
+			flex-direction: row;
+			align-items: center;
+			gap: 6px;
+			padding: 4px 8px 4px 2px;
 			border: 2px solid color-mix(in srgb, var(--tone) 55%, #{$panel-edge});
 			border-radius: 8px;
 			background: linear-gradient(160deg, rgba(58, 79, 134, 0.55), $panel 75%);
 			white-space: nowrap;
 
-			.hero-top { display: flex; align-items: center; gap: 6px; }
-			.hero-side { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; white-space: normal; }
+			.hero-text { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; white-space: normal; }
 
 			.compass {
 				flex: none;
-				width: 206px;
-				height: 206px;
+				width: 244px;
+				height: 244px;
 				overflow: visible;
 				font-family: 'Star4000 Large';
 
@@ -89,7 +89,7 @@ $soft: av.$av-light-blue;
 			}
 
 			.hero-wind {
-				.wind-main { display: block; font-size: 22pt; line-height: 30px; }
+				.wind-main { display: block; font-size: 21pt; line-height: 29px; }
 				.wind-main.c-orange { color: av.$av-yellow; }
 				.wind-main.c-ifr { color: #ff6b6b; }
 				.wind-more { display: block; margin-top: 2px; font-size: 9pt; line-height: 13px; color: av.$av-yellow; }
@@ -100,16 +100,16 @@ $soft: av.$av-light-blue;
 
 			.rwy {
 				display: grid;
-				grid-template-columns: auto auto 1fr;
-				gap: 0 8px;
-				padding: 2px 8px;
+				grid-template-columns: 1fr auto;
+				gap: 0 6px;
+				padding: 2px 6px;
 				border: 2px solid $panel-edge;
 				border-radius: 8px;
 				background: $panel;
 
-				.rwy-id { grid-row: 1 / span 2; align-self: center; font-size: 16pt; line-height: 20px; color: av.$av-yellow; }
-				.rwy-line { display: contents; .label { font-size: 9pt; line-height: 17px; color: $soft; } b { font-size: 11pt; line-height: 17px; text-align: right; } }
-				.rwy-side { grid-column: 1 / -1; font-size: 8pt; line-height: 13px; color: $soft; text-align: right; }
+				.rwy-id { grid-column: 1 / -1; font-size: 15pt; line-height: 21px; color: av.$av-yellow; }
+				.rwy-line { display: contents; .label { font-size: 9pt; line-height: 16px; color: $soft; } b { font-size: 10pt; line-height: 16px; text-align: right; } }
+				.rwy-side { grid-column: 1 / -1; font-size: 8pt; line-height: 13px; color: $soft; }
 				.rwy-side:empty { display: none; }
 				&.strong .cross b { color: av.$av-yellow; }
 			}
@@ -264,7 +264,7 @@ $soft: av.$av-light-blue;
 
 				.period {
 					display: grid;
-					grid-template-columns: 150px 44px minmax(0, 1fr);
+					grid-template-columns: 124px 38px minmax(0, 1fr);
 					align-items: baseline;
 					gap: 6px;
 					font-size: 9pt;

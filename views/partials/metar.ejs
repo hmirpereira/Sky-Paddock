@@ -1,34 +1,32 @@
 <%- include('header.ejs', {titleDual:{ top: 'Airport' , bottom: 'METAR' }, hasTime: true, noaaLogo: false}) %>
 	<div class="main has-scroll has-box metar">
 		<div class="metar-hero">
-			<div class="hero-top">
-				<svg class="compass" viewBox="0 0 160 160" aria-hidden="true">
-					<circle class="ring" cx="80" cy="80" r="50"></circle>
-					<g class="ticks"></g>
-					<path class="sector" d=""></path>
-					<text class="cardinal" x="80" y="26" text-anchor="middle">N</text>
-					<text class="cardinal" x="136" y="86" text-anchor="middle">E</text>
-					<text class="cardinal" x="80" y="144" text-anchor="middle">S</text>
-					<text class="cardinal" x="24" y="86" text-anchor="middle">W</text>
-					<g class="runways"></g>
-					<g class="arrow"><path d="M80 2V12M72 6l8 9 8-9"></path></g>
-					<text class="centre" x="80" y="88" text-anchor="middle"></text>
-				</svg>
-				<div class="hero-side">
-					<div class="hero-id">
-						<span class="badge"><b class="cat"></b></span>
-						<i class="cat-text"></i>
-						<span class="place"><b class="icao"></b><span class="city"></span></span>
-					</div>
-					<div class="hero-wind"><b class="wind-main"></b><span class="wind-more"></span></div>
+			<svg class="compass" viewBox="0 0 160 160" aria-hidden="true">
+				<circle class="ring" cx="80" cy="80" r="50"></circle>
+				<g class="ticks"></g>
+				<path class="sector" d=""></path>
+				<text class="cardinal" x="80" y="26" text-anchor="middle">N</text>
+				<text class="cardinal" x="136" y="86" text-anchor="middle">E</text>
+				<text class="cardinal" x="80" y="144" text-anchor="middle">S</text>
+				<text class="cardinal" x="24" y="86" text-anchor="middle">W</text>
+				<g class="runways"></g>
+				<g class="arrow"><path d="M80 2V12M72 6l8 9 8-9"></path></g>
+				<text class="centre" x="80" y="88" text-anchor="middle"></text>
+			</svg>
+			<div class="hero-text">
+				<div class="hero-id">
+					<span class="badge"><b class="cat"></b></span>
+					<i class="cat-text"></i>
+					<span class="place"><b class="icao"></b><span class="city"></span></span>
 				</div>
-			</div>
-			<div class="hero-meta"><span class="age"></span><span class="trend"></span></div>
-			<div class="rwy" hidden>
-				<div class="rwy-id"></div>
-				<div class="rwy-line head"><span class="label"></span><b></b></div>
-				<div class="rwy-line cross"><span class="label"></span><b></b></div>
-				<div class="rwy-side"></div>
+				<div class="hero-wind"><b class="wind-main"></b><span class="wind-more"></span></div>
+				<div class="hero-meta"><span class="age"></span><span class="trend"></span></div>
+				<div class="rwy" hidden>
+					<div class="rwy-id"></div>
+					<div class="rwy-line head"><span class="label"></span><b></b></div>
+					<div class="rwy-line cross"><span class="label"></span><b></b></div>
+					<div class="rwy-side"></div>
+				</div>
 			</div>
 		</div>
 		<div class="metar-side">

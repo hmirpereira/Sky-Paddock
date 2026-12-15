@@ -297,7 +297,7 @@ const windText = (d) => {
 
 // the forecast: a timeline of the next 24 hours coloured by flight category (a thin lane for the temporary changes) and the next periods in words
 const TAF_KIND = {
-	BASE: 'Base', BECMG: 'Becoming', FM: 'From', TEMPO: 'Temporary', PROB: 'Chance',
+	BASE: 'Base', BECMG: 'Then', FM: 'From', TEMPO: 'Temp', PROB: 'Prob',
 };
 const localHour = (date) => date.toLocaleTimeString([], {
 	hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
@@ -393,7 +393,7 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 		const local = d.observed.toLocaleTimeString([], {
 			hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
 		});
-		set(hero, '.age', `METAR ${local} - ${ageText(Math.max(0, Math.round((Date.now() - d.observed) / 60000)))}`);
+		set(hero, '.age', `${local} - ${ageText(Math.max(0, Math.round((Date.now() - d.observed) / 60000)))}`);
 	} else set(hero, '.age', '');
 	set(hero, '.trend', d.trend && d.trend !== 'No significant change expected' ? d.trend.replace(/ \(.*\)$/, '') : '');
 
