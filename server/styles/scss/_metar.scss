@@ -44,7 +44,7 @@ $soft: av.$av-light-blue;
 		// the main card: the whole height at the left (the compass, the category, the wind, the runway)
 		.metar-hero {
 			flex: none;
-			width: 290px;
+			width: 340px;
 			display: flex;
 			flex-direction: column;
 			justify-content: space-between;
@@ -54,12 +54,13 @@ $soft: av.$av-light-blue;
 			background: linear-gradient(160deg, rgba(58, 79, 134, 0.55), $panel 75%);
 			white-space: nowrap;
 
-			.hero-top { display: flex; align-items: center; gap: 8px; }
+			.hero-top { display: flex; align-items: center; gap: 6px; }
+			.hero-side { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 8px; white-space: normal; }
 
 			.compass {
 				flex: none;
-				width: 150px;
-				height: 150px;
+				width: 206px;
+				height: 206px;
 				overflow: visible;
 				font-family: 'Star4000 Large';
 
@@ -88,10 +89,10 @@ $soft: av.$av-light-blue;
 			}
 
 			.hero-wind {
-				.wind-main { display: block; font-size: 21pt; line-height: 30px; }
+				.wind-main { display: block; font-size: 22pt; line-height: 30px; }
 				.wind-main.c-orange { color: av.$av-yellow; }
 				.wind-main.c-ifr { color: #ff6b6b; }
-				.wind-more { display: block; font-size: 9pt; line-height: 14px; color: av.$av-yellow; }
+				.wind-more { display: block; margin-top: 2px; font-size: 9pt; line-height: 13px; color: av.$av-yellow; }
 				.wind-more:empty { display: none; }
 			}
 

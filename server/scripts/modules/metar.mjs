@@ -292,7 +292,7 @@ const windText = (d) => {
 	if (d.windSpeedKt === null) return 'n/a';
 	if (d.windSpeedKt === 0 && !d.windGustKt) return 'Calm';
 	const direction = d.windDirection === null ? 'VRB' : `${String(d.windDirection).padStart(3, '0')}°`;
-	return `${direction} ${d.windSpeedKt} kt`;
+	return `${direction} ${d.windSpeedKt}\u00a0kt`;
 };
 
 // the forecast: a timeline of the next 24 hours coloured by flight category (a thin lane for the temporary changes) and the next periods in words
