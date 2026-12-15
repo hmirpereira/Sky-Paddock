@@ -44,6 +44,9 @@ const FORECAST_CACHE_MINUTES = 60;
 const GATES_HEIGHT = 252;
 const GATES_PAGE_S = 45;
 const GATE_SCALES = scaleSteps(0.6, 0.02);
+// work mode (a wide TV, seen from across the room): with few gates the rows grow up to 120 % (1.2, 1.16, ... 1.04, then as above; more and the tail icon touches the number)
+const WORK_GATE_SCALES = [...Array.from({ length: 5 }, (_, i) => Math.round((1.2 - i * 0.04) * 100) / 100), ...GATE_SCALES];
+const gateScales = () => (workMode() ? WORK_GATE_SCALES : GATE_SCALES);
 // the names of a gate: one per line, or in pairs from three on (see drawAssignments); each line is 20 px. In work mode (16:9, wide rows)
 // always in pairs, on lines of 24 px
 const crewLines = (names) => (names <= 2 && !workMode() ? names : Math.ceil(names / 2));
@@ -169,7 +172,7 @@ class WorkSchedule extends WeatherDisplay {
 	// the flights in pages and the size of the rows (utils/fit-rows.mjs); each page is one more screen
 	gateLayout() {
 		const flights = this.gateFlights();
-		const { scale, pages } = fitRows(flights.map(gateHeight), GATES_HEIGHT, GATE_SCALES);
+		const { scale, pages } = fitRows(flights.map(gateHeight), GATES_HEIGHT, gateScales());
 		return { scale, pages: pages.map((rows) => rows.map((i) => flights[i])) };
 	}
 
@@ -332,7 +335,7 @@ class WorkSchedule extends WeatherDisplay {
 		// the size of the rows (--gs, see _work-schedule.scss); one more step smaller if what is drawn is taller than what was counted
 		let size = scale;
 		list.style.setProperty('--gs', size);
-		while (list.scrollHeight > list.clientHeight && size > GATE_SCALES.at(-1)) {
+		while (list.scrollHeight > list.clientHeight && size > gateScales().at(-1)) {
 			size = Math.round((size - 0.02) * 100) / 100;
 			list.style.setProperty('--gs', size);
 		}

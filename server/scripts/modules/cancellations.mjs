@@ -93,6 +93,10 @@ class Cancellations extends WeatherDisplay {
 		const list = this.elem.querySelector('.cancellations-lines');
 		list.innerHTML = '';
 		list.append(...lines);
+		// a destination wider than its column gets a smaller font until it fits whole (work mode: the column is wide, but a name may still be longer)
+		list.querySelectorAll('.destination').forEach((dest) => {
+			for (let size = 24; dest.scrollWidth > dest.clientWidth && size > 14; size -= 1) dest.style.fontSize = `${size - 1}pt`;
+		});
 
 		fillFooter(this.elem, [...(this.lastUpdate ? [`Updated ${ConversionHelpers.formatTime(this.lastUpdate)}`] : [])], pageIndex, this.pages.length);
 
