@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import decodeMetar from '../../server/scripts/modules/utils/metar-decoder.mjs';
+import decodeTaf from '../../server/scripts/modules/utils/taf-decoder.mjs';
 
 test('METAR: wind, visibility, clouds, temperature, humidity and pressure', () => {
 	const m = decodeMetar('LPPR 221930Z 03014KT 9999 FEW020 BKN080 20/09 Q1013 NOSIG', new Date('2026-10-22T19:40:00Z'));
@@ -31,4 +32,31 @@ test('METAR: malformed text does not throw', () => {
 	['', 'garbage', 'LPPR'].forEach((raw) => {
 		assert.doesNotThrow(() => decodeMetar(raw, new Date()));
 	});
+});
+
+// TAF
+const TAF_NOW = new Date('2026-12-15T16:30:00Z');
+const RAW = 'TAF AMD LPPT 151610Z 1516/1618 13007KT CAVOK PROB30 1519/1523 32010KT BECMG 1600/1602 9999 SCT008 BKN015 TEMPO 1602/1612 4000 RADZ BR SCT004 BKN008 BECMG 1611/1614 20010KT FEW015 SCT020 FM161600 15010KT 9999';
+
+test('TAF: the periods, their times and their categories, worked out by hand', () => {
+	const taf = decodeTaf(RAW, TAF_NOW);
+	assert.equal(taf.station, 'LPPT');
+	assert.equal(taf.validFrom.toISOString(), '2026-12-15T16:00:00.000Z');
+	assert.equal(taf.validTo.toISOString(), '2026-12-16T18:00:00.000Z');
+	assert.deepEqual(taf.periods.map((p) => p.kind), ['BASE', 'PROB', 'BECMG', 'TEMPO', 'BECMG', 'FM']);
+	const [base, prob, becmg, tempo] = taf.periods;
+	assert.equal(base.category, 'VFR'); // CAVOK
+	assert.equal(base.report.windDirection, 130);
+	assert.equal(base.to.toISOString(), '2026-12-16T00:00:00.000Z'); // ends where the next one that stays begins
+	assert.equal(prob.prob, 30);
+	assert.equal(prob.to.toISOString(), '2026-12-15T23:00:00.000Z');
+	assert.equal(becmg.category, 'MVFR'); // BKN015: 1,500 ft is not under 1,000 and visibility 9999
+	assert.equal(tempo.category, 'IFR'); // 4000 m is 2.5 mi (IFR) and BKN008 is IFR: the worse of the two
+	assert.equal(taf.periods[5].from.toISOString(), '2026-12-16T16:00:00.000Z');
+});
+
+test('TAF: a text that is not a TAF gives null; a TAF over the end of the month', () => {
+	assert.equal(decodeTaf('hello', TAF_NOW), null);
+	assert.equal(decodeTaf(null, TAF_NOW), null);
+	assert.equal(decodeTaf('TAF LPPT 311610Z 3116/0118 13007KT CAVOK', new Date('2026-12-31T16:30:00Z')).validTo.toISOString(), '2027-01-01T18:00:00.000Z');
 });

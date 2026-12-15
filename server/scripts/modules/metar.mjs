@@ -4,6 +4,7 @@ import { text, json } from './utils/fetch.mjs';
 import WeatherDisplay from './weatherdisplay.mjs';
 import { registerDisplay, timeZone } from './navigation.mjs';
 import decodeMetar from './utils/metar-decoder.mjs';
+import decodeTaf from './utils/taf-decoder.mjs';
 import {
 	airport, airportCity, airportPoint, loadAirportCity, placeTitle,
 } from './utils/local-place.mjs';
@@ -34,7 +35,7 @@ class Metar extends WeatherDisplay {
 			return;
 		}
 		const [metar] = await Promise.all([getMetar(icao), loadAirportCity()]);
-		this.runways = metar ? await getRunways() : [];
+		[this.runways, this.taf] = metar ? await Promise.all([getRunways(), getTaf(icao)]) : [[], null];
 		if (!metar) {
 			this.setStatus(STATUS.failed);
 			return;
@@ -50,7 +51,7 @@ class Metar extends WeatherDisplay {
 	async drawCanvas() {
 		super.drawCanvas();
 
-		drawMetar(this.elem, this.data, this.runways ?? []);
+		drawMetar(this.elem, this.data, this.runways ?? [], this.taf ?? null);
 
 		this.elem.querySelector('.header .title.dual .top').textContent = workMode() ? 'METAR' : placeTitle('Airport');
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = `${airport().icao} METAR`;
@@ -67,6 +68,17 @@ const getMetar = async (icao) => {
 		return decodeMetar(raw);
 	} catch (error) {
 		console.error(`Metar: unable to get METAR for ${icao}`, error);
+		return null;
+	}
+};
+
+// the forecast (TAF) of the airport: the Pi fetches it (the NOAA site does not answer a browser) for the one airport of its configuration, so it is
+// shown only when that is the airport of the screen; null otherwise
+const getTaf = async (icao) => {
+	try {
+		const data = await json('http://127.0.0.1:8095/taf.json', { signal: AbortSignal.timeout(3000) });
+		return data?.station === icao && data.raw ? decodeTaf(data.raw) : null;
+	} catch (error) {
 		return null;
 	}
 };
@@ -186,49 +198,93 @@ const drawCompass = (elem, d, runways) => {
 	set(compass, '.centre', runways.length ? '' : (known && `${String(d.windDirection).padStart(3, '0')}°`) || centre);
 };
 
-// the cloud layers as rows: a glyph of four clouds filled by the cover (FEW 1, SCT 2, BKN 3, OVC 4), the cover, the height and the type
-const COVER_CLOUDS = {
-	FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 4,
+// cloud chart: the height scale on the left, every layer drawn as a row of clouds at its base, a label with cover and height
+const COVER_PUFFS = {
+	FEW: 3, SCT: 5, BKN: 8, OVC: 11, VV: 11,
 };
-const cloudGlyph = (on) => {
-	const glyph = svgEl('svg', { viewBox: '0 0 16 10', class: on ? 'on' : '' });
-	glyph.append(
-		svgEl('circle', { cx: 5, cy: 6, r: 3.2 }),
-		svgEl('circle', { cx: 9, cy: 4.5, r: 3.8 }),
-		svgEl('circle', { cx: 12.5, cy: 6.3, r: 2.7 }),
-		svgEl('rect', {
-			x: 2, y: 6, width: 12.5, height: 3, rx: 1.5,
-		}),
-	);
-	return glyph;
-};
-const drawLayers = (elem, d) => {
-	const box = elem.querySelector('.tile.clouds .layers');
-	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
-	const unknown = d.cloudLayers.filter((layer) => layer.feet === null);
-	const rows = [...known, ...unknown].map((layer) => {
-		const row = document.createElement('div');
-		row.className = `layer ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}`;
-		const glyphs = document.createElement('span');
-		glyphs.className = 'glyphs';
-		glyphs.append(...[0, 1, 2, 3].map((n) => cloudGlyph(n < COVER_CLOUDS[layer.cover])));
-		const cover = document.createElement('b');
-		cover.textContent = layer.cover === 'VV' ? 'VV' : layer.cover;
-		const height = document.createElement('span');
-		height.className = 'height';
-		const base = layer.feet === null ? 'height n/a' : `${metres(layer.feet).toLocaleString('en-US')} m`;
-		height.textContent = `${layer.cover === 'VV' ? 'Obscured ' : ''}${base}${layer.type ? ` ${layer.type}` : ''}`;
-		row.append(glyphs, cover, height);
-		return row;
-	});
-	box.classList.toggle('two', rows.length > 4);
-	if (!rows.length) {
-		const none = document.createElement('div');
-		none.className = 'none';
-		none.textContent = d.cavok ? 'CAVOK' : ({ 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data');
-		rows.push(none);
+const drawSky = (elem, d) => {
+	const sky = elem.querySelector('.sky');
+	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
+	// drawn again as soon as it has one
+	sky.skyData = d;
+	if (!sky.skyWatch) {
+		sky.skyWatch = new ResizeObserver(() => {
+			if (sky.clientWidth && `${sky.clientWidth}x${sky.clientHeight}` !== sky.skySize) drawSky(elem, sky.skyData);
+		});
+		sky.skyWatch.observe(sky);
 	}
-	box.replaceChildren(...rows);
+	const width = sky.clientWidth || 230;
+	const height = sky.clientHeight || 150;
+	sky.skySize = `${sky.clientWidth}x${sky.clientHeight}`;
+	sky.setAttribute('viewBox', `0 0 ${width} ${height}`);
+	const CHART = {
+		left: 42, right: width - 8, top: 12, bottom: height - 16, puffsFrom: 62, puffsTo: width - 62,
+	};
+	const high = Math.max(0, ...d.cloudLayers.map((layer) => (layer.feet === null ? 0 : metres(layer.feet))));
+	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
+	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
+		.find((option) => high <= option.max * 0.85) ?? { max: 15000, step: 3000 };
+	const { max } = scale;
+	const y = (feet) => CHART.bottom - (Math.min(feet, max) / max) * (CHART.bottom - CHART.top);
+	const nodes = [];
+	// an empty sky has only its message
+	for (let i = 0; d.cloudLayers.length && i <= max / scale.step; i += 1) {
+		const feet = scale.step * i;
+		nodes.push(svgEl('path', { class: 'grid', d: `M${CHART.left} ${y(feet).toFixed(1)}H${CHART.right}` }));
+		// a small chart has room for a figure every other line only
+		if (height >= 120 || i % 2 === 0) {
+			nodes.push(svgEl('text', {
+				class: 'axis', x: CHART.left - 5, y: (y(feet) + 3).toFixed(1), 'text-anchor': 'end',
+			}, feet.toLocaleString('en-US')));
+		}
+	}
+	const drawn = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	const labels = [];
+	drawn.forEach((layer) => {
+		const base = y(metres(layer.feet));
+		const puffs = COVER_PUFFS[layer.cover];
+		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
+		for (let i = 0; i < puffs; i += 1) {
+			const x = CHART.puffsFrom + ((CHART.puffsTo - CHART.puffsFrom) * (puffs === 1 ? 0.5 : i / (puffs - 1)));
+			group.append(
+				svgEl('ellipse', {
+					cx: x.toFixed(1), cy: (base - 3).toFixed(1), rx: 15, ry: 4,
+				}),
+				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9).toFixed(1), r: 9 }),
+				svgEl('circle', { cx: (x - 10).toFixed(1), cy: (base - 5).toFixed(1), r: 6.5 }),
+				svgEl('circle', { cx: (x + 10).toFixed(1), cy: (base - 5).toFixed(1), r: 6.5 }),
+			);
+		}
+		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
+		labels.push({ y: base - 8, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
+	});
+	// labels at the right edge, pushed apart so that they never overlap
+	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
+	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - 18) label.y = labels[i - 1].y - 18; });
+	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + 18 * (labels.length - 1 - i)); });
+	labels.forEach((label) => {
+		const pillWidth = label.text.length * 7 + 12;
+		const lab = svgEl('g', { class: 'pill' });
+		lab.append(svgEl('rect', {
+			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
+		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
+		nodes.push(lab);
+	});
+	// layers without a known height cannot be drawn: they are named at the top
+	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);
+	if (unknown.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: CHART.top + 12 }, `${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`));
+	if (!d.cloudLayers.length) {
+		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
+		// two lines, centred in the box
+		const words = message.split(' ');
+		const cut = Math.ceil(words.length / 2);
+		[words.slice(0, cut).join(' '), words.slice(cut).join(' ')].filter(Boolean).forEach((line, i, all) => {
+			nodes.push(svgEl('text', {
+				class: 'none', x: width / 2, y: height / 2 + (i - (all.length - 1) / 2) * 18 + 4, 'text-anchor': 'middle',
+			}, line));
+		});
+	}
+	sky.replaceChildren(...nodes);
 };
 
 // "100° · 11 kt", "Calm", "VRB · 5 kt", "n/a"
@@ -239,7 +295,76 @@ const windText = (d) => {
 	return `${direction} ${d.windSpeedKt} kt`;
 };
 
-const drawMetar = (elem, d, runways = []) => {
+// the forecast: a timeline of the next 24 hours coloured by flight category (a thin lane for the temporary changes) and the next periods in words
+const TAF_KIND = {
+	BASE: 'Base', BECMG: 'Becoming', FM: 'From', TEMPO: 'Temporary', PROB: 'Chance',
+};
+const localHour = (date) => date.toLocaleTimeString([], {
+	hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
+});
+const localDay = (date) => date.toLocaleDateString('en-GB', { weekday: 'short', timeZone: timeZone() });
+const drawTaf = (elem, taf, nowMs = Date.now()) => {
+	const tile = elem.querySelector('.tile.taf');
+	tile.hidden = !taf || taf.validTo <= nowMs;
+	if (tile.hidden) return;
+	const start = nowMs;
+	const end = Math.min(taf.validTo.getTime(), start + 24 * 3600 * 1000);
+	const place = (time) => Math.max(0, Math.min(100, ((time - start) / (end - start)) * 100));
+	const segments = (kinds) => taf.periods.filter((period) => kinds.includes(period.kind) && period.to > start && period.from < end).map((period) => {
+		const bar = document.createElement('i');
+		bar.className = `c-${tone(period.category)}${period.prob ? ' prob' : ''}`;
+		bar.style.left = `${place(period.from)}%`;
+		bar.style.width = `${place(period.to) - place(period.from)}%`;
+		return bar;
+	});
+	tile.querySelector('.lane.base').replaceChildren(...segments(['BASE', 'BECMG', 'FM']));
+	tile.querySelector('.lane.change').replaceChildren(...segments(['TEMPO', 'PROB']));
+	// a mark every six hours of the local time
+	const marks = [];
+	for (let time = Math.ceil(start / 3600000) * 3600000; time < end; time += 3600000) {
+		const hour = new Date(time);
+		if (localHour(hour).endsWith(':00') && Number(localHour(hour).slice(0, 2)) % 6 === 0 && place(time) > 6 && place(time) < 94) {
+			const mark = document.createElement('em');
+			mark.textContent = localHour(hour);
+			mark.style.left = `${place(time)}%`;
+			marks.push(mark);
+		}
+	}
+	tile.querySelector('.axis').replaceChildren(...marks);
+	// the next periods (those not over), the soonest first
+	const coming = taf.periods.filter((period) => period.to > start).sort((a, b) => a.from - b.from);
+	const shown = coming.slice(0, 3);
+	tile.querySelector('.more').textContent = coming.length > shown.length ? `+${coming.length - shown.length} more` : '';
+	tile.querySelector('.periods').replaceChildren(...shown.map((period) => {
+		const row = document.createElement('div');
+		row.className = `period c-${tone(period.category)}`;
+		const when = document.createElement('span');
+		when.className = 'when';
+		const from = new Date(Math.max(period.from.getTime(), start));
+		const day = (date) => (localDay(date) === localDay(new Date(start)) ? '' : `${localDay(date)} `);
+		when.textContent = `${period.prob ? `${period.prob}% ` : ''}${TAF_KIND[period.kind]} ${day(from)}${localHour(from)}-${day(period.to)}${localHour(period.to)}`;
+		const chip = document.createElement('b');
+		chip.className = 'chip';
+		chip.textContent = period.category ?? '';
+		const r = period.report;
+		const layers = r.cloudLayers.map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
+		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
+		const words = [
+			r.windSpeedKt === null ? '' : windText(r),
+			r.cavok ? 'CAVOK' : visibility,
+			r.weather.join(', ').toLowerCase(),
+			layers,
+		].filter(Boolean).join(' - ');
+		const detail = document.createElement('span');
+		detail.className = 'text';
+		detail.textContent = words;
+		row.append(when, chip, detail);
+		return row;
+	}));
+};
+
+const drawMetar = (elem, d, runways = [], taf = null) => {
+	drawTaf(elem, taf);
 	const nil = /\sNIL$/.test(d.raw);
 	const category = flightCategory(d);
 	let caption = 'No category';
@@ -248,7 +373,7 @@ const drawMetar = (elem, d, runways = []) => {
 	const hero = elem.querySelector('.metar-hero');
 	hero.className = `metar-hero c-${tone(category)}`;
 	set(hero, '.badge .cat', category ?? '—');
-	set(hero, '.badge .cat-text', caption);
+	set(hero, '.cat-text', caption);
 	set(hero, '.place .icao', airport().icao);
 	set(hero, '.place .city', airportCity() ? ` - ${airportCity()}` : '');
 
@@ -320,8 +445,8 @@ const drawMetar = (elem, d, runways = []) => {
 	let ceilingColour = tone(ceilingCategory);
 	if (nil || (ceiling === null && noHeight)) [ceilingText, ceilingColour] = ['n/a', 'none'];
 	else if (d.cloudLayers.some((layer) => layer.cover === 'VV' && layer.feet === null)) [ceilingText, ceilingColour] = ['Obscured', 'lifr'];
-	tile('clouds', ceilingText, undefined, ceilingColour);
-	drawLayers(elem, d);
+	tile('clouds', ceilingText === 'None' ? 'no ceiling' : `ceiling ${ceilingText}`, undefined, ceilingColour);
+	drawSky(elem, d);
 
 	drawCompass(elem, d, runways);
 };
