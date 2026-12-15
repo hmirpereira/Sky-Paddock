@@ -309,6 +309,16 @@ test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Ove
 	expect([...titles].every((title) => title && !/^(All|Next)/.test(title))).toBe(true); // work mode: just the day ("Today"), not "All Gates Today"
 	// the logo of work mode (images/workmode-logo.png, which the build gives a new name) instead of the Sky Paddock logo
 	expect(await page.locator('.weather-display.show .header .logo img').evaluate((img) => getComputedStyle(img).content)).toMatch(/workmode-logo/);
+	// work mode forces the widescreen page (and the scaling follows it), whatever the Widescreen setting says
+	await expect(page.locator('#divTwc')).toHaveClass(/\bwide\b/);
+	expect(await page.locator('#container').evaluate((c) => c.getBoundingClientRect().right <= window.innerWidth + 1)).toBe(true);
+	// the TV's overscan: the header's text (logo, title, clock) stays at least 25 px from the sides of the 854 px canvas
+	const edges = await page.locator('.weather-display.show .header .date-time, .weather-display.show .header .logo img').evaluateAll((els) => {
+		const box = document.querySelector('#container').getBoundingClientRect();
+		const k = box.width / 854;
+		return els.map((e) => [(e.getBoundingClientRect().left - box.left) / k, (box.right - e.getBoundingClientRect().right) / k]);
+	});
+	edges.forEach(([left, right]) => { expect(left).toBeGreaterThan(25); expect(right).toBeGreaterThan(5); });
 	// the star of a gate with the owner and a colleague together (the Pi marks it, also on the gates of everybody) is never drawn in work mode
 	await expect(page.locator('#work-schedule-html .assign-gate .star')).toHaveCount(0);
 	// ... and the owner is not put first, nor in capitals (the names as the Pi sends them)

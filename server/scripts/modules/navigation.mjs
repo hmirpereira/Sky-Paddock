@@ -351,9 +351,10 @@ const getDisplay = (index) => displays[index];
 
 // resize the container on a page resize
 const resize = () => {
-	const targetWidth = settings.wide.value ? 640 + 107 + 107 : 640;
 	const container = document.querySelector('#container');
 	const twc = document.querySelector('#divTwc');
+	// the class, not the setting: work mode forces the widescreen page (settings.mjs)
+	const targetWidth = twc.classList.contains('wide') ? 640 + 107 + 107 : 640;
 	// one device pixel in CSS pixels, for the scan lines (_scan-lines.scss)
 	document.body.style.setProperty('--scan-px', `${1 / (window.devicePixelRatio || 1)}px`);
 

@@ -212,6 +212,8 @@ const scanLinesChange = (value) => {
 const wideScreenChange = (value) => {
 	const container = document.querySelector('#divTwc');
 	container.classList.toggle('wide', !!value || document.body.classList.contains('work-mode'));
+	// the page is scaled to its width (navigation.mjs)
+	window.dispatchEvent(new Event('resize'));
 };
 
 const kioskChange = (value) => {

@@ -103,14 +103,14 @@ body.work-mode #divTwc.wide {
 	#cancellations-html .main.cancellations {
 		.column-headers {
 			.flight { left: 92px; }
-			.destination { left: 300px; }
+			.destination { left: 250px; }
 			.time { right: 40px; }
 		}
 
 		.cancellations-lines .cancellations-row {
 			.tail { left: 34px; }
 			.flight { left: 92px; }
-			.destination { left: 300px; width: 400px; }
+			.destination { left: 250px; width: 440px; text-overflow: ellipsis; }
 			.time { right: 40px; }
 		}
 	}
@@ -137,16 +137,20 @@ body.work-mode #divTwc.wide {
 
 				.callsign { left: 14px; }
 				.alt { left: 135px; }
-				.dist { left: 210px; right: auto; width: 60px; text-align: right; }
-				.route { display: block; left: 305px; }
+				.dist { left: 222px; right: auto; width: 60px; text-align: right; }
+				.route { display: block; left: 315px; }
 
-				.overhead-row { font-size: 22pt; }
+				.overhead-row { font-size: 20pt; }
 			}
 
 			.map-credit { right: 34px; }
 		}
 
 		.overhead-page.ground {
+			.group-list { left: 34px; }
+			.north { left: 34px; }
+			.plan-credit { right: 34px; }
+
 			.plan,
 			.plan-targets,
 			svg {

@@ -308,14 +308,15 @@ class Overhead extends WeatherDisplay {
 		const listBox = page.querySelector('.group-list');
 		listBox.style.display = list.length ? '' : 'none';
 		if (list.length) {
-			taken.push([LIST_BOX.x, LIST_BOX.y, LIST_BOX.w, LIST_BOX.h]);
+			taken.push([workMode() ? 34 : LIST_BOX.x, LIST_BOX.y, LIST_BOX.w, LIST_BOX.h]);
 			const rows = list.slice(0, LIST_ROWS).map((ac) => `<div class="row${ac.parked ? ' parked' : ''}">`
 				+ `<div class="flight">${escapeHtml(flightText(ac))}</div><div class="stand">${escapeHtml(ac.parked ? ac.stand ?? '' : ac.groupStand)}</div>`
 				+ `<div class="since">${escapeHtml(clock(ac.since))}</div></div>`);
 			if (list.length > LIST_ROWS) rows[LIST_ROWS - 1] = `<div class="row more">+${list.length - LIST_ROWS + 1} more</div>`;
 			listBox.querySelector('.rows').innerHTML = rows.join('');
 		}
-		const free = (x, y, w, h) => x >= 0 && x + w <= planWidth() && y >= 0 && y + h <= PLAN_H
+		const edge = workMode() ? 30 : 0; // work mode: clear of the TV's overscan
+		const free = (x, y, w, h) => x >= edge && x + w <= planWidth() - edge && y >= 0 && y + h <= PLAN_H
 			&& taken.every(([tx, ty, tw, th]) => x >= tx + tw || tx >= x + w || y >= ty + th || ty >= y + h);
 		const take = (box) => {
 			if (!free(...box)) return false;
@@ -521,7 +522,7 @@ class Overhead extends WeatherDisplay {
 			scope.append(target);
 		});
 
-		const lines = this.radarAircraft.slice(0, 7).map((ac) => this.fillTemplate('overhead-row', {
+		const lines = this.radarAircraft.slice(0, workMode() ? 6 : 7).map((ac) => this.fillTemplate('overhead-row', {
 			callsign: flightText(ac),
 			alt: shortAltitude(ac),
 			dist: `${ac.dist.toFixed(0)}`,
