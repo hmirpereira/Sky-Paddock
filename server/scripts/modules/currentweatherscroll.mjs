@@ -69,8 +69,15 @@ const drawScreen = async () => {
 		screenIndex = 0;
 		// already there: do not wipe it again every few seconds
 		const shown = [...document.querySelectorAll('.weather-display .scroll .fixed .text-layer.notice:not(.exit)')];
-		if (shown.length && shown.every((layer) => layer.textContent === only.notice)) return undefined;
-		drawCondition(only.notice).forEach((layer) => layer.classList.add('notice'));
+		if (shown.length && shown.every((layer) => layer.textContent === only.notice.join(''))) return undefined;
+		drawCondition('').forEach((layer) => {
+			layer.classList.add('notice');
+			layer.querySelector('.text-content').replaceChildren(...only.notice.map((line) => {
+				const span = document.createElement('span');
+				span.textContent = line;
+				return span;
+			}));
+		});
 		return undefined;
 	}
 	// get the conditions
@@ -154,7 +161,8 @@ const screens = [
 // the weather lines, then one line per IPMA warning (the most severe three), then one line per warning from the
 // Pi services (only when there is a problem), then this round's news headlines (if turned on)
 // work mode, only while the Gates list is on the screen: a line that it is only information
-const GATES_NOTICE = 'Information only. Changes may occur.\nConfirm with the duty supervisor.';
+// two lines: the first larger, the second smaller (see _text-wipe.scss)
+const GATES_NOTICE = ['Information only. Changes may occur.', 'Confirm with the duty supervisor.'];
 const gatesNotice = () => {
 	const gates = document.querySelector('#work-schedule-html .schedule-page.assignments');
 	return workMode() && gates?.offsetParent && !gates.classList.contains('message') ? [{ notice: GATES_NOTICE }] : [];
