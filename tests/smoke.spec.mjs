@@ -352,7 +352,8 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 	await page.waitForTimeout(6000);
 	await expect(notice).toHaveCount(0);
 	await openRotation(page, piResponses(readMeta().time), ['work-schedule'], { 'settings-workMode-checkbox': 'true' });
-	await expect(notice).toHaveCount(1, { timeout: 10_000 });
+	// as soon as the Gates page is shown (a check twice a second), not at the next step of the bottom line
+	await expect(notice).toHaveCount(1, { timeout: 2000 });
 	await expect(notice).toHaveText('Information only. Changes may occur.Confirm with the duty supervisor.');
 });
 

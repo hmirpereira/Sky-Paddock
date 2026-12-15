@@ -64,16 +64,24 @@ body.work-mode #divTwc.wide {
 			.eta { left: 700px; width: 124px; }
 		}
 
-		// the stand lines up with the ETA time: with the minutes (T-45) under the ETA, the stand has the same free line under it, so the
-		// two sit at the same height
-		.assign-gate:has(.etas .left) .stands {
+		// the stand and the ETA time are centred in the row, horizontally and vertically, always: the minutes left (T-45) hang under the
+		// time without moving it
+		.assign-gate .etas > div {
+			position: relative;
 			line-height: 28px;
 
-			&::after {
-				content: '';
-				display: block;
-				height: 14px;
+			.left {
+				position: absolute;
+				top: 100%;
+				left: 0;
+				right: 0;
+				margin: 0;
+				white-space: nowrap;
 			}
+		}
+
+		.assign-gate .stands {
+			line-height: 28px;
 		}
 
 		.assign-gate {

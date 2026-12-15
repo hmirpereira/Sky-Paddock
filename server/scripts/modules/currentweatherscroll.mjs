@@ -258,4 +258,11 @@ const drawCondition = (text, warning = false, news = null) => {
 };
 document.addEventListener('DOMContentLoaded', () => {
 	start();
+	// work mode: the notice must be on the bottom line as soon as the Gates page is shown (and the weather back as soon as it is not),
+	// not at the next step of the line (several seconds later): a small check twice a second
+	setInterval(() => {
+		if (!workMode()) return;
+		const shown = Boolean(document.querySelector('.weather-display .scroll .fixed .text-layer.notice:not(.exit)'));
+		if ((gatesNotice().length > 0) !== shown) start();
+	}, 500);
 });
