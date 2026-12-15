@@ -99,7 +99,11 @@ const init = () => {
 		[OFF, 'Off'],
 	]);
 	// only the aviation screens and the gates of everybody, for a break room (utils/work-mode.mjs); read when the data loads
-	settings.workMode = new Setting('workMode', 'Work mode', 'checkbox', false, (value) => document.body.classList.toggle('work-mode', !!value), true);
+	settings.workMode = new Setting('workMode', 'Work mode', 'checkbox', false, (value) => {
+		document.body.classList.toggle('work-mode', !!value);
+		// the work screen is always widescreen (16:9 only)
+		wideScreenChange(settings.wide?.value);
+	}, true);
 	// the music of the Pi: the files (by default) or the RFM radio. The site does not play it: the Pi reads this setting in the TV address
 	// (skypaddock-musica-tocar); in work mode the radio always plays, whatever this says
 	settings.musicStream = new Setting('musicStream', 'Music from the RFM radio (Pi)', 'checkbox', false, null, true);
@@ -207,11 +211,7 @@ const scanLinesChange = (value) => {
 
 const wideScreenChange = (value) => {
 	const container = document.querySelector('#divTwc');
-	if (value) {
-		container.classList.add('wide');
-	} else {
-		container.classList.remove('wide');
-	}
+	container.classList.toggle('wide', !!value || document.body.classList.contains('work-mode'));
 };
 
 const kioskChange = (value) => {

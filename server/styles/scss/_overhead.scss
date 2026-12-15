@@ -403,6 +403,8 @@
 				.callsign { left: 10px; }
 				.alt { left: 140px; }
 				.dist { right: 10px; text-align: right; }
+				// the route (work mode only, which has the width: _work-wide.scss)
+				.route { display: none; }
 
 				.overhead-row .callsign { color: av.$av-yellow; }
 			}

@@ -44,10 +44,12 @@ const FORECAST_CACHE_MINUTES = 60;
 const GATES_HEIGHT = 252;
 const GATES_PAGE_S = 45;
 const GATE_SCALES = scaleSteps(0.6, 0.02);
-// the names of a gate: one per line, or in pairs from three on (see drawAssignments); each line is 20 px
-const crewLines = (names) => (names <= 2 ? names : Math.ceil(names / 2));
+// the names of a gate: one per line, or in pairs from three on (see drawAssignments); each line is 20 px. In work mode (16:9, wide rows)
+// always in pairs, on lines of 24 px
+const crewLines = (names) => (names <= 2 && !workMode() ? names : Math.ceil(names / 2));
+const crewLineHeight = () => (workMode() ? 24 : 20);
 // the height of a row at full size: the tail icon makes it at least 46 px
-const gateHeight = (flight) => Math.max(46, crewLines(flight.crew?.length ?? 0) * 20 + 2);
+const gateHeight = (flight) => Math.max(46, crewLines(flight.crew?.length ?? 0) * crewLineHeight() + 2);
 let forecastCache = null;
 const getForecast = async (weatherParameters) => {
 	const key = `${weatherParameters.latitude},${weatherParameters.longitude}`;
@@ -298,7 +300,7 @@ class WorkSchedule extends WeatherDisplay {
 					line.append(span);
 				});
 			};
-			if (staff.length <= 2) staff.forEach((name) => crewLine([name]));
+			if (staff.length <= 2 && !workMode()) staff.forEach((name) => crewLine([name]));
 			else for (let i = 0; i < staff.length; i += 2) crewLine(staff.slice(i, i + 2));
 			// a star to the right of the names of a gate that the Pi marks (who makes a starred team is set on the Pi, not here)
 			// (never in work mode: the star is the owner's, with a colleague)

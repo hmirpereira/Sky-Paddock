@@ -141,7 +141,8 @@ const LIST_BOX = {
 const LIST_ROWS = 6;
 const clock = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 
-const PLAN_W = 640;
+// the width of the plan: the whole 16:9 canvas in work mode (_work-wide.scss), else the 4:3 screen
+const planWidth = () => (workMode() ? 854 : 640);
 const PLAN_H = 310;
 // the plan is turned so the longest runway lies across the page, which fills the wide screen
 // best; returns the projection and the turn in degrees (clockwise) for the north mark and the arrows
@@ -177,8 +178,8 @@ const planProjection = (airport) => {
 	const minY = Math.min(...ys);
 	const w = Math.max(...xs) - minX;
 	const h = Math.max(...ys) - minY;
-	const scale = Math.min((PLAN_W - 60) / w, (PLAN_H - 40) / h);
-	const offX = (PLAN_W - w * scale) / 2;
+	const scale = Math.min((planWidth() - 60) / w, (PLAN_H - 40) / h);
+	const offX = (planWidth() - w * scale) / 2;
 	const offY = (PLAN_H - h * scale) / 2;
 	const project = (lat, lon) => {
 		const [x, y] = turned(lat, lon);
@@ -297,7 +298,7 @@ class Overhead extends WeatherDisplay {
 				return `<circle class="stand" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="1.5"/>`;
 			}),
 		].join('');
-		page.querySelector('.plan').innerHTML = `<svg viewBox="0 0 ${PLAN_W} ${PLAN_H}">${svg}</svg>`;
+		page.querySelector('.plan').innerHTML = `<svg viewBox="0 0 ${planWidth()} ${PLAN_H}">${svg}</svg>`;
 
 		// nothing written may overlap: the list of the group's parked aircraft, aircraft labels, then
 		// taxiway letters, then stand numbers (stands are close together, so only the ones with room
@@ -314,7 +315,7 @@ class Overhead extends WeatherDisplay {
 			if (list.length > LIST_ROWS) rows[LIST_ROWS - 1] = `<div class="row more">+${list.length - LIST_ROWS + 1} more</div>`;
 			listBox.querySelector('.rows').innerHTML = rows.join('');
 		}
-		const free = (x, y, w, h) => x >= 0 && x + w <= PLAN_W && y >= 0 && y + h <= PLAN_H
+		const free = (x, y, w, h) => x >= 0 && x + w <= planWidth() && y >= 0 && y + h <= PLAN_H
 			&& taken.every(([tx, ty, tw, th]) => x >= tx + tw || tx >= x + w || y >= ty + th || ty >= y + h);
 		const take = (box) => {
 			if (!free(...box)) return false;
@@ -524,6 +525,7 @@ class Overhead extends WeatherDisplay {
 			callsign: flightText(ac),
 			alt: shortAltitude(ac),
 			dist: `${ac.dist.toFixed(0)}`,
+			route: routeText(ac),
 		}));
 		const list = page.querySelector('.overhead-lines');
 		list.innerHTML = '';

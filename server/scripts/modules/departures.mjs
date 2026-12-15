@@ -84,6 +84,8 @@ class Departures extends WeatherDisplay {
 			const row = this.fillTemplate('departures-row', {
 				// as on the Gates page: LH1175, without the space
 				flight: flight.number.replaceAll(' ', ''),
+				// the airport code of the destination (only shown in work mode, which has the width for it)
+				dest: flight.destination ?? '',
 				std: clock(flight.scheduled),
 				etd: clock(flight.estimated),
 				status: flight.status,
