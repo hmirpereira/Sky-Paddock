@@ -55,7 +55,7 @@ const runwayWind = (runways, direction, speed, gust = null) => {
 	});
 	const wind = parts(speed);
 	return {
-		number: runwayNumber(end), ...wind, from: angle(end) >= 0 ? 'right' : 'left', gust: gust ? parts(gust) : null,
+		number: runwayNumber(end), heading: end, angle: angle(end), ...wind, from: angle(end) >= 0 ? 'right' : 'left', gust: gust ? parts(gust) : null,
 	};
 };
 

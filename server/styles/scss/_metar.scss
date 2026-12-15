@@ -44,38 +44,36 @@ $soft: av.$av-light-blue;
 		// the main card: the whole height at the left (the compass, the category, the wind, the runway)
 		.metar-hero {
 			flex: none;
-			width: 396px;
+			width: 410px;
 			display: flex;
 			flex-direction: row;
-			align-items: center;
-			gap: 6px;
-			padding: 4px 8px 4px 2px;
+			gap: 8px;
+			padding: 4px 8px 4px 6px;
 			border: 2px solid color-mix(in srgb, var(--tone) 55%, #{$panel-edge});
 			border-radius: 8px;
 			background: linear-gradient(160deg, rgba(58, 79, 134, 0.55), $panel 75%);
 			white-space: nowrap;
 
-			.hero-text { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; white-space: normal; }
-
-			.compass {
+			.rwyview {
 				flex: none;
-				width: 244px;
-				height: 244px;
-				overflow: visible;
+				width: 170px;
+				height: 100%;
 				font-family: 'Star4000 Large';
 
-				.ring { fill: $panel; stroke: $panel-edge; stroke-width: 2; }
-				.ticks path { fill: none; stroke: $soft; stroke-width: 1; }
-				.sector { fill: rgba(255, 173, 0, 0.5); }
-				.cardinal { fill: $soft; font-size: 10pt; }
-				.centre { fill: #fff; font-size: 15pt; }
-				.runways rect { fill: #1b1d21; stroke: #e6ebf5; stroke-width: 1; }
-				.runways path { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 5 4; }
-				.runways text { fill: #fff; font-size: 9pt; }
-				.runways text.into { fill: av.$av-yellow; }
-				.arrow path { fill: none; stroke: av.$av-yellow; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+				.north { fill: $soft; font-size: 9pt; }
+				.north-line { fill: none; stroke: $soft; stroke-width: 1.5; }
+				.strip { fill: #1b1d21; stroke: #e6ebf5; stroke-width: 1; }
+				.centreline { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 8 6; }
+				.number { fill: #fff; font-size: 10pt; }
+				.landing { fill: none; stroke: av.$av-yellow; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+				.part { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.5; stroke-dasharray: 4 3; }
+				.wind { fill: none; stroke: av.$av-yellow; stroke-width: 5; stroke-linecap: round; }
+				.wind-head, .wind-tail { fill: av.$av-yellow; }
+				.figure { fill: #fff; font-size: 11pt; }
+				.calm { fill: $soft; font-size: 11pt; }
 			}
 
+			.hero-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; white-space: normal; }
 			.hero-id {
 				min-width: 0;
 				display: flex;
@@ -83,13 +81,13 @@ $soft: av.$av-light-blue;
 				align-items: flex-start;
 				gap: 2px;
 
-				.badge { display: inline-block; border: 2px solid var(--tone); border-radius: 6px; background: var(--tone); .cat { display: block; padding: 0 8px; font-size: 17pt; line-height: 28px; } }
+				.badge { align-self: flex-start; display: inline-block; border: 2px solid var(--tone); border-radius: 6px; background: var(--tone); .cat { display: block; padding: 0 8px; font-size: 17pt; line-height: 28px; } }
 				.cat-text { font-style: normal; font-size: 11pt; line-height: 16px; color: $soft; }
 				.place { font-size: 11pt; line-height: 16px; .city { color: $soft; } }
 			}
 
 			.hero-wind {
-				.wind-main { display: block; font-size: 21pt; line-height: 29px; }
+				.wind-main { display: block; font-size: 24pt; line-height: 34px; }
 				.wind-main.c-orange { color: av.$av-yellow; }
 				.wind-main.c-ifr { color: #ff6b6b; }
 				.wind-more { display: block; margin-top: 2px; font-size: 9pt; line-height: 13px; color: av.$av-yellow; }

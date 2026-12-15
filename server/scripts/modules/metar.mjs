@@ -363,6 +363,83 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 	}));
 };
 
+// only the runway, as it lies on the ground (north up): a tall strip for a north-south one like Porto's. The wind is an arrow from where it blows from, split into
+// the part across the runway and the part along it (the headwind) by a right angle, each with its figure; without a wind the strip alone
+const drawRunwayView = (elem, d, runways, rwy) => {
+	const view = elem.querySelector('.rwyview');
+	const compass = elem.querySelector('.compass');
+	// (SVG elements have no `hidden` property: the attribute does it)
+	view.toggleAttribute('hidden', !runways.length);
+	compass.toggleAttribute('hidden', runways.length > 0);
+	if (!runways.length) return;
+	const [cx, cy] = [90, 135];
+	const heading = rwy ? rwy.heading : [...runways].sort((a, b) => b.length - a.length)[0].heading;
+	const rad = (deg) => (deg * Math.PI) / 180;
+	// the strip as long as the picture allows at this heading (170 x 270): an east-west one is shorter
+	const length = Math.min(250, 140 / (Math.abs(Math.sin(rad(heading))) + 0.001), 250 / (Math.abs(Math.cos(rad(heading))) + 0.001));
+	const axis = [Math.sin(rad(heading)), -Math.cos(rad(heading))];
+	const along = (distance) => [cx + axis[0] * distance, cy + axis[1] * distance];
+	const upright = (point, content, extra = {}) => svgEl('text', {
+		class: 'number', x: point[0].toFixed(1), y: (point[1] + 5).toFixed(1), 'text-anchor': 'middle', ...extra,
+	}, content);
+	const nodes = [
+		svgEl('text', {
+			class: 'north', x: 12, y: 16, 'text-anchor': 'middle',
+		}, 'N'),
+		svgEl('path', { class: 'north-line', d: 'M10 22V44M5 30l5-8 5 8' }),
+		svgEl('g', { transform: `rotate(${heading} ${cx} ${cy})` }),
+	];
+	nodes[2].append(
+		svgEl('rect', {
+			class: 'strip', x: cx - 14, y: cy - length / 2, width: 28, height: length, rx: 3,
+		}),
+		svgEl('path', { class: 'centreline', d: `M${cx} ${cy - length / 2 + 30}V${cy + length / 2 - 30}` }),
+		// the landing direction: a chevron near the threshold, pointing along the runway
+		svgEl('path', { class: 'landing', d: `M${cx - 6} ${cy + length / 2 - 38}l6 -8 6 8` }),
+	);
+	// the threshold (landing end) is at the back of the heading, the far end at the front
+	nodes.push(upright(along(-(length / 2 - 14)), runwayNumber(heading)), upright(along(length / 2 - 14), runwayNumber(heading + 180)));
+	if (rwy) {
+		const from = rad(d.windDirection);
+		const speed = d.windSpeedKt;
+		const k = Math.min(8, 66 / (speed * Math.abs(Math.sin(from)) + 0.001), 118 / (speed * Math.abs(Math.cos(from)) + 0.001));
+		const tip = [cx + speed * k * Math.sin(from), cy - speed * k * Math.cos(from)];
+		// the foot of the perpendicular on the runway axis
+		const reach = (tip[0] - cx) * axis[0] + (tip[1] - cy) * axis[1];
+		const foot = [cx + axis[0] * reach, cy + axis[1] * reach];
+		const pointOf = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+		const f = (n) => n.toFixed(1);
+		nodes.push(
+			svgEl('path', { class: 'part', d: `M${f(tip[0])} ${f(tip[1])}L${f(foot[0])} ${f(foot[1])}L${cx} ${cy}` }),
+			svgEl('path', { class: 'wind', d: `M${f(tip[0])} ${f(tip[1])}L${cx} ${cy}` }),
+			svgEl('circle', {
+				class: 'wind-tail', cx: f(tip[0]), cy: f(tip[1]), r: 4,
+			}),
+		);
+		const long = Math.hypot(cx - tip[0], cy - tip[1]) || 1;
+		const [ux, uy] = [(cx - tip[0]) / long, (cy - tip[1]) / long];
+		const base = [cx - 15 * ux, cy - 15 * uy];
+		nodes.push(svgEl('path', { class: 'wind-head', d: `M${cx} ${cy}L${f(base[0] - 7 * uy)} ${f(base[1] + 7 * ux)}L${f(base[0] + 7 * uy)} ${f(base[1] - 7 * ux)}Z` }));
+		// the figures beside the two parts of the right angle, on the outer side of the corner
+		const label = (a, b, figure) => {
+			const mid = pointOf(a, b, 0.5);
+			const side = mid[0] >= cx ? 1 : -1;
+			return svgEl('text', {
+				class: 'figure', x: f(mid[0] + side * 6), y: f(mid[1] + 4), 'text-anchor': side > 0 ? 'start' : 'end',
+			}, figure);
+		};
+		if (rwy.cross) nodes.push(label(tip, foot, `${rwy.cross}`));
+		nodes.push(label(foot, [cx, cy], `${Math.abs(rwy.head)}`));
+	} else {
+		let note = 'n/a';
+		if (d.windSpeedKt !== null) note = d.windDirection === null && d.windSpeedKt ? 'Var' : 'Calm';
+		nodes.push(svgEl('text', {
+			class: 'calm', x: cx + 22, y: cy + 5, 'text-anchor': 'middle',
+		}, note));
+	}
+	view.replaceChildren(...nodes);
+};
+
 const drawMetar = (elem, d, runways = [], taf = null) => {
 	drawTaf(elem, taf);
 	const nil = /\sNIL$/.test(d.raw);
@@ -449,6 +526,7 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 	drawSky(elem, d);
 
 	drawCompass(elem, d, runways);
+	drawRunwayView(elem, d, runways, rwy);
 };
 
 // register display

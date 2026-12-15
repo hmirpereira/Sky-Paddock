@@ -150,7 +150,7 @@ test('runway wind: the end with the most headwind, the wind along it and across 
 	const two = [{ heading: 20, length: 3 }, { heading: 140, length: 2 }];
 	// 060 at 15 kt: end 02 is 40 degrees off, 15 x cos 40 = 11.5 and 15 x sin 40 = 9.6, from the right
 	assert.deepEqual(runwayWind(two, 60, 15), {
-		number: '02', head: 11, cross: 10, from: 'right', gust: null,
+		number: '02', heading: 20, angle: 40, head: 11, cross: 10, from: 'right', gust: null,
 	});
 	// 250 at 10 kt on 18/36: end 18 is 70 degrees off, 10 x cos 70 = 3.4 and 10 x sin 70 = 9.4, from the right
 	const one = runwayWind([{ heading: 0, length: 1 }], 250, 10);
