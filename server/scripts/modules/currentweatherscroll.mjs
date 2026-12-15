@@ -164,8 +164,9 @@ const screens = [
 // two lines: the first larger, the second smaller (see _text-wipe.scss)
 const GATES_NOTICE = ['Information only. Changes may occur.', 'Confirm with the duty supervisor.'];
 const gatesNotice = () => {
-	const gates = document.querySelector('#work-schedule-html .schedule-page.assignments');
-	return workMode() && gates?.offsetParent && !gates.classList.contains('message') ? [{ notice: GATES_NOTICE }] : [];
+	// the screen is the one being shown (.show; the hidden ones keep their size) and its Gates page is the page on (the others are display: none)
+	const gates = document.querySelector('#work-schedule-html.show .schedule-page.assignments');
+	return workMode() && gates && gates.style.display !== 'none' && !gates.classList.contains('message') ? [{ notice: GATES_NOTICE }] : [];
 };
 
 // while it is shown the bottom line has nothing else: the notice stays, whole and still, as long as the Gates page is on

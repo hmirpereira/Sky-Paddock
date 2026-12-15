@@ -401,6 +401,11 @@
 	font-size: 20pt;
 }
 
+// work mode: the "Today" / "Tomorrow" under "Gates" smaller still
+.work-mode #work-schedule-html .header .title.dual .bottom {
+	font-size: 15pt;
+}
+
 @keyframes gate-blink {
 	50% {
 		opacity: 0;

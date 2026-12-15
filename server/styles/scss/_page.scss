@@ -592,15 +592,15 @@ body {
 body.work-mode {
 	.header .logo img {
 		content: url(/images/workmode-logo-lhsp.png);
-		width: 170px;
+		width: 235px;
 		height: auto;
-		margin: 15px 0 0 -12px; // the Sky Paddock logo is 67 px high: this one, 37 px, is centred on the same place; 12 px to the left
+		margin: 6px 0 0 -40px; // larger, and further left (the work screen is always widescreen); about centred on the same place as the Sky Paddock logo
 		filter: url(#text-shadow); // the picture has no shadow: this is the one of the white text (index.ejs)
 	}
 
 	.weather-display .header .title.dual,
 	.weather-display .header .title.single {
-		left: 225px; // 170 px, normally; "Porto Departures", the longest title, still ends before the time
+		left: 290px; // 225 px with the smaller logo; "Porto Departures", the longest title, still ends before the time
 	}
 
 	// titles: larger; one line (no subtitle) where the subtitle says nothing new (the logo already says Lufthansa, the airport is the one of the break room)

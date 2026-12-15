@@ -333,6 +333,19 @@ test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Ove
 	expect(radar.sort()).toEqual(expected);
 });
 
+// work mode: the notice that the Gates list is only information is in the bottom line while the Gates page is on, whole, and on no other screen
+test('work mode: the Gates notice is in the bottom line on the Gates page only', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const notice = page.locator('.weather-display.show .scroll .fixed .text-layer.notice:not(.exit)');
+	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-workMode-checkbox': 'true' });
+	await page.waitForTimeout(6000);
+	await expect(notice).toHaveCount(0);
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule'], { 'settings-workMode-checkbox': 'true' });
+	await expect(notice).toHaveCount(1, { timeout: 10_000 });
+	await expect(notice).toHaveText('Information only. Changes may occur.' + 'Confirm with the duty supervisor.');
+});
+
 // outside work mode the star of the gate of the owner with a colleague (the Pi marks it) is drawn on the Gates page
 test('the star of a gate is drawn on the Gates page outside work mode', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
