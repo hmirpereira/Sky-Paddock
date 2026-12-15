@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.58.0** (2026-12-15): Airport METAR redrawn after the Pitlane airport card, the same in work and personal mode: the runway drawn upright with the wind split along and across it, a decoded weather sentence, a cloud chart by height, a visibility scale and a TAF forecast card (from the Pi); Cancellations shows the airport code of the destination; work mode: a smaller, centred logo.
 - **1.57.0** (2026-12-15): work mode: all five screens redrawn for the 854 x 480 widescreen canvas (no 4:3 column, text kept 30 px clear of the TV overscan), a Destination column on Departures, a Route column on Overhead, Gates rows that grow up to 120 % when there are few gates, a Cancellations destination that is too long gets a smaller font (down to 18 pt) before it is cut, and the page always widescreen in work mode.
 - **1.56.2** (2026-12-15): work mode: the Gates notice runs only on the Gates page (it showed on every screen), in two lines of different size and still, each Gates page stays 45 s; a larger logo further left, a smaller Today/Tomorrow, and its own version (W0.7.1 beta); the project is for 16:9 screens only.
 - **1.56.1** (2026-12-15): Overhead marks only LH, LX and OS aircraft; work mode: the Gates notice runs in the bottom line while the Gates page is shown; the debug network dot is centred between its brackets; METAR: the empty-sky message is centred and the cloud chart is drawn again once its box has a size.
