@@ -64,6 +64,18 @@ body.work-mode #divTwc.wide {
 			.eta { left: 700px; width: 124px; }
 		}
 
+		// the stand lines up with the ETA time: with the minutes (T-45) under the ETA, the stand has the same free line under it, so the
+		// two sit at the same height
+		.assign-gate:has(.etas .left) .stands {
+			line-height: 28px;
+
+			&::after {
+				content: '';
+				display: block;
+				height: 14px;
+			}
+		}
+
 		.assign-gate {
 			grid-template-columns: calc(230px / var(--gs, 1)) calc(340px / var(--gs, 1)) calc(100px / var(--gs, 1)) auto;
 			padding: 1px calc(30px / var(--gs, 1)) 1px calc(30px / var(--gs, 1));
