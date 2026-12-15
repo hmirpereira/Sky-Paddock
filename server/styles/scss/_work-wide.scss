@@ -64,28 +64,10 @@ body.work-mode #divTwc.wide {
 			.eta { left: 700px; width: 124px; }
 		}
 
-		// the stand and the ETA time are centred in the row, horizontally and vertically, always: the minutes left (T-45) hang under the
-		// time without moving it
-		// (the two values a little smaller, 20 pt, so that the time and the minutes under it both fit in the 46 px of a row)
-		.assign-gate .etas > div {
-			position: relative;
-			font-size: 20pt;
-			line-height: 22px;
-
-			.left {
-				position: absolute;
-				top: 100%;
-				left: 0;
-				right: 0;
-				margin: 0;
-				line-height: 9px;
-				white-space: nowrap;
-			}
-		}
-
+		// the stand: larger, to fill the height of the row, centred in the column and in the row (the ETA is as on the 4:3 page)
 		.assign-gate .stands {
-			font-size: 20pt;
-			line-height: 22px;
+			font-size: 30pt;
+			line-height: 40px;
 		}
 
 		.assign-gate {
