@@ -8,7 +8,7 @@ import { warningArea } from './utils/local-place.mjs';
 import { escapeHtml } from './utils/html.mjs';
 import { plainText } from './utils/text.mjs';
 import {
-	LEVEL_NAMES, formatIpmaTime, nowInPortugal, setHazardWarnings,
+	LEVEL_NAMES, formatIpmaTime, isSeaState, nowInPortugal, setHazardWarnings,
 } from './utils/hazard-lines.mjs';
 
 // NOTE: by the owner's choice, this screen is shown in Portuguese, the language of the IPMA
@@ -41,7 +41,7 @@ class Hazards extends ScrollWeatherDisplay {
 			const warnings = await json(IPMA_WARNINGS_URL);
 			const now = nowInPortugal();
 			this.data = warnings
-				.filter((w) => w.idAreaAviso === AREA.id && LEVELS[w.awarenessLevelID] && w.endTime > now)
+				.filter((w) => w.idAreaAviso === AREA.id && LEVELS[w.awarenessLevelID] && !isSeaState(w) && w.endTime > now)
 				.sort((a, b) => (LEVELS[b.awarenessLevelID] - LEVELS[a.awarenessLevelID]) || a.startTime.localeCompare(b.startTime));
 
 			// show alert indicator

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	hazardLine, setHazardWarnings, hazardLines, formatIpmaTime, MAX_LINES,
+	hazardLine, setHazardWarnings, hazardLines, formatIpmaTime, isSeaState, MAX_LINES,
 } from '../../server/scripts/modules/utils/hazard-lines.mjs';
 
 const NOW = '2026-11-10T08:00:00';
@@ -40,4 +40,11 @@ test('the store keeps the most severe warnings, in the order given, and clears o
 	assert.deepEqual(hazardLines(), []);
 	setHazardWarnings(undefined, NOW);
 	assert.deepEqual(hazardLines(), []);
+});
+
+test('sea state warnings are recognised, with or without accents', () => {
+	assert.equal(isSeaState({ awarenessTypeName: 'Agitação Marítima' }), true);
+	assert.equal(isSeaState({ awarenessTypeName: 'agitacao maritima' }), true);
+	assert.equal(isSeaState({ awarenessTypeName: 'Precipitação' }), false);
+	assert.equal(isSeaState({}), false);
 });

@@ -51,3 +51,6 @@ const hazardLines = () => lines;
 export {
 	LEVEL_NAMES, formatIpmaTime, nowInPortugal, hazardLine, setHazardWarnings, hazardLines, MAX_LINES,
 };
+
+// IPMA "Agitação Marítima" (sea state) warnings are ignored by the owner's choice; accents are dropped before comparing
+export const isSeaState = (warning) => /agitacao maritima/i.test(String(warning.awarenessTypeName ?? '').normalize('NFD').replace(/[̀-ͯ]/g, ''));
