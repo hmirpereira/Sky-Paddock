@@ -323,7 +323,7 @@ test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Ove
 	await expect(page.locator('#work-schedule-html .assign-gate .star')).toHaveCount(0);
 	// ... and the owner is not put first, nor in capitals (the names as the Pi sends them)
 	const names = await page.locator('#work-schedule-html .assign-gate:has(.number:text("LX2067")) .crew > div').allTextContents();
-	expect(names).toEqual(['Lia F - Nuno P']); // work mode: always in pairs on one line (the wide rows)
+	expect(names).toEqual(['Lia F - Nuno P']); // work mode: all the names of a gate on one line (the wide rows)
 	// Debug mode: the dot of the network connection is green, and red when the browser goes offline
 	await expect(page.locator('#version-mark .net.on')).toHaveCount(1);
 	await page.context().setOffline(true);

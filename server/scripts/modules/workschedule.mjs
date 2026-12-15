@@ -48,8 +48,11 @@ const GATE_SCALES = scaleSteps(0.6, 0.02);
 const WORK_GATE_SCALES = [...Array.from({ length: 5 }, (_, i) => Math.round((1.2 - i * 0.04) * 100) / 100), ...GATE_SCALES];
 const gateScales = () => (workMode() ? WORK_GATE_SCALES : GATE_SCALES);
 // the names of a gate: one per line, or in pairs from three on (see drawAssignments); each line is 20 px. In work mode (16:9, wide rows)
-// always in pairs, on lines of 24 px
-const crewLines = (names) => (names <= 2 && !workMode() ? names : Math.ceil(names / 2));
+// all the names of a gate on one line (the wide rows), on lines of 24 px
+const crewLines = (names) => {
+	if (workMode()) return Math.min(names, 1);
+	return names <= 2 ? names : Math.ceil(names / 2);
+};
 const crewLineHeight = () => (workMode() ? 24 : 20);
 // the height of a row at full size: the tail icon makes it at least 46 px
 const gateHeight = (flight) => Math.max(46, crewLines(flight.crew?.length ?? 0) * crewLineHeight() + 2);
@@ -303,7 +306,8 @@ class WorkSchedule extends WeatherDisplay {
 					line.append(span);
 				});
 			};
-			if (staff.length <= 2 && !workMode()) staff.forEach((name) => crewLine([name]));
+			if (workMode()) crewLine(staff);
+			else if (staff.length <= 2) staff.forEach((name) => crewLine([name]));
 			else for (let i = 0; i < staff.length; i += 2) crewLine(staff.slice(i, i + 2));
 			// a star to the right of the names of a gate that the Pi marks (who makes a starred team is set on the Pi, not here)
 			// (never in work mode: the star is the owner's, with a colleague)
@@ -338,6 +342,12 @@ class WorkSchedule extends WeatherDisplay {
 		while (list.scrollHeight > list.clientHeight && size > gateScales().at(-1)) {
 			size = Math.round((size - 0.02) * 100) / 100;
 			list.style.setProperty('--gs', size);
+		}
+		// work mode: a gate with many names has them on one line, in a smaller font until they all fit (no cut name)
+		if (workMode()) {
+			list.querySelectorAll('.crew').forEach((crew) => {
+				for (let pt = 17; crew.scrollWidth > crew.clientWidth && pt > 10; pt -= 1) crew.style.fontSize = `${pt - 1}pt`;
+			});
 		}
 		// the bottom bar like the other screens: the supervisors of the day in order (morning, afternoon, night), "SPV: Tiago - Cristiano -
 		// Angela" (each name once), and the page counter (1/2) when the flights take more than one page
