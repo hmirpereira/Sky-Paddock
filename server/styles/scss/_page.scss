@@ -651,3 +651,10 @@ body.work-mode {
 		font-size: 20pt;
 	}
 }
+
+// the version: the site's (v1.56.2) or, in work mode, the one of the work screen (W0.7.1 beta; "workVersion" in package.json, by hand)
+.v-work { display: none; }
+body.work-mode {
+	.v-site { display: none; }
+	.v-work { display: inline; }
+}

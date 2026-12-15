@@ -9,7 +9,7 @@ import ejs from 'ejs';
 import { minify } from 'html-minifier-terser';
 import { buildPolicy } from './csp.mjs';
 
-const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+const { version, workVersion } = JSON.parse(readFileSync('package.json', 'utf8'));
 // date of the commit being built, in Lisbon time, for the version mark (settings: Show Version Mark);
 // GitHub Actions builds the pushed commit, so on the site it is the date of that commit
 const commitDate = (() => {
@@ -30,7 +30,7 @@ const renderEjs = () => ({
 	name: 'sky-paddock-ejs',
 	transformIndexHtml: {
 		order: 'pre',
-		handler: (html) => ejs.render(html, { version, commitDate }, { filename: resolve(server, 'index.html') }),
+		handler: (html) => ejs.render(html, { version, workVersion, commitDate }, { filename: resolve(server, 'index.html') }),
 	},
 });
 
