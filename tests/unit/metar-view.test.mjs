@@ -2,7 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import decodeMetar from '../../server/scripts/modules/utils/metar-decoder.mjs';
-import { flightCategory, ceilingFeet } from '../../server/scripts/modules/utils/metar-view.mjs';
+import {
+	flightCategory, ceilingFeet, runwayNumber, runwayWind, fogRisk,
+} from '../../server/scripts/modules/utils/metar-view.mjs';
 
 const NOW = new Date('2026-12-14T18:40:00Z');
 const category = (report) => flightCategory(decodeMetar(`LPPR 141830Z ${report}`, NOW));
@@ -141,4 +143,53 @@ test('an obscured sky of unknown height (VV///) counts as a ceiling of 0 ft', ()
 
 test('a wind of 000 degrees (calm with gusts) has no direction', () => {
 	assert.equal(decodeMetar('ENGM 141830Z 00000G15KT 9999 NSC M30/M35 Q0940', NOW).windDirection, null);
+});
+
+// the runway wind components, worked out by hand
+test('runway wind: the end with the most headwind, the wind along it and across it', () => {
+	const two = [{ heading: 20, length: 3 }, { heading: 140, length: 2 }];
+	// 060 at 15 kt: end 02 is 40 degrees off, 15 x cos 40 = 11.5 and 15 x sin 40 = 9.6, from the right
+	assert.deepEqual(runwayWind(two, 60, 15), {
+		number: '02', head: 11, cross: 10, from: 'right', gust: null,
+	});
+	// 250 at 10 kt on 18/36: end 18 is 70 degrees off, 10 x cos 70 = 3.4 and 10 x sin 70 = 9.4, from the right
+	const one = runwayWind([{ heading: 0, length: 1 }], 250, 10);
+	assert.deepEqual([one.number, one.head, one.cross, one.from], ['18', 3, 9, 'right']);
+	// 120 at 10 kt on 36: the end 36 is 120 off; the end 18 is 60 off, from the left of 180 (120 is anticlockwise of 180)
+	const left = runwayWind([{ heading: 0, length: 1 }], 120, 10);
+	assert.deepEqual([left.number, left.head, left.cross, left.from], ['18', 5, 9, 'left']);
+	// the gusts have their own components
+	assert.deepEqual(runwayWind(two, 60, 15, 28).gust, { head: 21, cross: 18 }); // 28 x cos 40 = 21.4, 28 x sin 40 = 18.0
+	// wind straight down the runway: all headwind
+	assert.deepEqual(runwayWind(two, 200, 12).cross, 0);
+});
+
+test('runway wind: nothing without a direction, a speed or a runway', () => {
+	assert.equal(runwayWind([{ heading: 0, length: 1 }], null, 10), null); // variable
+	assert.equal(runwayWind([{ heading: 0, length: 1 }], 90, 0), null); // calm
+	assert.equal(runwayWind([{ heading: 0, length: 1 }], 90, null), null);
+	assert.equal(runwayWind([], 90, 10), null);
+});
+
+test('runway wind: the components add up to the wind (planted: every direction, every runway)', () => {
+	const directions = Array.from({ length: 52 }, (_, i) => i * 7);
+	directions.forEach((direction) => [0, 33, 90, 171].forEach((heading) => {
+		const w = runwayWind([{ heading, length: 1 }], direction, 20);
+		assert.ok(w.head >= 0, `a headwind, never a tailwind: ${direction} on ${heading}`);
+		assert.ok(Math.abs(Math.hypot(w.head, w.cross) - 20) <= 1, `${direction} on ${heading}: ${w.head} and ${w.cross}`);
+	}));
+});
+
+test('runway number: 100 degrees is 10, 280 is 28, 0 is 36', () => {
+	assert.deepEqual([100, 280, 0, 355, 5].map(runwayNumber), ['10', '28', '36', '36', '01']);
+});
+
+test('fog risk: within 2 degrees of the dew point and a light wind', () => {
+	const base = { temperature: 3, dewPoint: 3, windSpeedKt: 2 };
+	assert.equal(fogRisk(base), true);
+	assert.equal(fogRisk({ ...base, dewPoint: 1 }), true); // exactly 2
+	assert.equal(fogRisk({ ...base, dewPoint: 0 }), false); // 3 degrees
+	assert.equal(fogRisk({ ...base, windSpeedKt: 8 }), false);
+	assert.equal(fogRisk({ ...base, windSpeedKt: null }), true);
+	assert.equal(fogRisk({ ...base, dewPoint: null }), false);
 });

@@ -5,11 +5,13 @@ import WeatherDisplay from './weatherdisplay.mjs';
 import { registerDisplay, timeZone } from './navigation.mjs';
 import decodeMetar from './utils/metar-decoder.mjs';
 import {
-	airport, airportPoint, loadAirportCity, placeTitle,
+	airport, airportCity, airportPoint, loadAirportCity, placeTitle,
 } from './utils/local-place.mjs';
 import { workMode } from './utils/work-mode.mjs';
 import fillFooter from './utils/footer.mjs';
-import { flightCategory, ceilingFeet } from './utils/metar-view.mjs';
+import {
+	flightCategory, ceilingFeet, runwayNumber, runwayWind, fogRisk,
+} from './utils/metar-view.mjs';
 
 // metar.vatsim.net mirrors real-world METARs and allows browser (CORS) requests without a key
 const METAR_URL = (icao) => `https://metar.vatsim.net/${icao}`;
@@ -118,15 +120,8 @@ const polar = (cx, cy, radius, deg) => [cx + radius * Math.sin((deg * Math.PI) /
 const pt = (point) => point.map((n) => n.toFixed(1)).join(' ');
 const arc = (cx, cy, radius, from, to) => `M${pt(polar(cx, cy, radius, from))}A${radius} ${radius} 0 ${(to - from + 360) % 360 > 180 ? 1 : 0} 1 ${pt(polar(cx, cy, radius, to))}`;
 
-// colour class of a card: the flight category it gives, or a neutral one
+// colour class of a value: the flight category it gives, or a neutral one
 const tone = (category) => (category ? category.toLowerCase() : 'none');
-const card = (elem, name, value, caption, colour) => {
-	const node = elem.querySelector(`.card.${name}`);
-	node.className = `card ${name} c-${colour}`;
-	node.querySelector('.value').textContent = value;
-	node.querySelector('.value').classList.toggle('long', value.length > 8 || (value.length > 7 && value.includes(',')));
-	if (caption !== undefined) node.querySelector('.caption').textContent = caption;
-};
 
 // short enough for the card: "10 km+", "6 mi+", "Under 1/4 mi"
 // metric units: metres, kilometres, hPa (the report gives feet, statute miles or inHg); the wind stays in knots, as the pilots and the owner read it
@@ -140,8 +135,6 @@ const visibilityText = (d) => {
 };
 
 // wind compass: 36 ticks, the arrow comes in from where the wind blows from, a band shows a variable direction
-// runway number from a heading: 100 degrees is 10, 280 is 28
-const runwayNumber = (heading) => String(Math.round(heading / 10) % 36 || 36).padStart(2, '0');
 // the runways as thin strips along their heading, with the numbers at the ends; the end that faces the wind (the one to land on, with the most headwind) is in orange
 const drawRunways = (compass, runways, wind) => {
 	const longest = Math.max(...runways.map((way) => way.length));
@@ -193,164 +186,144 @@ const drawCompass = (elem, d, runways) => {
 	set(compass, '.centre', runways.length ? '' : (known && `${String(d.windDirection).padStart(3, '0')}°`) || centre);
 };
 
-// wind speed dial: 0 to 45 kt over 270 degrees, green up to 15, orange up to 25, red above; a needle and a mark for the gusts
-const SPEED_MAX = 45;
-const speedAngle = (kt) => -135 + (270 * Math.min(kt, SPEED_MAX)) / SPEED_MAX;
-const drawSpeed = (elem, d) => {
-	const dial = elem.querySelector('.speed');
-	dial.querySelector('.band.green').setAttribute('d', arc(70, 80, 52, speedAngle(0), speedAngle(15)));
-	dial.querySelector('.band.orange').setAttribute('d', arc(70, 80, 52, speedAngle(15), speedAngle(25)));
-	dial.querySelector('.band.red').setAttribute('d', arc(70, 80, 52, speedAngle(25), speedAngle(SPEED_MAX)));
-	dial.querySelector('.labels').replaceChildren(...[0, 10, 20, 30, 40].map((kt) => {
-		const [x, y] = polar(70, 83, 64, speedAngle(kt));
-		return svgEl('text', { x: x.toFixed(1), y: y.toFixed(1), 'text-anchor': 'middle' }, String(kt));
-	}));
-	const known = d.windSpeedKt !== null;
-	const needle = dial.querySelector('.needle');
-	needle.classList.toggle('hidden', !known);
-	if (known) needle.setAttribute('transform', `rotate(${speedAngle(d.windSpeedKt)} 70 80)`);
-	dial.querySelector('.gustmark').setAttribute('d', d.windGustKt ? `M${pt(polar(70, 80, 46, speedAngle(d.windGustKt)))}L${pt(polar(70, 80, 56, speedAngle(d.windGustKt)))}` : '');
-	set(dial, '.reading', known ? String(d.windSpeedKt) : 'n/a');
-	dial.querySelector('.unit').classList.toggle('hidden', !known);
-	set(dial, '.gusts', d.windGustKt ? `gusts ${d.windGustKt} kt` : '');
+// the cloud layers as rows: a glyph of four clouds filled by the cover (FEW 1, SCT 2, BKN 3, OVC 4), the cover, the height and the type
+const COVER_CLOUDS = {
+	FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 4,
+};
+const cloudGlyph = (on) => {
+	const glyph = svgEl('svg', { viewBox: '0 0 16 10', class: on ? 'on' : '' });
+	glyph.append(
+		svgEl('circle', { cx: 5, cy: 6, r: 3.2 }),
+		svgEl('circle', { cx: 9, cy: 4.5, r: 3.8 }),
+		svgEl('circle', { cx: 12.5, cy: 6.3, r: 2.7 }),
+		svgEl('rect', {
+			x: 2, y: 6, width: 12.5, height: 3, rx: 1.5,
+		}),
+	);
+	return glyph;
+};
+const drawLayers = (elem, d) => {
+	const box = elem.querySelector('.tile.clouds .layers');
+	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	const unknown = d.cloudLayers.filter((layer) => layer.feet === null);
+	const rows = [...known, ...unknown].map((layer) => {
+		const row = document.createElement('div');
+		row.className = `layer ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}`;
+		const glyphs = document.createElement('span');
+		glyphs.className = 'glyphs';
+		glyphs.append(...[0, 1, 2, 3].map((n) => cloudGlyph(n < COVER_CLOUDS[layer.cover])));
+		const cover = document.createElement('b');
+		cover.textContent = layer.cover === 'VV' ? 'VV' : layer.cover;
+		const height = document.createElement('span');
+		height.className = 'height';
+		const base = layer.feet === null ? 'height n/a' : `${metres(layer.feet).toLocaleString('en-US')} m`;
+		height.textContent = `${layer.cover === 'VV' ? 'Obscured ' : ''}${base}${layer.type ? ` ${layer.type}` : ''}`;
+		row.append(glyphs, cover, height);
+		return row;
+	});
+	box.classList.toggle('two', rows.length > 4);
+	if (!rows.length) {
+		const none = document.createElement('div');
+		none.className = 'none';
+		none.textContent = d.cavok ? 'CAVOK' : ({ 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data');
+		rows.push(none);
+	}
+	box.replaceChildren(...rows);
 };
 
-// cloud chart: the height scale on the left, every layer drawn as a row of clouds at its base, a label with cover and height
-const COVER_PUFFS = {
-	FEW: 3, SCT: 5, BKN: 8, OVC: 11, VV: 11,
-};
-const drawSky = (elem, d) => {
-	const sky = elem.querySelector('.sky');
-	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
-	// drawn again as soon as it has one
-	sky.skyData = d;
-	if (!sky.skyWatch) {
-		sky.skyWatch = new ResizeObserver(() => {
-			if (sky.clientWidth && `${sky.clientWidth}x${sky.clientHeight}` !== sky.skySize) drawSky(elem, sky.skyData);
-		});
-		sky.skyWatch.observe(sky);
-	}
-	const width = sky.clientWidth || 230;
-	const height = sky.clientHeight || 150;
-	sky.skySize = `${sky.clientWidth}x${sky.clientHeight}`;
-	sky.setAttribute('viewBox', `0 0 ${width} ${height}`);
-	const CHART = {
-		left: 42, right: width - 8, top: 12, bottom: height - 16, puffsFrom: 62, puffsTo: width - 62,
-	};
-	const high = Math.max(0, ...d.cloudLayers.map((layer) => (layer.feet === null ? 0 : metres(layer.feet))));
-	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
-	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
-		.find((option) => high <= option.max * 0.85) ?? { max: 15000, step: 3000 };
-	const { max } = scale;
-	const y = (feet) => CHART.bottom - (Math.min(feet, max) / max) * (CHART.bottom - CHART.top);
-	const nodes = [];
-	// an empty sky has only its message
-	for (let i = 0; d.cloudLayers.length && i <= max / scale.step; i += 1) {
-		const feet = scale.step * i;
-		nodes.push(svgEl('path', { class: 'grid', d: `M${CHART.left} ${y(feet).toFixed(1)}H${CHART.right}` }));
-		nodes.push(svgEl('text', {
-			class: 'axis', x: CHART.left - 5, y: (y(feet) + 3).toFixed(1), 'text-anchor': 'end',
-		}, feet.toLocaleString('en-US')));
-	}
-	const drawn = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
-	const labels = [];
-	drawn.forEach((layer) => {
-		const base = y(metres(layer.feet));
-		const puffs = COVER_PUFFS[layer.cover];
-		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
-		for (let i = 0; i < puffs; i += 1) {
-			const x = CHART.puffsFrom + ((CHART.puffsTo - CHART.puffsFrom) * (puffs === 1 ? 0.5 : i / (puffs - 1)));
-			group.append(
-				svgEl('ellipse', {
-					cx: x.toFixed(1), cy: (base - 3).toFixed(1), rx: 15, ry: 4,
-				}),
-				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9).toFixed(1), r: 9 }),
-				svgEl('circle', { cx: (x - 10).toFixed(1), cy: (base - 5).toFixed(1), r: 6.5 }),
-				svgEl('circle', { cx: (x + 10).toFixed(1), cy: (base - 5).toFixed(1), r: 6.5 }),
-			);
-		}
-		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
-		labels.push({ y: base - 8, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
-	});
-	// labels at the right edge, pushed apart so that they never overlap
-	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
-	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - 18) label.y = labels[i - 1].y - 18; });
-	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + 18 * (labels.length - 1 - i)); });
-	labels.forEach((label) => {
-		const pillWidth = label.text.length * 7 + 12;
-		const lab = svgEl('g', { class: 'pill' });
-		lab.append(svgEl('rect', {
-			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
-		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
-		nodes.push(lab);
-	});
-	// layers without a known height cannot be drawn: they are named at the top
-	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);
-	if (unknown.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: CHART.top + 12 }, `${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`));
-	if (!d.cloudLayers.length) {
-		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
-		// two lines, centred in the box
-		const words = message.split(' ');
-		const cut = Math.ceil(words.length / 2);
-		[words.slice(0, cut).join(' '), words.slice(cut).join(' ')].filter(Boolean).forEach((line, i, all) => {
-			nodes.push(svgEl('text', {
-				class: 'none', x: width / 2, y: height / 2 + (i - (all.length - 1) / 2) * 18 + 4, 'text-anchor': 'middle',
-			}, line));
-		});
-	}
-	sky.replaceChildren(...nodes);
+// "100° · 11 kt", "Calm", "VRB · 5 kt", "n/a"
+const windText = (d) => {
+	if (d.windSpeedKt === null) return 'n/a';
+	if (d.windSpeedKt === 0 && !d.windGustKt) return 'Calm';
+	const direction = d.windDirection === null ? 'VRB' : `${String(d.windDirection).padStart(3, '0')}°`;
+	return `${direction} ${d.windSpeedKt} kt`;
 };
 
 const drawMetar = (elem, d, runways = []) => {
+	const nil = /\sNIL$/.test(d.raw);
 	const category = flightCategory(d);
 	let caption = 'No category';
 	if (category) caption = CATEGORY_TEXT[category];
-	else if (/\sNIL$/.test(d.raw)) caption = 'No report';
-	card(elem, 'category', category ?? '—', caption, tone(category));
+	else if (nil) caption = 'No report';
+	const hero = elem.querySelector('.metar-hero');
+	hero.className = `metar-hero c-${tone(category)}`;
+	set(hero, '.badge .cat', category ?? '—');
+	set(hero, '.badge .cat-text', caption);
+	set(hero, '.place .icao', airport().icao);
+	set(hero, '.place .city', airportCity() ? ` - ${airportCity()}` : '');
 
-	card(elem, 'temperature', d.temperature === null ? 'n/a' : `${d.temperature}°C`, d.dewPoint !== null ? `dew ${d.dewPoint}°` : 'Temperature', 'temp');
-
+	// the wind, large; orange from 15 kt, red from 25 (the worst of the wind and the gusts)
 	const worst = Math.max(d.windSpeedKt ?? 0, d.windGustKt ?? 0);
 	let windColour = 'vfr';
 	if (worst > 25) windColour = 'ifr';
 	else if (worst > 15) windColour = 'orange';
-	let windValue = `${d.windSpeedKt} kt`;
-	if (d.windSpeedKt === null) windValue = 'n/a';
-	else if (d.windSpeedKt === 0 && !d.windGustKt) windValue = 'Calm';
-	let windCaption = 'Wind';
-	if (d.windDirection !== null) windCaption = `${String(d.windDirection).padStart(3, '0')}°${d.windGustKt ? ` G${d.windGustKt}` : ''}`;
-	else if (d.windGustKt) windCaption = `gusts ${d.windGustKt} kt`;
-	else if (d.windSpeedKt) windCaption = 'Variable';
-	card(elem, 'wind', windValue, windCaption, d.windSpeedKt === null ? 'none' : windColour);
+	const windMain = hero.querySelector('.wind-main');
+	windMain.textContent = windText(d);
+	windMain.className = `wind-main c-${d.windSpeedKt === null ? 'none' : windColour}`;
+	const more = [d.windGustKt ? `gusts ${d.windGustKt} kt` : '', d.windVariation ? `varying ${String(d.windVariation.from).padStart(3, '0')}°-${String(d.windVariation.to).padStart(3, '0')}°` : ''].filter(Boolean);
+	set(hero, '.wind-more', more.join(' - '));
+
+	// the time of the report in the local time of the screen, and how old it is; what is going to change
+	if (d.observed) {
+		const local = d.observed.toLocaleTimeString([], {
+			hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
+		});
+		set(hero, '.age', `METAR ${local} - ${ageText(Math.max(0, Math.round((Date.now() - d.observed) / 60000)))}`);
+	} else set(hero, '.age', '');
+	set(hero, '.trend', d.trend && d.trend !== 'No significant change expected' ? d.trend.replace(/ \(.*\)$/, '') : '');
+
+	// the runway to land on and the wind along it and across it; nothing without the runways or a known wind direction
+	const rwy = runwayWind(runways, d.windDirection, d.windSpeedKt, d.windGustKt);
+	const rwyBox = hero.querySelector('.rwy');
+	rwyBox.hidden = !rwy;
+	if (rwy) {
+		const gust = (part) => (rwy.gust ? ` (G${Math.abs(rwy.gust[part])})` : '');
+		set(rwyBox, '.rwy-id', `RWY ${rwy.number}`);
+		set(rwyBox, '.head .label', 'Headwind');
+		set(rwyBox, '.head b', `${Math.abs(rwy.head)} kt${gust('head')}`);
+		set(rwyBox, '.cross .label', 'Crosswind');
+		set(rwyBox, '.cross b', `${rwy.cross} kt${gust('cross')}`);
+		set(rwyBox, '.rwy-side', rwy.cross ? `from the ${rwy.from}` : '');
+		rwyBox.className = `rwy${rwy.cross > 15 ? ' strong' : ''}`;
+	}
+
+	const tile = (name, value, sub, colour) => {
+		const node = elem.querySelector(`.tile.${name}`);
+		node.className = `tile ${name} c-${colour}`;
+		node.querySelector('.value').textContent = value;
+		if (sub !== undefined) node.querySelector('.sub').textContent = sub;
+		return node;
+	};
+	tile('temperature', d.temperature === null ? 'n/a' : `${d.temperature}°C`, d.dewPoint === null ? '' : `dew point ${d.dewPoint}°`, 'temp');
+	tile('pressure', d.pressureHpa === null ? 'n/a' : `${Math.round(d.pressureHpa)} hPa`, undefined, 'temp');
+	const spread = d.temperature !== null && d.dewPoint !== null ? d.temperature - d.dewPoint : null;
+	let humiditySub = spread === null ? '' : `spread ${spread}°`;
+	if (fogRisk(d)) humiditySub = 'Fog risk';
+	const humidity = tile('humidity', d.humidity === null ? 'n/a' : `${d.humidity}%`, humiditySub, fogRisk(d) ? 'ifr' : 'temp');
+	humidity.querySelector('.meter').style.setProperty('--p', `${d.humidity ?? 0}%`);
 
 	// the visibility and the ceiling are coloured by the category each one gives alone
 	const visibilityCategory = d.visibilityMetres === null ? null : flightCategory({ visibilityMetres: d.visibilityMetres, cloudLayers: [], cavok: false });
-	card(elem, 'visibility', visibilityText(d), undefined, tone(visibilityCategory));
+	// one sentence: the weather (or that there is none)
+	const sentence = d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (nil ? '' : 'No significant weather');
+	const visibility = tile('visibility', visibilityText(d), sentence, tone(visibilityCategory));
+	// the marker on the scale: 0 to 10 km, as far right as 10 km or more
+	const mark = d.visibilityMetres === null ? null : Math.min(100, d.visibilityMetres / 100);
+	visibility.querySelector('.vis-scale').hidden = mark === null;
+	if (mark !== null) visibility.querySelector('.mark').style.left = `${mark}%`;
+
 	// the ceiling by its own category: unknown heights are not a ceiling of 0 or of none
 	const ceilingCategory = flightCategory({ visibilityMetres: 10000, cloudLayers: d.cloudLayers, cavok: false });
 	const ceiling = ceilingFeet(d.cloudLayers);
 	const noHeight = d.cloudLayers.some((layer) => layer.feet === null && ['BKN', 'OVC', 'VV'].includes(layer.cover));
-	if (/\sNIL$/.test(d.raw)) card(elem, 'ceiling', 'n/a', undefined, 'none');
-	else if (d.cloudLayers.some((layer) => layer.cover === 'VV' && layer.feet === null)) card(elem, 'ceiling', 'Obscured', undefined, 'lifr');
-	else if (ceiling === null && noHeight) card(elem, 'ceiling', 'n/a', undefined, 'none');
-	else card(elem, 'ceiling', ceiling === null ? 'None' : `${metres(ceiling).toLocaleString('en-US')} m`, undefined, tone(ceilingCategory));
-
-	card(elem, 'pressure', d.pressureHpa === null ? 'n/a' : `${Math.round(d.pressureHpa)} hPa`, undefined, 'temp');
+	let ceilingText = ceiling === null ? 'None' : `${metres(ceiling).toLocaleString('en-US')} m`;
+	let ceilingColour = tone(ceilingCategory);
+	if (nil || (ceiling === null && noHeight)) [ceilingText, ceilingColour] = ['n/a', 'none'];
+	else if (d.cloudLayers.some((layer) => layer.cover === 'VV' && layer.feet === null)) [ceilingText, ceilingColour] = ['Obscured', 'lifr'];
+	tile('clouds', ceilingText, undefined, ceilingColour);
+	drawLayers(elem, d);
 
 	drawCompass(elem, d, runways);
-	drawSpeed(elem, d);
-	drawSky(elem, d);
-
-	// one sentence: the weather, then what is going to change; the age of the report at the right
-	const sentence = [d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (/\sNIL$/.test(d.raw) ? '' : 'No significant weather'), d.trend && d.trend !== 'No significant change expected' ? d.trend.replace(/ \(.*\)$/, '') : ''].filter(Boolean).join(' - ');
-	set(elem, '.metar-notes .sentence', sentence.charAt(0).toUpperCase() + sentence.slice(1));
-	if (d.observed) {
-		// the time of the report in the local time of the screen
-		const local = d.observed.toLocaleTimeString([], {
-			hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
-		});
-		set(elem, '.metar-notes .age', `${local}, ${ageText(Math.max(0, Math.round((Date.now() - d.observed) / 60000)))}`);
-	} else set(elem, '.metar-notes .age', '');
 };
 
 // register display

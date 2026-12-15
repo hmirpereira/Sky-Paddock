@@ -357,6 +357,28 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 	await expect(notice).toHaveText('Information only. Changes may occur.Confirm with the duty supervisor.');
 });
 
+// work mode: the METAR screen (a hero with the compass, the category and the wind, and tiles) stays inside the margins of the TV overscan
+test('work mode: the METAR hero and tiles are whole and 30 px in from the sides', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-workMode-checkbox': 'true' });
+	await expect(page.locator('#metar-html .metar-hero .badge .cat')).toHaveText(/^(VFR|MVFR|IFR|LIFR|—)$/);
+	const canvas = await page.locator('#container').boundingBox();
+	// the canvas is 854 units wide: 30 units are this many pixels
+	const margin = (canvas.width / 854) * 29;
+	const boxes = await Promise.all(['.metar-hero', '.tile.temperature', '.tile.pressure', '.tile.humidity', '.tile.visibility', '.tile.clouds']
+		.map((selector) => page.locator(`#metar-html ${selector}`).boundingBox()));
+	boxes.forEach((box) => {
+		expect(box.x - canvas.x, 'left margin').toBeGreaterThanOrEqual(margin);
+		expect(canvas.x + canvas.width - (box.x + box.width), 'right margin').toBeGreaterThanOrEqual(margin);
+	});
+	// the marker of the visibility scale is on the scale
+	const track = await page.locator('#metar-html .vis-scale .track').boundingBox();
+	const mark = await page.locator('#metar-html .vis-scale .mark').boundingBox();
+	expect(mark.x).toBeGreaterThanOrEqual(track.x - 3);
+	expect(mark.x + mark.width).toBeLessThanOrEqual(track.x + track.width + 3);
+});
+
 // the version mark: the site's number, or in work mode the one of the work screen (a beta)
 test('the version mark says W0.7.1 beta in work mode and the site version outside it', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');

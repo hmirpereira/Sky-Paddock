@@ -127,9 +127,7 @@ body.work-mode #divTwc.wide {
 		margin-left: 0;
 		margin-right: 0;
 
-		.metar-cards { margin: 0 30px; }
-		.metar-graphics { margin: 8px 30px 0; }
-		.metar-notes { margin: 0 34px; }
+		padding: 0 30px;
 	}
 
 	// Overhead: the radar in the left half, the list of aircraft (with the route) in the right one; the airport plan across the canvas
