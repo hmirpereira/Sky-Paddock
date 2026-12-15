@@ -206,7 +206,9 @@ const drawSky = (elem, d) => {
 			}, feet.toLocaleString('en-US')));
 		}
 	}
-	const drawn = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	// more than four layers do not fit as labels: the lowest four (the ceiling is among them) are drawn and the rest is counted
+	const drawn = known.slice(0, 4);
 	const labels = [];
 	drawn.forEach((layer) => {
 		const base = y(metres(layer.feet));
@@ -229,7 +231,7 @@ const drawSky = (elem, d) => {
 	// labels at the right edge, pushed apart so that they never overlap
 	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
 	// (with many layers the gap and the pill shrink, so that all of them fit between the top and the 0 line)
-	const gap = Math.min(18, (CHART.bottom - CHART.top - 16) / Math.max(1, labels.length - 1));
+	const gap = 18;
 	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - gap) label.y = labels[i - 1].y - gap; });
 	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + gap * (labels.length - 1 - i)); });
 	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 6); });
@@ -237,13 +239,16 @@ const drawSky = (elem, d) => {
 		const pillWidth = label.text.length * 7 + 12;
 		const lab = svgEl('g', { class: 'pill' });
 		lab.append(svgEl('rect', {
-			x: CHART.right + 4 - pillWidth, y: (label.y - Math.min(16, gap) / 2).toFixed(1), width: pillWidth, height: Math.min(16, gap), rx: 8,
+			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
 		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
 		nodes.push(lab);
 	});
-	// layers without a known height cannot be drawn: they are named at the top
+	// layers without a known height cannot be drawn, and the ones above the fourth are not: they are named at the bottom, under the 0 line
 	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);
-	if (unknown.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: CHART.top + 12 }, `${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`));
+	const notes = [];
+	if (unknown.length) notes.push(`${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`);
+	if (known.length > drawn.length) notes.push(`+${known.length - drawn.length} higher`);
+	if (notes.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: height - 3 }, notes.join(' - ')));
 	if (!d.cloudLayers.length) {
 		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
 		// two lines, centred in the box
@@ -420,7 +425,8 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 				for (let y0 = 8; y0 <= 252; y0 += 6) {
 					const [x1, y1] = [x0 + width, y0 + 16];
 					const free = !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1) && !taken.some((box) => x0 < box[2] + 4 && x1 > box[0] - 4 && y0 < box[3] && y1 > box[1]);
-					const distance = Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]);
+					// the side of the strip the arrow is on is preferred
+					const distance = Math.hypot((x0 + x1) / 2 - mid[0], (y0 + y1) / 2 - mid[1]) + (((x0 + x1) / 2 - cx) * (tip[0] - cx) < 0 ? 70 : 0);
 					if (free && (!best || distance < best.distance)) best = { x0, y0, distance };
 				}
 			}

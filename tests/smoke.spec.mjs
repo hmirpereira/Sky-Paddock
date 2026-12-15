@@ -372,6 +372,10 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 		expect(box.x - canvas.x, 'left margin').toBeGreaterThanOrEqual(margin);
 		expect(canvas.x + canvas.width - (box.x + box.width), 'right margin').toBeGreaterThanOrEqual(margin);
 	});
+	// without a runway plan the compass is drawn, and it has its styles (an SVG shape without them is a black disc)
+	if (await page.locator('#metar-html .compass').isVisible()) {
+		expect(await page.locator('#metar-html .compass .ring').evaluate((e) => getComputedStyle(e).fill)).not.toBe('rgb(0, 0, 0)');
+	}
 	// the marker of the visibility scale is on the scale
 	const track = await page.locator('#metar-html .vis-scale .track').boundingBox();
 	const mark = await page.locator('#metar-html .vis-scale .mark').boundingBox();
