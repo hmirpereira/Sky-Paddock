@@ -4,7 +4,7 @@
 
 Navy and silver, with yellow flight numbers. Apart from the METAR, they read their data from a small service on the Raspberry Pi (see [The Raspberry Pi side](../../README.md#the-raspberry-pi-side)).
 
-**Work mode** (a setting, for a break room): only Work Schedule (its Gates page, of everybody's gates), Departures, Cancellations, Overhead (its radar page and the airport plan, centred on the airport of the settings) and Airport METAR; see [Look and feel](../look-and-feel.md). While the Gates page is shown in work mode, the bottom line (where the current conditions run) also shows, in turn with the other lines, "Information only. Changes may occur. Confirm with the duty supervisor." (orange and blinking).
+**Work mode** (a setting, for a break room): only Work Schedule (its Gates page, of everybody's gates), Departures, Cancellations, Overhead (its radar page and the airport plan, centred on the airport of the settings) and Airport METAR; see [Look and feel](../look-and-feel.md). While the Gates page is shown in work mode, each Gates page stays 45 s, and the whole time the bottom line (where the current conditions run) shows only "Information only. Changes may occur. Confirm with the duty supervisor." (two lines, orange, blinking, not replaced by the weather).
 
 **Before a shift**: when the next shift of the Work Schedule starts in 3 hours or less, the aviation screens (Work Schedule, Departures, Cancellations, Overhead and, last, Airport METAR, those that are on and have data) go round 4 times, one after the other, before the rotation moves on to the next screen. A shift that has already begun does not count. With no schedule (no Pi service) or with the next shift further away, the rotation is as usual.
 

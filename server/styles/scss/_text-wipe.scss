@@ -38,7 +38,10 @@
     }
 
     // work mode, Gates screen: the notice that the list is only information; orange and blinking (steps, like the minutes of a flight)
+    // two lines of 15pt, so the whole text fits the bar on a 4:3 screen too
     .text-layer.notice .text-content {
+        font-size: 14pt;
+        line-height: 1;         // two tight lines, clear of the version line of the debug mode
         color: #ffad00;
         animation: gate-blink 1.5s steps(1) infinite;
     }

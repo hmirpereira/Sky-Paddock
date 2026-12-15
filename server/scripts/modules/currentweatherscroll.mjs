@@ -63,6 +63,16 @@ const incrementInterval = async () => {
 
 // how long the line stays (ms), or nothing for the usual 4 seconds
 const drawScreen = async () => {
+	// the Gates notice needs no weather
+	const only = allScreens()[0];
+	if (only?.notice) {
+		screenIndex = 0;
+		// already there: do not wipe it again every few seconds
+		const shown = [...document.querySelectorAll('.weather-display .scroll .fixed .text-layer.notice:not(.exit)')];
+		if (shown.length && shown.every((layer) => layer.textContent === only.notice)) return undefined;
+		drawCondition(only.notice).forEach((layer) => layer.classList.add('notice'));
+		return undefined;
+	}
 	// get the conditions
 	const data = await getCurrentWeather();
 
@@ -72,10 +82,6 @@ const drawScreen = async () => {
 	const list = allScreens();
 	if (screenIndex >= list.length) screenIndex = 0;
 	const item = list[screenIndex];
-	if (item?.notice) {
-		drawCondition(item.notice).forEach((layer) => layer.classList.add('notice'));
-		return undefined;
-	}
 	if (item?.news || item?.alert) return drawNews(item);
 	// Pi warnings are drawn in red
 	drawCondition(typeof item === 'string' ? item : item(data), typeof item === 'string');
@@ -148,13 +154,17 @@ const screens = [
 // the weather lines, then one line per IPMA warning (the most severe three), then one line per warning from the
 // Pi services (only when there is a problem), then this round's news headlines (if turned on)
 // work mode, only while the Gates list is on the screen: a line that it is only information
-const GATES_NOTICE = 'Information only. Changes may occur. Confirm with the duty supervisor.';
+const GATES_NOTICE = 'Information only. Changes may occur.\nConfirm with the duty supervisor.';
 const gatesNotice = () => {
 	const gates = document.querySelector('#work-schedule-html .schedule-page.assignments');
 	return workMode() && gates?.offsetParent && !gates.classList.contains('message') ? [{ notice: GATES_NOTICE }] : [];
 };
 
-const allScreens = () => [...screens, ...hazardLines(), ...piProblems(), ...gatesNotice(), ...roundNews];
+// while it is shown the bottom line has nothing else: the notice stays, whole and still, as long as the Gates page is on
+const allScreens = () => {
+	const notice = gatesNotice();
+	return notice.length ? notice : [...screens, ...hazardLines(), ...piProblems(), ...roundNews];
+};
 
 // a headline or an IPMA warning: its label, then the text, which crawls to the left until its end is shown.
 // In a headline the whole line crawls; in a warning only the text does, so its label stays in view.

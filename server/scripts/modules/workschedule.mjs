@@ -42,6 +42,7 @@ const FORECAST_CACHE_MINUTES = 60;
 // the Gates page: all the flights of the day go on one page, at the biggest size that fits them (down to 60%); only with more than the
 // smallest size takes are there more pages (1/2, 2/2). 252 px: the 280 of the lines minus the 28 of the line of the supervisors
 const GATES_HEIGHT = 252;
+const GATES_PAGE_S = 45;
 const GATE_SCALES = scaleSteps(0.6, 0.02);
 // the names of a gate: one per line, or in pairs from three on (see drawAssignments); each line is 20 px
 const crewLines = (names) => (names <= 2 ? names : Math.ceil(names / 2));
@@ -175,8 +176,8 @@ class WorkSchedule extends WeatherDisplay {
 	}
 
 	setGateTiming() {
-		// work mode: the Gates page only
-		this.timing.delay = [...(workMode() ? [] : [9, 10]), ...this.gatePages().map(() => 20)];
+		// work mode: the Gates page only, each page at least 45 s (the notice of the bottom line must be readable)
+		this.timing.delay = [...(workMode() ? [] : [9, 10]), ...this.gatePages().map(() => (workMode() ? GATES_PAGE_S : 20))];
 		this.calcNavTiming();
 	}
 
