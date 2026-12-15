@@ -76,7 +76,7 @@ const getMetar = async (icao) => {
 // shown only when that is the airport of the screen; null otherwise
 const getTaf = async (icao) => {
 	try {
-		const data = await json('http://127.0.0.1:8095/taf.json', { signal: AbortSignal.timeout(3000) });
+		const data = await json('http://127.0.0.1:8095/taf.json', { signal: AbortSignal.timeout(10000) });
 		return data?.station === icao && data.raw ? decodeTaf(data.raw) : null;
 	} catch (error) {
 		return null;
@@ -88,7 +88,7 @@ const getTaf = async (icao) => {
 const getRunways = async () => {
 	try {
 		const point = airportPoint();
-		const plan = (await json('http://127.0.0.1:8095/overhead.json', { signal: AbortSignal.timeout(3000) })).airport;
+		const plan = (await json('http://127.0.0.1:8095/overhead.json', { signal: AbortSignal.timeout(10000) })).airport;
 		if (!point || !plan?.map?.runways?.length || Math.abs(plan.lat - point.lat) > 0.05 || Math.abs(plan.lon - point.lon) > 0.05) return [];
 		return plan.map.runways.slice(0, 4).map((way) => {
 			const [a, b] = [way[0], way.at(-1)];
