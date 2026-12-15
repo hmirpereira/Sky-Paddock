@@ -318,7 +318,7 @@ test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Ove
 		const k = box.width / 854;
 		return els.map((e) => [(e.getBoundingClientRect().left - box.left) / k, (box.right - e.getBoundingClientRect().right) / k]);
 	});
-	edges.forEach(([left, right]) => { expect(left).toBeGreaterThan(25); expect(right).toBeGreaterThan(5); });
+	edges.forEach(([left, right]) => { expect(left).toBeGreaterThan(25); expect(right).toBeGreaterThan(25); });
 	// the star of a gate with the owner and a colleague together (the Pi marks it, also on the gates of everybody) is never drawn in work mode
 	await expect(page.locator('#work-schedule-html .assign-gate .star')).toHaveCount(0);
 	// ... and the owner is not put first, nor in capitals (the names as the Pi sends them)
