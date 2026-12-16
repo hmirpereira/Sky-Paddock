@@ -19,6 +19,12 @@
   );
 }
 
+// The work TV shows the same lines far harder than the kitchen TV (a photo of it, 16 Dec 2026): in work mode the middle of each line is
+// 0.30 dark instead of 0.55
+body.work-mode {
+  --scan-dark: 0.3;
+}
+
 // On the TV (kiosk) the 640 x 480 screen is scaled about 2.25 times, so lines drawn inside it
 // come out 2 or 3 real pixels thick, unevenly. There the lines go over the whole window instead,
 // in real pixels (540 lines on a 1080p TV).
