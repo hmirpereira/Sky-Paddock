@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.58.2** (2026-12-16): work mode: lighter scan lines (30 % dark in the middle of each line instead of 55 %), which the work TV showed too hard, and no Pi service errors (ADSB, Plex data...) in the bottom line.
 - **1.58.1** (2026-12-15): Hazards ignores the IPMA sea state ("Agitação Marítima") warnings, on the screen, in the bottom line and in the alert indicator.
 - **1.58.0** (2026-12-15): Airport METAR redrawn after the Pitlane airport card, the same in work and personal mode: the runway drawn upright with the wind split along and across it, a decoded weather sentence, a cloud chart by height, a visibility scale and a TAF forecast card (from the Pi); Cancellations shows the airport code of the destination; work mode: a smaller, centred logo.
 - **1.57.0** (2026-12-15): work mode: all five screens redrawn for the 854 x 480 widescreen canvas (no 4:3 column, text kept 30 px clear of the TV overscan), a Destination column on Departures, a Route column on Overhead, Gates rows that grow up to 120 % when there are few gates, a Cancellations destination that is too long gets a smaller font (down to 18 pt) before it is cut, and the page always widescreen in work mode.

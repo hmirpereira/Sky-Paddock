@@ -1,6 +1,9 @@
 // warnings from the Raspberry Pi services (flights, TAF, work schedule) for the bottom line:
 // when something there stops updating, its screen is simply skipped, so without this nobody notices.
-// Read from the skypaddock-hub service (/health.json); anywhere else there are no warnings.
+// Read from the skypaddock-hub service (/health.json); anywhere else there are no warnings. Work mode shows none (the work TV is for
+// the team, not for the owner's Pi: no ADSB, Plex or flight data errors there).
+import { workMode } from './work-mode.mjs';
+
 const HEALTH_URL = 'http://127.0.0.1:8095/health.json';
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 
@@ -22,6 +25,7 @@ const check = async () => {
 
 // current warnings; checks again in the background at most every 5 minutes
 const piProblems = () => {
+	if (workMode()) return [];
 	if (Date.now() - lastCheck > CHECK_EVERY_MS) check();
 	return problems;
 };
