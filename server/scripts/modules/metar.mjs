@@ -55,7 +55,7 @@ class Metar extends WeatherDisplay {
 
 		this.elem.querySelector('.header .title.dual .top').textContent = workMode() ? 'METAR' : placeTitle('Airport');
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = `${airport().icao} METAR`;
-		fillFooter(this.elem, []);
+		fillFooter(this.elem, [], 0, 1, this.loadedAt);
 
 		this.finishDraw();
 	}

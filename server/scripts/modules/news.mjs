@@ -113,7 +113,7 @@ class News extends WeatherDisplay {
 			divider.className = 'sources-divider';
 			return [divider, ...group];
 		});
-		fillFooter(this.elem, footer, pageIndex, this.pages.length);
+		fillFooter(this.elem, footer, pageIndex, this.pages.length, this.loadedAt);
 
 		this.finishDraw();
 	}

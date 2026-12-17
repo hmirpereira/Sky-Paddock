@@ -77,7 +77,7 @@ class Plex extends WeatherDisplay {
 		fitSummary(this.elem.querySelector('.summary'), plainText(movie.summary ?? ''));
 
 		// only the page counter: the source (Plex) goes without saying
-		fillFooter(this.elem, [], pageIndex, this.pages.length);
+		fillFooter(this.elem, [], pageIndex, this.pages.length, this.loadedAt);
 		this.finishDraw();
 	}
 }

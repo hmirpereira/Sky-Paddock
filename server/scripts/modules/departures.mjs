@@ -110,7 +110,7 @@ class Departures extends WeatherDisplay {
 		// the tail icon: 75% of the height of the row
 		list.style.setProperty('--tail', `${Math.round(height * 0.75)}px`);
 
-		fillFooter(this.elem, [...(this.lastUpdate ? [`Updated ${ConversionHelpers.formatTime(this.lastUpdate)}`] : [])], pageIndex, this.pages.length);
+		fillFooter(this.elem, [], pageIndex, this.pages.length, this.lastUpdate ?? this.loadedAt);
 
 		this.finishDraw();
 	}

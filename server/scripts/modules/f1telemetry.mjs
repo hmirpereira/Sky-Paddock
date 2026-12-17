@@ -307,7 +307,7 @@ class F1Telemetry extends WeatherDisplay {
 
 		const divider = document.createElement('span');
 		divider.className = 'sources-divider';
-		fillFooter(this.elem, [`${data.place} ${data.year}, ${data.sessionName}`, divider, 'OpenF1'], this.screenIndex, this.timing.totalScreens);
+		fillFooter(this.elem, [`${data.place} ${data.year}, ${data.sessionName}`, divider, 'OpenF1'], this.screenIndex, this.timing.totalScreens, this.loadedAt);
 		this.finishDraw();
 	}
 

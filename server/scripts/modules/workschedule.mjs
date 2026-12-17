@@ -138,6 +138,9 @@ class WorkSchedule extends WeatherDisplay {
 		// from yesterday on, for a night shift still going on (the file on the Pi is refreshed every hour)
 		// the name of the owner as the roster writes it (the Pi sends it)
 		this.me = response.me ?? '';
+		// when the roster was last read on the Pi without error (hourly), for the footer
+		const checked = response.checked ?? response.generated;
+		this.lastUpdate = checked ? DateTime.fromISO(checked).setZone(LOCAL_TZ) : null;
 		// the partner, as the roster writes her name (set on the Pi): her gates join mine, and her name is highlighted too
 		this.partner = response.partner ?? '';
 		this.days = keepDays(response.days ?? [], DateTime.now().setZone(LOCAL_TZ)).slice(0, 9);
@@ -203,7 +206,6 @@ class WorkSchedule extends WeatherDisplay {
 		this.elem.querySelector('.schedule-page.week').style.display = page === 1 ? 'block' : 'none';
 		this.elem.querySelector('.schedule-page.next').style.display = page === 0 ? 'block' : 'none';
 		this.elem.querySelector('.schedule-page.assignments').style.display = page === 2 ? 'block' : 'none';
-		this.elem.querySelector('.source-footer').style.display = page === 2 ? '' : 'none';
 		// the day of the Gates page in the title: "Gates Today", "Gates Tomorrow" or the date from two days on ("Gates Fri 20/11")
 		const gatesDate = this.gates.day ? ` ${gatesLabel(this.gates.day.date, DateTime.now().setZone(LOCAL_TZ))}` : '';
 		// work mode: "Gates" and, below, only the day ("Today")
@@ -211,6 +213,8 @@ class WorkSchedule extends WeatherDisplay {
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = workMode() ? gatesDate.trim() || 'Today'
 			: ['Next Shift', 'Next 7 Days', `${this.allGates ? 'All ' : ''}Gates${gatesDate}`][page];
 		if (page === 0) this.drawNext(); else if (page === 1) this.drawWeek(); else this.drawAssignments(screen - 2);
+		// the Next Shift and Next 7 Days pages: only the time of the data (the Gates page fills the bar itself, see drawAssignments)
+		if (page < 2) fillFooter(this.elem, [], 0, 1, this.lastUpdate ?? this.loadedAt);
 		this.finishDraw();
 	}
 
@@ -368,7 +372,7 @@ class WorkSchedule extends WeatherDisplay {
 		label.className = 'supv-label';
 		label.textContent = 'SPV: ';
 		text.append(label, supv.join(' - '));
-		fillFooter(this.elem, supv.length && !message ? [text] : [], shown, message ? 1 : pages.length);
+		fillFooter(this.elem, supv.length && !message ? [text] : [], shown, message ? 1 : pages.length, this.lastUpdate ?? this.loadedAt);
 	}
 
 	drawNext() {

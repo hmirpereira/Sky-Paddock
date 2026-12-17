@@ -104,7 +104,7 @@ class Cancellations extends WeatherDisplay {
 			});
 		}
 
-		fillFooter(this.elem, [...(this.lastUpdate ? [`Updated ${ConversionHelpers.formatTime(this.lastUpdate)}`] : [])], pageIndex, this.pages.length);
+		fillFooter(this.elem, [], pageIndex, this.pages.length, this.lastUpdate ?? this.loadedAt);
 
 		this.finishDraw();
 	}

@@ -114,6 +114,8 @@ class WeatherDisplay {
 	// set data status and send update to navigation module
 	setStatus(value) {
 		this.status = value;
+		// when the data of the screen was loaded (its footer shows it, see utils/footer.mjs)
+		if (value === STATUS.loaded) this.loadedAt = DateTime.now();
 		updateStatus({
 			id: this.navId,
 			status: this.status,
