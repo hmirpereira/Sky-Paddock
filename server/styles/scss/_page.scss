@@ -605,7 +605,8 @@ body.work-mode {
 	}
 
 	// titles: larger; one line (no subtitle) where the subtitle says nothing new (the logo already says Lufthansa, the airport is the one of the break room)
-	.weather-display .header .title {
+	// (the aviation screens only: the weather screens keep the size of their two-line titles, "Hourly" over "Forecast")
+	#divTwc:is(.work-schedule, .departures, .cancellations, .overhead, .metar) .weather-display .header .title {
 		font-size: 27pt;
 	}
 

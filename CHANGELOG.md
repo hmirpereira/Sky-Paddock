@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.60.13** (2026-12-18, work version W0.8.3 beta): work mode: the weather screens keep the size of their two-line titles ("Hourly" over "Forecast"), which no longer spill over the column headings; the hidden screens no longer draw their headers over the shown one.
 - **1.60.12** (2026-12-18, work version W0.8.2 beta): work mode: the header of the weather screens is the same as the aviation one (logo, title and clock at the same places, out to the edge of the canvas).
 - **1.60.11** (2026-12-18, work version W0.8.1 beta): work mode: the Lufthansa logo is on every work mode screen again, not only the aviation ones.
 - **1.60.10** (2026-12-18, work version W0.8.0 beta): work mode: only the aviation screens (Work Schedule, Departures, Cancellations, Overhead, METAR) have the work mode design (layout, logo, titles); the weather screens and News keep the design of the normal page.
