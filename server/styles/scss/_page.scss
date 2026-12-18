@@ -565,7 +565,8 @@ body {
 	pointer-events: none;
 }
 
-#share-link-copied {
+#share-link-copied,
+#tv-link-copied {
 	color: c.$title-color;
 	display: none;
 }

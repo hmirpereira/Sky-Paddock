@@ -9,10 +9,34 @@ const init = () => {
 	// add action to existing link
 	const shareLink = document.querySelector('#share-link');
 	shareLink.addEventListener('click', createLink);
+	document.querySelector('#tv-link')?.addEventListener('click', createTvLink);
 
 	// if navigator.clipboard does not exist, change text
 	if (!navigator?.clipboard) {
 		shareLink.textContent = 'Get Permalink';
+	}
+};
+
+// settings the TV always needs, whatever is chosen on this page (kiosk, widescreen, scan lines; no debug text)
+const TV_SETTINGS = {
+	'settings-kiosk-checkbox': true,
+	'settings-wide-checkbox': true,
+	'settings-scanLines-checkbox': true,
+	'settings-debugMode-checkbox': false,
+};
+
+// the same address with the TV settings, as a "skypaddock-tv url" command for the Pi
+const createTvLink = async (e) => {
+	e.preventDefault();
+	if (!localStorage.getItem('latLon') && !parseQueryString().latLon) return; // the TV needs a location first
+	const command = `skypaddock-tv url '${buildUrl(TV_SETTINGS).toString()}'`;
+	try {
+		await navigator.clipboard.writeText(command);
+		const confirmSpan = document.querySelector('#tv-link-copied');
+		confirmSpan.style.display = 'inline';
+		setTimeout(() => { confirmSpan.style.display = 'none'; }, 5000);
+	} catch (error) {
+		console.error(error);
 	}
 };
 
@@ -29,7 +53,7 @@ const createLink = async (e) => {
 	}
 };
 
-const buildUrl = () => {
+const buildUrl = (overrides = {}) => {
 	// get all checkboxes on page
 	const checkboxes = document.querySelectorAll('input[type=checkbox]');
 
@@ -60,6 +84,8 @@ const buildUrl = () => {
 	const latLon = localStorage.getItem('latLon') ?? parseQueryString().latLon;
 	if (latLonQuery) queryStringElements.latLonQuery = latLonQuery;
 	if (latLon) queryStringElements.latLon = latLon;
+
+	Object.assign(queryStringElements, overrides);
 
 	const queryString = (new URLSearchParams(queryStringElements)).toString();
 
