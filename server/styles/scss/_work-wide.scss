@@ -43,10 +43,31 @@ body.work-mode #divTwc.wide {
 			width: 854px;
 		}
 
+		// the screens with a right column (Current Conditions, Travel Forecast page 2): it ends 34 px in from the edge (the overscan)
+		.main.current-weather {
+			margin-left: 0;
+			margin-right: 0;
+			width: 854px;
+
+			.col.left {
+				left: 34px;
+			}
+
+			.col.right {
+				right: 34px;
+			}
+		}
+
 		.scroll {
 			width: 854px;
 			margin-left: 0;
 		}
+	}
+
+	// Hazards: the warning colour covers the whole canvas (the side bands are not used in work mode)
+	#hazards-html .main.hazards {
+		width: 854px;
+		margin-left: 0;
 	}
 
 	// the countdown to the next screen, across the canvas
