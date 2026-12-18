@@ -5,7 +5,7 @@
 // least 30 px in from the sides.
 body.work-mode #divTwc.wide {
 	#container {
-		width: 854px; // 640 px of the screen plus the 2 x 107 px of padding that this mode does not use
+		width: 854px; // the whole 16:9 canvas
 		padding-left: 0;
 		padding-right: 0;
 		background: url(/images/workmode-bg.svg) no-repeat;
@@ -39,35 +39,30 @@ body.work-mode #divTwc.wide {
 			}
 		}
 
-		.main.has-scroll {
-			width: 854px;
+		// the information of each screen stays in its 640 px column, in the middle of the 854 px canvas, as before
+		// (only the colour of Hazards goes over the whole canvas)
+		.main:not(.hazards) {
+			margin-left: 107px;
+			margin-right: 0;
+			width: 640px;
 		}
 
 		// the screens with a right column (Current Conditions, Travel Forecast page 2): it ends 34 px in from the edge (the overscan)
-		.main.current-weather {
-			margin-left: 0;
-			margin-right: 0;
-			width: 854px;
-
-			.col.left {
-				left: 34px;
-			}
-
-			.col.right {
-				right: 34px;
-			}
-		}
 
 		.scroll {
-			width: 854px;
-			margin-left: 0;
+			width: 640px;
+			margin-left: 107px;
 		}
-	}
 
-	// Hazards: the warning colour covers the whole canvas (the side bands are not used in work mode)
-	#hazards-html .main.hazards {
-		width: 854px;
-		margin-left: 0;
+		// Hazards: its colour covers the whole canvas, its text stays in the 640 px column in the middle
+		.main.hazards {
+			margin-left: 0;
+			width: 854px;
+
+			.hazard-lines {
+				padding-left: 107px;
+			}
+		}
 	}
 
 	// the countdown to the next screen, across the canvas
