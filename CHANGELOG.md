@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.60.2** (2026-12-18): work mode also shows the weather screens that are turned on (Hazards, Local Radar, Travel, Regional Forecast, Air & Pollen and the rest of the Weather group).
 - **1.60.1** (2026-12-18): the Christmas and Halloween decorations are not drawn over the Hazards screen.
 - **1.60.0** (2026-12-18): the option **Enable Colour Fringe on Pictures (VHS)** is removed from the project (settings, styles, page filter and docs); the address still works, the parameter is simply ignored.
 - **1.59.5** (2026-12-18): the Link tab has **Copy TV command** again: it copies `skypaddock-tv url` with the choices on the page plus kiosk, widescreen and scan lines (no debug text).
