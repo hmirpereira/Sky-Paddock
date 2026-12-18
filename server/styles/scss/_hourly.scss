@@ -16,6 +16,8 @@
 			position: sticky;
 			top: 0px;
 			z-index: 5;
+			// its own layer: the sticky header is moved by the browser on every scroll step (1 px each), and without one it trembled on the Pi
+			will-change: transform;
 
 			div {
 				display: inline-block;

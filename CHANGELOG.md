@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.59.3** (2026-12-18): Hourly Forecast: the column headers keep their own layer, so they no longer tremble on the Pi as the list scrolls.
 - **1.59.2** (2026-12-17): the update time (`Updated 20:13`, before the page counter) only on Departures and the Gates, not on its Next Shift and Next 7 Days pages.
 - **1.59.1** (2026-12-17): the update time (`Updated 20:13`, before the page counter) only on Departures and the Gates, not on the other screens.
 - **1.59.0** (2026-12-17): the Departures and Gates bottom bar shows when the data was updated.
