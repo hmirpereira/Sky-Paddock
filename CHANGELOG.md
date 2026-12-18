@@ -2,7 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
-- **1.60.10** (2026-12-18): work mode: only the aviation screens (Work Schedule, Departures, Cancellations, Overhead, METAR) have the work mode design (layout, logo, titles); the weather screens and News keep the design of the normal page.
+- **1.60.10** (2026-12-18, work version W0.8.0 beta): work mode: only the aviation screens (Work Schedule, Departures, Cancellations, Overhead, METAR) have the work mode design (layout, logo, titles); the weather screens and News keep the design of the normal page.
 - **1.60.9** (2026-12-18): work mode 16:9: the screens keep their 640 px design in the middle of the canvas (the information is centred as before); the Hazards colour and the Current Conditions values fit the whole canvas.
 - **1.60.8** (2026-12-18): the Updated time of Departures (and of the other screens that show it) is in the centre of the bottom bar; the page counter stays on the right.
 - **1.60.7** (2026-12-18): work mode (16:9): Hazards fills the whole canvas, and Current Conditions fits it (its right column inside the overscan).

@@ -393,14 +393,14 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 }));
 
 // the version mark: the site's number, or in work mode the one of the work screen (a beta)
-test('the version mark says W0.7.1 beta in work mode and the site version outside it', async ({ page, record }) => {
+test('the version mark says W0.8.0 beta in work mode and the site version outside it', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(120_000);
 	const mark = page.locator('#version-mark .version');
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-debugMode-checkbox': 'true' });
 	expect(await mark.evaluate((e) => e.innerText)).toMatch(/^v\d+\.\d+\.\d+ /);
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-debugMode-checkbox': 'true', 'settings-workMode-checkbox': 'true' });
-	expect(await mark.evaluate((e) => e.innerText)).toMatch(/^W0\.7\.1 beta /);
+	expect(await mark.evaluate((e) => e.innerText)).toMatch(/^W0\.8\.0 beta /);
 });
 
 // outside work mode the star of the gate of the owner with a colleague (the Pi marks it) is drawn on the Gates page
