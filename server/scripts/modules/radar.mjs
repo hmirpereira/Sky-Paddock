@@ -388,7 +388,7 @@ class Radar extends WeatherDisplay {
 			);
 
 			// the source line and the clock: the frames change through screenIndexChange, which draws neither
-			fillFooter(this.elem, ['RainViewer'], 0, 1, this.loadedAt);
+			fillFooter(this.elem, ['RainViewer']);
 			this.finishDraw();
 			this.setStatus(STATUS.loaded);
 		} catch (error) {

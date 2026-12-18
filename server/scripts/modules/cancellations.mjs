@@ -48,7 +48,6 @@ class Cancellations extends WeatherDisplay {
 		this.flights = (response.flights ?? [])
 			.filter((flight) => DateTime.fromISO(flight.scheduled) >= today)
 			.sort((a, b) => Date.parse(a.scheduled) - Date.parse(b.scheduled));
-		this.lastUpdate = response.lastUpdate ? DateTime.fromISO(response.lastUpdate).setZone(AIRPORT_TZ) : null;
 
 		// no cancellations: the screen is skipped
 		if (this.flights.length === 0) {
@@ -104,7 +103,7 @@ class Cancellations extends WeatherDisplay {
 			});
 		}
 
-		fillFooter(this.elem, [], pageIndex, this.pages.length, this.lastUpdate ?? this.loadedAt);
+		fillFooter(this.elem, [], pageIndex, this.pages.length);
 
 		this.finishDraw();
 	}

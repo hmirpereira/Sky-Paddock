@@ -89,7 +89,7 @@ class RegionalForecast extends WeatherDisplay {
 		this.elem.querySelector('.header .title.dual .bottom').textContent = PAGE_TITLES[id];
 		this.drawMap(id, view);
 		// the map credit in the bottom right corner, as the sources of the Local Radar
-		fillFooter(this.elem, ['Esri', 'Natural Earth'], 0, 1, this.loadedAt);
+		fillFooter(this.elem, ['Esri', 'Natural Earth']);
 
 		const cities = citiesOf(id).filter((city) => this.forecast[city.key]);
 		// each label starts on its city and moves to a free place when another label is there (placeLabels)

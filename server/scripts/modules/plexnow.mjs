@@ -111,7 +111,7 @@ class PlexNow extends WeatherDisplay {
 		// the synopsis: smaller letters if needed, then cut at a word where the box ends
 		fitSummary(this.elem.querySelector('.summary'), plainText(session.summary ?? ''));
 
-		fillFooter(this.elem, [], pageIndex, this.sessions.length, this.loadedAt);
+		fillFooter(this.elem, [], pageIndex, this.sessions.length);
 		this.finishDraw();
 	}
 }

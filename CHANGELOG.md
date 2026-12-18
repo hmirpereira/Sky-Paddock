@@ -2,7 +2,8 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
-- **1.59.0** (2026-12-17): every screen with a bottom bar shows when its data was updated (`Updated 20:13`, before the page counter): the time the Pi updated it for Departures, Cancellations and the Gates, the time the page loaded it for the others; the Gates Next Shift and Next 7 Days pages show it too.
+- **1.59.1** (2026-12-17): the update time (`Updated 20:13`, before the page counter) only on Departures and the Gates (also their Next Shift and Next 7 Days pages), not on the other screens.
+- **1.59.0** (2026-12-17): the Departures and Gates bottom bar shows when the data was updated.
 - **1.58.2** (2026-12-16): work mode: lighter scan lines (30 % dark in the middle of each line instead of 55 %), which the work TV showed too hard, and no Pi service errors (ADSB, Plex data...) in the bottom line.
 - **1.58.1** (2026-12-15): Hazards ignores the IPMA sea state ("Agitação Marítima") warnings, on the screen, in the bottom line and in the alert indicator.
 - **1.58.0** (2026-12-15): Airport METAR redrawn after the Pitlane airport card, the same in work and personal mode: the runway drawn upright with the wind split along and across it, a decoded weather sentence, a cloud chart by height, a visibility scale and a TAF forecast card (from the Pi); Cancellations shows the airport code of the destination; work mode: a smaller, centred logo.
