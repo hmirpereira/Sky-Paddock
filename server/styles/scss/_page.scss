@@ -1,4 +1,5 @@
 @use 'shared/_utils'as u;
+@use 'shared/_layout'as l;
 @use 'shared/_colors'as c;
 
 @font-face {
@@ -294,8 +295,8 @@ body {
 }
 
 .wide #container {
-	padding-left: 107px;
-	padding-right: 107px;
+	padding-left: l.$side;
+	padding-right: l.$side;
 	background-repeat: no-repeat;
 	background: var(--bg-main-wide, url(/images/BackGround1_1_wide.png))
 }
@@ -606,7 +607,7 @@ body.work-mode {
 
 	// titles: larger; one line (no subtitle) where the subtitle says nothing new (the logo already says Lufthansa, the airport is the one of the break room)
 	// (the aviation screens only: the weather screens keep the size of their two-line titles, "Hourly" over "Forecast")
-	#divTwc:is(.work-schedule, .departures, .cancellations, .overhead, .metar) .weather-display .header .title {
+	#divTwc:is(#{l.$aviation}) .weather-display .header .title {
 		font-size: 27pt;
 	}
 

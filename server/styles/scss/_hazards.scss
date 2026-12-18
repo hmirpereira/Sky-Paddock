@@ -1,4 +1,5 @@
 @use 'shared/_colors'as c;
+@use 'shared/_layout'as l;
 @use 'shared/_utils'as u;
 
 .weather-display .main.hazards {
@@ -47,7 +48,7 @@
 
 	.main.hazards {
 		width: 854px;
-		margin-left: -107px;
+		margin-left: -(l.$side);
 
 		.hazard-lines .hazard {
 			margin-left: 187px;

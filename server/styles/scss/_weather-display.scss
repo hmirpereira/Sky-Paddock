@@ -1,4 +1,5 @@
 @use 'shared/_colors'as c;
+@use 'shared/_layout'as l;
 @use 'shared/_utils'as u;
 
 .weather-display {
@@ -140,7 +141,7 @@
 
 .wide .weather-display .scroll {
 	width: 854px;
-	margin-left: -107px;
+	margin-left: -(l.$side);
 }
 
 // countdown to the next screen, on the line between the main area and the bottom line:
@@ -223,5 +224,5 @@
 
 .wide .weather-display .countdown-bar {
 	width: 854px;
-	left: -107px;
+	left: -(l.$side);
 }

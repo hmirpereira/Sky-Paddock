@@ -1,4 +1,5 @@
 @use 'shared/_colors'as c;
+@use 'shared/_layout'as l;
 @use 'shared/_utils'as u;
 @use 'aviation-theme'as av;
 
@@ -303,8 +304,8 @@ $soft: av.$av-light-blue;
 // the personal mode (the 640 px column with the 107 px of side padding of the widescreen page) draws the METAR as wide as the work mode: the main area
 // goes out into the padding, to the 854 px of the canvas, with the same 30 px of safe margin
 body:not(.work-mode) #divTwc.wide .weather-display .main.metar.main {
-	margin-left: -107px;
-	margin-right: -107px;
+	margin-left: -(l.$side);
+	margin-right: -(l.$side);
 	padding: 10px 36px 12px;
 	width: 854px;
 	// the 640 px column of the page has its own, lighter background: this one covers it, as the work mode background does

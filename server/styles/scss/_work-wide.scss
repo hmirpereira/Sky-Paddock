@@ -1,10 +1,11 @@
+@use 'shared/_layout'as l;
 // work mode (a break room TV, always 16:9): every screen uses the whole 854 x 480 widescreen canvas, not a 640 px column in the
 // middle with side bands. The background (images/workmode-bg.svg) has the header band, the main area and the bottom line edge to edge;
 // the header, the main area and the bottom line are 854 px wide. Only work mode (body.work-mode) is touched.
 // The TV's overscan cuts about 25 px at the sides and 10 px at the bottom: backgrounds go to the edge, but text, logo, clock and data stay at
 // least 30 px in from the sides.
 // only the aviation screens (and the Work Schedule) have this work mode layout; the weather screens and the News keep the design of the normal page
-body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .overhead, .metar) {
+body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 	#container {
 		width: 854px; // 640 px of the screen plus the 2 x 107 px of padding that this mode does not use
 		padding-left: 0;
@@ -211,7 +212,7 @@ body.work-mode #divTwc.wide .weather-display .header {
 }
 
 // the weather screens: their box is the 640 px column, so the header moves out to the edge of the canvas (the aviation screens are already 854 px wide)
-body.work-mode #divTwc.wide:not(:is(.work-schedule, .departures, .cancellations, .overhead, .metar)) .weather-display .header {
+body.work-mode #divTwc.wide:not(:is(#{l.$aviation})) .weather-display .header {
 	position: relative;
-	left: -107px;
+	left: -(l.$side);
 }

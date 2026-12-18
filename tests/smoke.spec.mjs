@@ -219,6 +219,7 @@ test('a link with odd settings shows the airport city as text', async ({ page })
 
 // loads the built site with the recorded answers and the made-up answers of the Pi (`pi`), with only the screens in `on` turned on
 // (null: all of them); `extra`: other parameters of the address
+const { workVersion } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const openRotation = async (page, pi, on, extra = {}) => {
 	const meta = readMeta();
 	await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: TILE }));
@@ -323,6 +324,9 @@ test('work mode shows only the work screens, News and the weather screens that a
 		return els.map((e) => [(e.getBoundingClientRect().left - box.left) / k, (box.right - e.getBoundingClientRect().right) / k]);
 	});
 	edges.forEach(([left, right]) => { expect(left).toBeGreaterThan(25); expect(right).toBeGreaterThan(25); });
+	// the screens that are not shown (height 0) stay clipped: a header that goes out of the 640 px box must not paint over the shown screen
+	const unclipped = await page.locator('.weather-display:not(.show)').evaluateAll((els) => els.filter((e) => getComputedStyle(e).overflow !== 'hidden').length);
+	expect(unclipped).toBe(0);
 	// the star of a gate with the owner and a colleague together (the Pi marks it, also on the gates of everybody) is never drawn in work mode
 	await expect(page.locator('#work-schedule-html .assign-gate .star')).toHaveCount(0);
 	// ... and the owner is not put first, nor in capitals (the names as the Pi sends them)
@@ -393,14 +397,14 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 }));
 
 // the version mark: the site's number, or in work mode the one of the work screen (a beta)
-test('the version mark says W0.8.6 beta in work mode and the site version outside it', async ({ page, record }) => {
+test('the version mark says the work version (package.json) in work mode and the site version outside it', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(120_000);
 	const mark = page.locator('#version-mark .version');
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-debugMode-checkbox': 'true' });
 	expect(await mark.evaluate((e) => e.innerText)).toMatch(/^v\d+\.\d+\.\d+ /);
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-debugMode-checkbox': 'true', 'settings-workMode-checkbox': 'true' });
-	expect(await mark.evaluate((e) => e.innerText)).toMatch(/^W0\.8\.6 beta /);
+	expect(await mark.evaluate((e) => e.innerText)).toMatch(new RegExp(`^W${workVersion.replaceAll('.', '\\.')} beta `));
 });
 
 // outside work mode the star of the gate of the owner with a colleague (the Pi marks it) is drawn on the Gates page
