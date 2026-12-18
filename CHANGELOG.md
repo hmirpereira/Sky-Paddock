@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.60.6** (2026-12-18): the setting Music from the RFM radio (Pi) is on the settings page again (Screens), off by default: the local music plays unless it is switched on.
 - **1.60.5** (2026-12-18): in work mode the Aviation screens always go round 4 times before the rotation moves on, whatever the time.
 - **1.60.4** (2026-12-18): Work Schedule is in the Aviation group on the page (the Personal group is gone), the same screens as work mode.
 - **1.60.3** (2026-12-18): work mode also shows the News screen.

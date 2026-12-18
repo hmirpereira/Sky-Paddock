@@ -138,12 +138,13 @@ const init = () => {
 	settings.debugMode = new Setting('debugMode', 'Debug mode', 'checkbox', false, setDebugMode, true);
 
 	// generate html objects, in groups with a title. A setting not named here is not shown but still works: it is read from the
-	// address and from the browser's storage. The owner's settings (personalSchedule, personalGates, workMode, musicStream,
-	// newsTicker, debugMode) are only for the Pi: they are set in the TV address (skypaddock-tv url), not on the site
+	// address and from the browser's storage. The owner's settings (personalSchedule, personalGates, workMode,
+	// newsTicker, debugMode) are only for the Pi: they are set in the TV address (skypaddock-tv url), not on the site.
+	// musicStream is on the page again: off by default, so the music is always the local files unless it is switched on
 	const GROUPS = [
 		['Location', ['airportIcao', 'ipmaArea', 'travelCity']],
 		['Units', ['windUnits', 'temperatureUnits', 'distanceUnits', 'pressureUnits', 'hoursFormat']],
-		['Screens', ['speed']],
+		['Screens', ['speed', 'musicStream']],
 		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe', 'christmas', 'halloween']],
 		['Advanced', ['kiosk']],
 	];
