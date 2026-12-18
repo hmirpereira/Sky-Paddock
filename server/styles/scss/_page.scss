@@ -589,9 +589,8 @@ body {
 }
 
 // work mode (a break room): the logo of the owner (images/workmode-logo-lhsp.png, 1400 x 303: crane and "Lufthansa Services Portugal", white)
-// instead of the Sky Paddock logo, on the screens (170 px wide, from 12 px left of the Sky Paddock logo; the title moves 55 px to the right to make room, the date and time stay) and on the loading screen
-// the aviation screens (the work mode layout, _work-wide.scss) only: the other screens keep the logo and the titles of the normal page
-body.work-mode #divTwc:is(.work-schedule, .departures, .cancellations, .overhead, .metar) {
+// instead of the Sky Paddock logo, on every screen of the work mode (170 px wide, from 12 px left of the Sky Paddock logo; the title moves 55 px to the right to make room, the date and time stay) and on the loading screen
+body.work-mode {
 	.header .logo img {
 		content: url(/images/workmode-logo-lhsp.png);
 		width: 235px;
