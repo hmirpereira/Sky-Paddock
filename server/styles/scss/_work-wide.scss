@@ -3,9 +3,10 @@
 // the header, the main area and the bottom line are 854 px wide. Only work mode (body.work-mode) is touched.
 // The TV's overscan cuts about 25 px at the sides and 10 px at the bottom: backgrounds go to the edge, but text, logo, clock and data stay at
 // least 30 px in from the sides.
-body.work-mode #divTwc.wide {
+// only the aviation screens (and the Work Schedule) have this work mode layout; the weather screens and the News keep the design of the normal page
+body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .overhead, .metar) {
 	#container {
-		width: 854px; // the whole 16:9 canvas
+		width: 854px; // 640 px of the screen plus the 2 x 107 px of padding that this mode does not use
 		padding-left: 0;
 		padding-right: 0;
 		background: url(/images/workmode-bg.svg) no-repeat;
@@ -39,29 +40,13 @@ body.work-mode #divTwc.wide {
 			}
 		}
 
-		// the information of each screen stays in its 640 px column, in the middle of the 854 px canvas, as before
-		// (only the colour of Hazards goes over the whole canvas)
-		.main:not(.hazards) {
-			margin-left: 107px;
-			margin-right: 0;
-			width: 640px;
+		.main.has-scroll {
+			width: 854px;
 		}
-
-		// the screens with a right column (Current Conditions, Travel Forecast page 2): it ends 34 px in from the edge (the overscan)
 
 		.scroll {
-			width: 640px;
-			margin-left: 107px;
-		}
-
-		// Hazards: its colour covers the whole canvas, its text stays in the 640 px column in the middle
-		.main.hazards {
-			margin-left: 0;
 			width: 854px;
-
-			.hazard-lines {
-				padding-left: 107px;
-			}
+			margin-left: 0;
 		}
 	}
 
