@@ -17,8 +17,8 @@ const flakes = () => {
 	snowLayout().forEach((layer, index) => {
 		const part = document.createElement('div');
 		part.className = `layer ${layer.name}`;
-		// the wind: each layer blows at its own time, so the gusts are not in step
-		part.style.cssText = `--gust:${layer.gust}px;animation-delay:${-index * 9}s`;
+		// the wind blows on every layer together; the near layer is a little ahead of the far one (parallax)
+		part.style.cssText = `--gust:${layer.gust}px;animation-delay:${(-30 + (2 - index) * 0.5).toFixed(1)}s`;
 		layer.flakes.forEach((f) => {
 			const flake = document.createElement('i');
 			flake.style.cssText = `left:${f.left.toFixed(1)}%;width:${f.size.toFixed(1)}px;height:${f.size.toFixed(1)}px;--o:${f.opacity.toFixed(2)};`

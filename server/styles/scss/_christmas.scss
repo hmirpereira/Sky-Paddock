@@ -50,7 +50,7 @@
 	position: absolute;
 	inset: 0;
 	will-change: transform;
-	animation: snow-gust 36s ease-in-out infinite;
+	animation: snow-gust 75s ease-in-out infinite;
 }
 
 #christmas .flakes i {
@@ -69,16 +69,20 @@
 	border-radius: 50%;
 	background: radial-gradient(circle, #fff 0 35%, rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0) 72%);
 	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate;
-	will-change: transform;
+}
+
+// the far flakes are small and sharp (a hard core), the middle ones softer, the near ones the softest (the depth of field)
+#christmas .flakes .far i::after {
+	background: radial-gradient(circle, #fff 0 55%, rgba(255, 255, 255, 0) 70%);
 }
 
 #christmas .flakes .near i::after {
 	border-radius: 0;
 	background:
-		radial-gradient(circle, #fff 0 14%, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0) 55%),
-		linear-gradient(0deg, transparent 44%, #fff 44% 56%, transparent 56%),
-		linear-gradient(60deg, transparent 44%, #fff 44% 56%, transparent 56%),
-		linear-gradient(120deg, transparent 44%, #fff 44% 56%, transparent 56%);
+		radial-gradient(circle, #fff 0 10%, rgba(255, 255, 255, 0.45) 30%, rgba(255, 255, 255, 0) 62%),
+		linear-gradient(0deg, transparent 38%, rgba(255, 255, 255, 0.9) 49% 51%, transparent 62%),
+		linear-gradient(60deg, transparent 38%, rgba(255, 255, 255, 0.9) 49% 51%, transparent 62%),
+		linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.9) 49% 51%, transparent 62%);
 	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate, snow-turn 14s linear infinite;
 }
 
@@ -90,8 +94,10 @@
 	100% { opacity: 0; transform: translate3d(0, 500px, 0); }
 }
 
+// the path is not a plain pendulum: the middle stop is off centre
 @keyframes snow-sway {
 	from { transform: translate3d(calc(var(--sway) * -1), 0, 0); }
+	40% { transform: translate3d(calc(var(--sway) * 0.45), 0, 0); }
 	to { transform: translate3d(var(--sway), 0, 0); }
 }
 
@@ -99,15 +105,16 @@
 	to { rotate: calc(var(--spin) * 360deg); }
 }
 
-// a gust: long calm, then the wind pushes the whole layer sideways and it eases back
+// a gust (every 75 s, the three layers together): long calm, then the wind pushes the layer sideways and it eases back
 @keyframes snow-gust {
-	0%, 58% { transform: translate3d(0, 0, 0); }
+	0%, 60% { transform: translate3d(0, 0, 0); }
 	70% { transform: translate3d(var(--gust), 0, 0); }
 	86% { transform: translate3d(calc(var(--gust) * 0.3), 0, 0); }
 	100% { transform: translate3d(0, 0, 0); }
 }
 
-body.work-mode #christmas .flakes {
+body.work-mode #christmas .flakes,
+body.no-snow #christmas .flakes {
 	display: none;
 }
 

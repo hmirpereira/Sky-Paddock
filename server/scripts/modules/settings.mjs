@@ -118,6 +118,8 @@ const init = () => {
 		[ON, 'On'],
 		[OFF, 'Off'],
 	]);
+	// the falling snow of the Christmas effects (normal mode only): off for a slow TV, the lights and the pile of snow stay
+	settings.snow = new Setting('snow', 'Falling Snow (Christmas Effects)', 'checkbox', true, (value) => document.body.classList.toggle('no-snow', !value), true);
 	// cobwebs in the top corners and jack-o'-lanterns over every screen: Auto (30 and 31 October), On or Off
 	settings.halloween = new Setting('halloween', 'Halloween Effects', 'select', AUTOMATIC, setHalloween, true, [
 		[AUTOMATIC, 'Auto'],
@@ -145,7 +147,7 @@ const init = () => {
 		['Location', ['airportIcao', 'ipmaArea', 'travelCity']],
 		['Units', ['windUnits', 'temperatureUnits', 'distanceUnits', 'pressureUnits', 'hoursFormat']],
 		['Screens', ['speed', 'musicStream']],
-		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe', 'christmas', 'halloween']],
+		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe', 'christmas', 'snow', 'halloween']],
 		['Advanced', ['kiosk']],
 	];
 	const groupHtml = GROUPS.map(([title, keys]) => {

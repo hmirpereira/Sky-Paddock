@@ -13,19 +13,21 @@ const random = (seed) => {
 // count, size (px), fall time (s), highest opacity, sway (px), gust (px, how much the wind pushes the layer), the shape and the seed
 const LAYERS = [
 	{
-		name: 'far', count: 58, size: [2, 3.2], fall: [24, 34], opacity: [0.35, 0.55], sway: [6, 14], gust: 22, seed: 11,
+		name: 'far', count: 28, size: [2, 3.2], fall: [24, 34], opacity: [0.35, 0.5], sway: [6, 14], gust: 22, seed: 11,
 	},
 	{
-		name: 'middle', count: 44, size: [3.6, 5.4], fall: [15, 22], opacity: [0.5, 0.75], sway: [10, 22], gust: 46, seed: 23,
+		name: 'middle', count: 22, size: [3.8, 5.6], fall: [15, 22], opacity: [0.45, 0.55], sway: [10, 22], gust: 46, seed: 23,
 	},
 	{
-		name: 'near', count: 24, size: [8, 13], fall: [8.5, 12.5], opacity: [0.4, 0.55], sway: [16, 34], gust: 88, seed: 37,
+		name: 'near', count: 12, size: [9, 14], fall: [8.5, 12.5], opacity: [0.4, 0.55], sway: [16, 34], gust: 88, seed: 37,
 	},
 ];
-// every flake plus the three layers and the holder: the most elements the snow may add to the page
+// the most elements the snow may add to the page (the flakes, the three layers and the holder), and the most animations that run at once
+// (every flake falls and sways, the near ones also turn, every layer has the gust): about 140 is what the Pi 5 is expected to hold
 const MAX_ELEMENTS = 140;
-// the near flakes are never more opaque than this: the text of the header and the bottom line stays readable under them
-const NEAR_MAX_OPACITY = 0.55;
+const MAX_ANIMATIONS = 140;
+// no flake is more opaque than this: the text of the header, the boxes and the bottom line stays readable under them
+const MAX_OPACITY = 0.55;
 
 const between = (rnd, [low, high]) => low + rnd() * (high - low);
 
@@ -48,4 +50,6 @@ const snowLayout = () => LAYERS.map((layer) => {
 	return { name: layer.name, gust: layer.gust, flakes };
 });
 
-export { snowLayout, MAX_ELEMENTS, NEAR_MAX_OPACITY };
+export {
+	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY,
+};

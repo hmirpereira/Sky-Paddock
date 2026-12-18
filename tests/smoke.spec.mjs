@@ -488,12 +488,33 @@ test('the Christmas snow falls in normal mode and is hidden in work mode', async
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00' });
 	const flake = page.locator('#christmas .flakes i').first();
 	await expect(flake).toBeVisible();
-	// three layers; the snow adds at most 140 elements, and only transform and opacity are animated
+	// three layers; the snow adds at most 140 elements, runs at most 140 animations and animates only transform, opacity and rotate
 	expect(await page.locator('#christmas .flakes .layer').count()).toBe(3);
-	const count = await page.locator('#christmas .flakes *').count();
-	expect(count).toBeLessThanOrEqual(140);
-	const animated = await page.evaluate(() => [...document.querySelectorAll('#christmas .flakes i, #christmas .flakes .layer')].map((e) => getComputedStyle(e).animationName));
-	expect(new Set(animated)).toEqual(new Set(['snow-fall', 'snow-gust']));
+	expect(await page.locator('#christmas .flakes *').count()).toBeLessThanOrEqual(140);
+	const motion = await page.evaluate(() => {
+		const running = document.getAnimations().filter((a) => a.effect?.target?.closest?.('#christmas'));
+		const keys = new Set();
+		const peaks = [];
+		running.forEach((a) => a.effect.getKeyframes().forEach((k) => {
+			Object.keys(k).forEach((key) => keys.add(key));
+			if (k.opacity !== undefined && a.animationName === 'snow-fall') peaks.push(Number(k.opacity));
+		}));
+		// the opacity a flake reaches at the top of its fall: the variable --o of the flake
+		const dots = [...document.querySelectorAll('#christmas .flakes i')].map((e) => Number(e.style.getPropertyValue('--o')));
+		return { count: running.length, keys: [...keys], dots };
+	});
+	expect(motion.count).toBeLessThanOrEqual(140);
+	motion.keys.filter((key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key))
+		.forEach((key) => expect(['transform', 'opacity', 'rotate']).toContain(key));
+	// no flake is more opaque than 55 %, so the text stays readable under the snow
+	expect(Math.max(...motion.dots)).toBeLessThanOrEqual(0.55);
+	// the setting Falling Snow turns the snow off and leaves the lights and the pile
+	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-snow-checkbox': 'false' });
+	await expect(page.locator('#christmas .flakes')).toBeHidden();
+	await expect(page.locator('#christmas .lights')).toBeVisible();
+	// the warnings screen has no decorations
+	await openRotation(page, piResponses(readMeta().time), ['hazards'], { 'settings-christmas-select': '2.00' });
+	await expect(page.locator('#christmas')).toBeHidden();
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-workMode-checkbox': 'true' });
 	await expect(page.locator('#christmas .flakes')).toBeHidden();
 });
