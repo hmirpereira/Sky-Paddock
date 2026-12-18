@@ -61,7 +61,7 @@
 	will-change: transform;
 }
 
-// the middle and far flakes are soft dots; the near ones are the snowflake picture floco.png (CC0, Nallebeorn on OpenGameArt), turning slowly
+// the middle and far flakes are soft dots; the near ones are pixel art snowflakes (flocos-pixel.png, a sheet of 6 x 3 cells of 9 px by alxl, CC-BY 4.0, OpenGameArt) at 2 x, 3 x or 4 x, never turned (a turned pixel is blurred)
 #christmas .flakes i::after {
 	content: '';
 	position: absolute;
@@ -78,8 +78,9 @@
 
 #christmas .flakes .near i::after {
 	border-radius: 0;
-	background: url('/images/christmas/floco.png') center / contain no-repeat;
-	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate, snow-turn 14s linear infinite;
+	background: url('/images/christmas/flocos-pixel.png') calc(var(--cx) * var(--w) * -1) calc(var(--cy) * var(--w) * -1) / calc(var(--w) * 6) calc(var(--w) * 3) no-repeat;
+	image-rendering: pixelated;
+	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate;
 }
 
 // the flake fades in at the top and out behind the pile of snow at the bottom
@@ -95,10 +96,6 @@
 	from { transform: translate3d(calc(var(--sway) * -1), 0, 0); }
 	40% { transform: translate3d(calc(var(--sway) * 0.45), 0, 0); }
 	to { transform: translate3d(var(--sway), 0, 0); }
-}
-
-@keyframes snow-turn {
-	to { rotate: calc(var(--spin) * 360deg); }
 }
 
 // a gust (every 75 s, the three layers together): long calm, then the wind pushes the layer sideways and it eases back

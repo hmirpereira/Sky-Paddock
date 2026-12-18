@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY,
+	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY, CELL,
 } from '../../server/scripts/modules/utils/snow.mjs';
 
 test('the layout is the same every time', () => {
@@ -14,8 +14,8 @@ test('there are three layers and the elements stay within the budget', () => {
 	assert.deepEqual(layers.map((l) => l.name), ['far', 'middle', 'near']);
 	const elements = layers.reduce((sum, l) => sum + l.flakes.length, 0) + layers.length + 1;
 	assert.ok(elements <= MAX_ELEMENTS, `${elements} elements`);
-	// every flake falls and sways (two animations), the near ones also turn, every layer has the gust
-	const animations = layers.reduce((sum, l) => sum + l.flakes.length * (l.name === 'near' ? 3 : 2) + 1, 0);
+	// every flake falls and sways (two animations), every layer has the gust
+	const animations = layers.reduce((sum, l) => sum + l.flakes.length * 2 + 1, 0);
 	assert.ok(animations <= MAX_ANIMATIONS, `${animations} animations`);
 });
 
@@ -32,4 +32,14 @@ test('every flake starts inside or just beside the page and at some point of its
 		assert.ok(f.left >= -8 && f.left <= 104);
 		assert.ok(f.delay <= 0 && f.delay >= -f.fall);
 	}));
+});
+
+test('near flakes are pixel art: a whole multiple of 9 px, and a cell inside the 6 x 3 sheet that is not the empty one', () => {
+	const near = snowLayout()[2];
+	near.flakes.forEach((f) => {
+		assert.equal(f.size % CELL, 0);
+		assert.ok(f.column >= 0 && f.column < 6 && f.row >= 0 && f.row < 3);
+		assert.notEqual(f.row * 6 + f.column, 12);
+	});
+	assert.ok(new Set(near.flakes.map((f) => `${f.column},${f.row}`)).size > 4, 'the near flakes are not all the same picture');
 });

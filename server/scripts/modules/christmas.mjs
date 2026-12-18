@@ -21,9 +21,10 @@ const flakes = () => {
 		part.style.cssText = `--gust:${layer.gust}px;animation-delay:${(-30 + (2 - index) * 0.5).toFixed(1)}s`;
 		layer.flakes.forEach((f) => {
 			const flake = document.createElement('i');
+			const pixel = f.column === undefined ? '' : `;--w:${f.size}px;--cx:${f.column};--cy:${f.row}`;
 			flake.style.cssText = `left:${f.left.toFixed(1)}%;width:${f.size.toFixed(1)}px;height:${f.size.toFixed(1)}px;--o:${f.opacity.toFixed(2)};`
-				+ `--sway:${f.sway.toFixed(0)}px;--spin:${f.spin};animation-duration:${f.fall.toFixed(1)}s;animation-delay:${f.delay.toFixed(1)}s;`
-				+ `--swt:${f.swayTime.toFixed(1)}s;--swd:${f.swayDelay.toFixed(1)}s`;
+				+ `--sway:${f.sway.toFixed(0)}px;animation-duration:${f.fall.toFixed(1)}s;animation-delay:${f.delay.toFixed(1)}s;`
+				+ `--swt:${f.swayTime.toFixed(1)}s;--swd:${f.swayDelay.toFixed(1)}s${pixel}`;
 			part.append(flake);
 		});
 		holder.append(part);
