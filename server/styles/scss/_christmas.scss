@@ -61,7 +61,7 @@
 	will-change: transform;
 }
 
-// the middle and far flakes are soft dots; the near ones are small crystals (three crossed lines on a soft glow), turning slowly
+// the middle and far flakes are soft dots; the near ones are the snowflake picture floco.png (CC0, Nallebeorn on OpenGameArt), turning slowly
 #christmas .flakes i::after {
 	content: '';
 	position: absolute;
@@ -78,11 +78,7 @@
 
 #christmas .flakes .near i::after {
 	border-radius: 0;
-	background:
-		radial-gradient(circle, #fff 0 10%, rgba(255, 255, 255, 0.45) 30%, rgba(255, 255, 255, 0) 62%),
-		linear-gradient(0deg, transparent 38%, rgba(255, 255, 255, 0.9) 49% 51%, transparent 62%),
-		linear-gradient(60deg, transparent 38%, rgba(255, 255, 255, 0.9) 49% 51%, transparent 62%),
-		linear-gradient(120deg, transparent 38%, rgba(255, 255, 255, 0.9) 49% 51%, transparent 62%);
+	background: url('/images/christmas/floco.png') center / contain no-repeat;
 	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate, snow-turn 14s linear infinite;
 }
 

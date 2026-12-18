@@ -19,7 +19,7 @@ const LAYERS = [
 		name: 'middle', count: 22, size: [3.8, 5.6], fall: [15, 22], opacity: [0.45, 0.55], sway: [10, 22], gust: 46, seed: 23,
 	},
 	{
-		name: 'near', count: 12, size: [9, 14], fall: [8.5, 12.5], opacity: [0.4, 0.55], sway: [16, 34], gust: 88, seed: 37,
+		name: 'near', count: 12, size: [16, 26], fall: [8.5, 12.5], opacity: [0.4, 0.55], sway: [16, 34], gust: 88, seed: 37,
 	},
 ];
 // the most elements the snow may add to the page (the flakes, the three layers and the holder), and the most animations that run at once
