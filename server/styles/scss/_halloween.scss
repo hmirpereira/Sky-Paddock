@@ -15,6 +15,11 @@
 	display: block;
 }
 
+// the hazards screen (its warnings) has no decorations
+#divTwc.hazards #halloween {
+	display: none;
+}
+
 // the webs hang from the top corners (the TV's overscan cuts a little of the corner itself); on the widescreen page they sit in
 // the side bands and cover no text, on the 4:3 page they cover part of the header; the left one is a web of a sheet of the
 // owner's, the right one a web with a spider

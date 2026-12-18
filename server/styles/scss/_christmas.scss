@@ -13,6 +13,11 @@
 	display: block;
 }
 
+// the hazards screen (its warnings) has no decorations
+#divTwc.hazards #christmas {
+	display: none;
+}
+
 // the pictures are 1920 px wide (a 1080p screen); the lights are put in from the edges and down from the top, because the TV's
 // overscan cuts about 25 px of the page at the sides and some at the top, and it would hide the first and last bulbs and the hooks
 #christmas .lights {
