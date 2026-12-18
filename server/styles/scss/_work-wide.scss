@@ -63,7 +63,7 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 
 		.assign-gate {
 			grid-template-columns: calc(230px / var(--gs, 1)) calc(340px / var(--gs, 1)) calc(100px / var(--gs, 1)) auto;
-			padding: 1px calc(30px / var(--gs, 1)) 1px calc(30px / var(--gs, 1));
+			padding: 3px calc(30px / var(--gs, 1)) 3px calc(30px / var(--gs, 1)); // 2 px more over and under: air between the lines (gateHeight in workschedule.mjs)
 
 			.crew {
 				font-size: 17pt;

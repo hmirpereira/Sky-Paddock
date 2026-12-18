@@ -56,8 +56,8 @@ const crewLines = (names) => {
 	return names <= 2 ? names : Math.ceil(names / 2);
 };
 const crewLineHeight = () => (workMode() ? 24 : 20);
-// the height of a row at full size: the tail icon makes it at least 46 px
-const gateHeight = (flight) => Math.max(46, crewLines(flight.crew?.length ?? 0) * crewLineHeight() + 2);
+// the height of a row at full size: the tail icon makes it at least 46 px (in work mode 50: 2 px more over and under, the air between the lines of flights)
+const gateHeight = (flight) => Math.max(workMode() ? 50 : 46, crewLines(flight.crew?.length ?? 0) * crewLineHeight() + 2);
 let forecastCache = null;
 const getForecast = async (weatherParameters) => {
 	const key = `${weatherParameters.latitude},${weatherParameters.longitude}`;
