@@ -16,30 +16,6 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 	.weather-display {
 		background-image: none;
 
-		.header {
-			width: 854px;
-
-			.logo {
-				left: 34px;
-			}
-
-			// the logo is larger and taller than the band: it rises over its top edge (like the Sky Paddock logo does); 34 + 205 px
-			.logo img {
-				width: 205px;
-				margin: 7px 0 0;
-			}
-
-			.title.dual,
-			.title.single {
-				left: 280px;
-			}
-
-			.date-time {
-				left: 604px;
-				width: 210px;
-			}
-		}
-
 		.main.has-scroll {
 			width: 854px;
 		}
@@ -50,7 +26,8 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 		}
 	}
 
-	// the countdown to the next screen, across the canvas
+	// the header of every work mode screen, as the aviation screens have it: the logo and the title at the same places, the clock on the right
+// the countdown to the next screen, across the canvas
 	.countdown-bar {
 		width: 854px;
 		left: 0;
@@ -187,4 +164,40 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 		.top { top: -3px; }
 		.bottom { top: 32px; }
 	}
+}
+
+// the weather screens' box is the 640 px column, and it clips what is outside it: in work mode the header goes out to the edge of the canvas
+// (as the aviation header does), so the box must not clip it; the screen itself stays in the 640 px column
+body.work-mode #divTwc.wide .weather-display {
+	overflow: visible;
+}
+
+body.work-mode #divTwc.wide .weather-display .header {
+	width: 854px;
+
+	.logo {
+		left: 34px;
+	}
+
+	// the logo is larger and taller than the band: it rises over its top edge (like the Sky Paddock logo does); 34 + 205 px
+	.logo img {
+		width: 205px;
+		margin: 7px 0 0;
+	}
+
+	.title.dual,
+	.title.single {
+		left: 280px;
+	}
+
+	.date-time {
+		left: 604px;
+		width: 210px;
+	}
+}
+
+// the weather screens: their box is the 640 px column, so the header moves out to the edge of the canvas (the aviation screens are already 854 px wide)
+body.work-mode #divTwc.wide:not(:is(.work-schedule, .departures, .cancellations, .overhead, .metar)) .weather-display .header {
+	position: relative;
+	left: -107px;
 }
