@@ -83,6 +83,11 @@
 	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate;
 }
 
+// three of the near flakes are bigger crystals (flocos-cristal.png, 3 cells of 32 px, shown as they are)
+#christmas .flakes .near i.crystal::after {
+	background: url('/images/christmas/flocos-cristal.png') calc(var(--cx) * -32px) 0 / 96px 128px no-repeat;
+}
+
 // the flake fades in at the top and out behind the pile of snow at the bottom
 @keyframes snow-fall {
 	0% { opacity: 0; transform: translate3d(0, 0, 0); }

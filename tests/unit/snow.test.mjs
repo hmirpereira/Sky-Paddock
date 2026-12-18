@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY, CELL,
+	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY, CELL, CRYSTAL_SIZE,
 } from '../../server/scripts/modules/utils/snow.mjs';
 
 test('the layout is the same every time', () => {
@@ -37,9 +37,15 @@ test('every flake starts inside or just beside the page and at some point of its
 test('near flakes are pixel art: a whole multiple of 9 px, and a cell inside the 6 x 3 sheet that is not the empty one', () => {
 	const near = snowLayout()[2];
 	near.flakes.forEach((f) => {
+		if (f.crystal) {
+			assert.equal(f.size, CRYSTAL_SIZE);
+			assert.ok(f.column >= 0 && f.column < 3 && f.row === 0);
+			return;
+		}
 		assert.equal(f.size % CELL, 0);
 		assert.ok(f.column >= 0 && f.column < 6 && f.row >= 0 && f.row < 3);
 		assert.notEqual(f.row * 6 + f.column, 12);
 	});
-	assert.ok(new Set(near.flakes.map((f) => `${f.column},${f.row}`)).size > 4, 'the near flakes are not all the same picture');
+	assert.ok(new Set(near.flakes.map((f) => `${f.column},${f.row},${!!f.crystal}`)).size > 4, 'the near flakes are not all the same picture');
+	assert.ok(near.flakes.some((f) => f.crystal), 'at least one crystal flake in the layout');
 });

@@ -23,7 +23,7 @@ const LAYERS = [
 	},
 ];
 // the most elements the snow may add to the page (the flakes, the three layers and the holder), and the most animations that run at once
-// (every flake falls and sways, the near ones also turn, every layer has the gust): about 140 is what the Pi 5 is expected to hold
+// (every flake falls and sways, every layer has the gust): about 140 is what the Pi 5 is expected to hold
 const MAX_ELEMENTS = 140;
 const MAX_ANIMATIONS = 140;
 // no flake is more opaque than this: the text of the header, the boxes and the bottom line stays readable under them
@@ -35,6 +35,9 @@ const SHEET_COLUMNS = 6;
 const SHEET_CELLS = 18;
 const EMPTY_CELL = 12;
 const CELL = 9;
+// three more flakes (images/christmas/flocos-cristal.png, the top row of "killer snowflake": 3 cells of 32 x 32 px), drawn as they are
+const CRYSTALS = 3;
+const CRYSTAL_SIZE = 32;
 
 const between = (rnd, [low, high]) => low + rnd() * (high - low);
 
@@ -51,9 +54,14 @@ const snowLayout = () => LAYERS.map((layer) => {
 			sway: between(rnd, layer.sway),
 			swayTime: 3.5 + rnd() * 4.5,
 			swayDelay: -rnd() * 8,
-			cell: Math.floor(rnd() * (SHEET_CELLS - 1)),
+			cell: Math.floor(rnd() * (SHEET_CELLS - 1 + CRYSTALS)),
 		};
-		if (layer.pixel) {
+		if (layer.pixel && flake.cell >= SHEET_CELLS - 1) {
+			flake.crystal = true;
+			flake.size = CRYSTAL_SIZE;
+			flake.column = flake.cell - (SHEET_CELLS - 1);
+			flake.row = 0;
+		} else if (layer.pixel) {
 			flake.size = Math.round(flake.size / CELL) * CELL;
 			// the cells are numbered row by row; the empty one is skipped
 			const cell = flake.cell >= EMPTY_CELL ? flake.cell + 1 : flake.cell;
@@ -66,5 +74,5 @@ const snowLayout = () => LAYERS.map((layer) => {
 });
 
 export {
-	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY, CELL,
+	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY, CELL, CRYSTAL_SIZE,
 };
