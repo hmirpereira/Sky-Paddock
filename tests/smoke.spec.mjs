@@ -424,11 +424,11 @@ test('the star of a gate is drawn on the Gates page outside work mode', async ({
 });
 
 // the owner's settings are not on the settings page (only the TV address sets them), but the address still reaches them:
-// the Pi's music service looks for Music from the RFM radio there
+// the Pi's music service looks for Music from the RFM radio there (that one is on the page, off by default)
 test('the owner settings are not shown but are read from the address', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	await page.goto('./?settings-musicStream-checkbox=true', { waitUntil: 'domcontentloaded' });
-	await expect(page.locator('#settings-musicStream-checkbox')).toHaveCount(0);
+	await expect(page.locator('#settings-musicStream-checkbox')).toHaveCount(1);
 	await expect(page.locator('#settings-workMode-checkbox')).toHaveCount(0);
 	await expect(page.locator('#settings-debugMode-checkbox')).toHaveCount(0);
 	await expect(page.locator('#settings-personalSchedule-select')).toHaveCount(0);
