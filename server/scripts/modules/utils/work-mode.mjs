@@ -3,7 +3,7 @@ import settings from '../settings.mjs';
 
 // the weather screens (when their setting is on) are allowed in work mode too
 const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly', 'hourly-graph', 'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
-const WORK_SCREENS = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', ...WEATHER_SCREENS];
+const WORK_SCREENS = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', ...WEATHER_SCREENS];
 
 const workMode = () => !!settings.workMode?.value;
 
