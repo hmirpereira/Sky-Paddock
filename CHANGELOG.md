@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.60.15** (2026-12-18, work version W0.8.5 beta): work mode Gates: the ramp name sits closer to its flight number.
 - **1.60.14** (2026-12-18, work version W0.8.4 beta): work mode Gates: the headings (Flight, Staff, Stand, ETA) are smaller and the band thinner, for more room for the flights.
 - **1.60.13** (2026-12-18, work version W0.8.3 beta): work mode: the weather screens keep the size of their two-line titles ("Hourly" over "Forecast"), which no longer spill over the column headings; the hidden screens no longer draw their headers over the shown one.
 - **1.60.12** (2026-12-18, work version W0.8.2 beta): work mode: the header of the weather screens is the same as the aviation one (logo, title and clock at the same places, out to the edge of the canvas).

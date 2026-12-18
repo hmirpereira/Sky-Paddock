@@ -56,6 +56,11 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 			line-height: 40px;
 		}
 
+		// the ramp name closer to its flight number (it sat further from it than on the 4:3 page, where the number is smaller)
+		.assign-gate .flights > div .ramp {
+			margin-top: -3px;
+		}
+
 		.assign-gate {
 			grid-template-columns: calc(230px / var(--gs, 1)) calc(340px / var(--gs, 1)) calc(100px / var(--gs, 1)) auto;
 			padding: 1px calc(30px / var(--gs, 1)) 1px calc(30px / var(--gs, 1));
