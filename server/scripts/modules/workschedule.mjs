@@ -213,8 +213,6 @@ class WorkSchedule extends WeatherDisplay {
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = workMode() ? gatesDate.trim() || 'Today'
 			: ['Next Shift', 'Next 7 Days', `${this.allGates ? 'All ' : ''}Gates${gatesDate}`][page];
 		if (page === 0) this.drawNext(); else if (page === 1) this.drawWeek(); else this.drawAssignments(screen - 2);
-		// the Next Shift and Next 7 Days pages: only the time of the data (the Gates page fills the bar itself, see drawAssignments)
-		if (page < 2) fillFooter(this.elem, [], 0, 1, this.lastUpdate ?? this.loadedAt);
 		this.finishDraw();
 	}
 

@@ -2,7 +2,8 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
-- **1.59.1** (2026-12-17): the update time (`Updated 20:13`, before the page counter) only on Departures and the Gates (also their Next Shift and Next 7 Days pages), not on the other screens.
+- **1.59.2** (2026-12-17): the update time (`Updated 20:13`, before the page counter) only on Departures and the Gates, not on its Next Shift and Next 7 Days pages.
+- **1.59.1** (2026-12-17): the update time (`Updated 20:13`, before the page counter) only on Departures and the Gates, not on the other screens.
 - **1.59.0** (2026-12-17): the Departures and Gates bottom bar shows when the data was updated.
 - **1.58.2** (2026-12-16): work mode: lighter scan lines (30 % dark in the middle of each line instead of 55 %), which the work TV showed too hard, and no Pi service errors (ADSB, Plex data...) in the bottom line.
 - **1.58.1** (2026-12-15): Hazards ignores the IPMA sea state ("Agitação Marítima") warnings, on the screen, in the bottom line and in the alert indicator.
