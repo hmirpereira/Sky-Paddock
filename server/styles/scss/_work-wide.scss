@@ -168,7 +168,8 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 
 // the weather screens' box is the 640 px column, and it clips what is outside it: in work mode the header goes out to the edge of the canvas
 // (as the aviation header does), so the box must not clip it; the screen itself stays in the 640 px column
-body.work-mode #divTwc.wide .weather-display {
+// only the shown screen: the hidden ones (height 0) must stay clipped, or their headers draw over the shown one
+body.work-mode #divTwc.wide .weather-display.show {
 	overflow: visible;
 }
 
