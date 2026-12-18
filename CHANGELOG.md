@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.60.8** (2026-12-18): the Updated time of Departures (and of the other screens that show it) is in the centre of the bottom bar; the page counter stays on the right.
 - **1.60.7** (2026-12-18): work mode (16:9): Hazards fills the whole canvas, and Current Conditions fits it (its right column inside the overscan).
 - **1.60.6** (2026-12-18): the setting Music from the RFM radio (Pi) is on the settings page again (Screens), off by default: the local music plays unless it is switched on.
 - **1.60.5** (2026-12-18): in work mode the Aviation screens always go round 4 times before the rotation moves on, whatever the time.
