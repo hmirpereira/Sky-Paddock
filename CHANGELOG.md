@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.60.0** (2026-12-18): the option **Enable Colour Fringe on Pictures (VHS)** is removed from the project (settings, styles, page filter and docs); the address still works, the parameter is simply ignored.
 - **1.59.5** (2026-12-18): the Link tab has **Copy TV command** again: it copies `skypaddock-tv url` with the choices on the page plus kiosk, widescreen and scan lines (no debug text).
 - **1.59.4** (2026-12-18): Gates: the update time sits in the centre of the bottom bar and takes turns with the supervisors (no more overlap).
 - **1.59.3** (2026-12-18): Hourly Forecast: the column headers keep their own layer, so they no longer tremble on the Pi as the list scrolls.

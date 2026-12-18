@@ -82,13 +82,4 @@ body.color-fringe {
   --fringe-right: 1.5px 0 0 rgba(40, 170, 255, 0.75);
 }
 
-// Colour fringe on the pictures, its own setting (Enable Colour Fringe on Pictures): weather icons,
-// team and airline icons, logos, maps; the red and blue channels pulled apart by an SVG filter in
-// index.ejs, so edges inside the pictures get the fringe too. Not on the radar, which animates:
-// the filter would be worked out again for every frame.
-body.image-fringe #container img:not(#radar-html img) {
-  filter: url(#vhs-rgb);
-}
-
 // The Halloween decorations (z-index 30) are part of the picture, so the scan lines and the vignette (40) go over them too,
-// and the pictures get the colour fringe on pictures through the rule above (they are img inside #container).

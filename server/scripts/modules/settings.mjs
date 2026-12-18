@@ -28,7 +28,6 @@ const settings = {
 	scanLines: { value: false },
 	vignette: { value: false },
 	colorFringe: { value: false },
-	imageFringe: { value: false },
 	newsTicker: { value: false },
 	personalSchedule: { value: ON },
 	personalGates: { value: ON },
@@ -129,7 +128,6 @@ const init = () => {
 	// analogue look (_scan-lines.scss): darker corners like a picture tube, red and blue fringe on the text like VHS
 	settings.vignette = new Setting('vignette', 'Enable Vignette', 'checkbox', false, (value) => document.body.classList.toggle('vignette', !!value), true);
 	settings.colorFringe = new Setting('colorFringe', 'Enable Colour Fringe on Text (VHS)', 'checkbox', false, (value) => document.body.classList.toggle('color-fringe', !!value), true);
-	settings.imageFringe = new Setting('imageFringe', 'Enable Colour Fringe on Pictures (VHS)', 'checkbox', false, (value) => document.body.classList.toggle('image-fringe', !!value), true);
 
 	// Portuguese breaking news crawling in the bottom line, between the weather lines (Pi only, utils/news.mjs)
 	settings.newsTicker = new Setting('newsTicker', 'Show Breaking News in the Bottom Line', 'checkbox', false, null, true);
@@ -146,7 +144,7 @@ const init = () => {
 		['Location', ['airportIcao', 'ipmaArea', 'travelCity']],
 		['Units', ['windUnits', 'temperatureUnits', 'distanceUnits', 'pressureUnits', 'hoursFormat']],
 		['Screens', ['speed']],
-		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe', 'imageFringe', 'christmas', 'halloween']],
+		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe', 'christmas', 'halloween']],
 		['Advanced', ['kiosk']],
 	];
 	const groupHtml = GROUPS.map(([title, keys]) => {
