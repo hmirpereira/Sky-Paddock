@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-170 -170 340 340" width="340" height="340">
+  <!-- a six-armed snowflake after "Four SVG Snowflakes" by pd4u (Wikimedia Commons, CC0): the arm and its branches are the original path,
+       the colours and the filters are replaced by a plain pale blue stroke -->
+  <defs>
+    <path id="sf" d="m0 0 v150 M0 55 l10 10 M0 75 l20 20 M0 95 l30 30 M0 130 l15,15 M0 120 h5 M0 20 L30 51 Z"/>
+    <g id="ast"><use xlink:href="#sf"/><use xlink:href="#sf" transform="scale(-1,1)"/><circle r="0.1" cx="30" cy="51"/></g>
+  </defs>
+  <g fill="none" stroke="#e8f6ff" stroke-width="11" stroke-linecap="round">
+    <use xlink:href="#ast"/>
+    <use xlink:href="#ast" transform="rotate(60)"/>
+    <use xlink:href="#ast" transform="rotate(120)"/>
+    <use xlink:href="#ast" transform="rotate(180)"/>
+    <use xlink:href="#ast" transform="rotate(240)"/>
+    <use xlink:href="#ast" transform="rotate(300)"/>
+  </g>
+</svg>

@@ -61,7 +61,7 @@
 	will-change: transform;
 }
 
-// the middle and far flakes are soft dots; the near ones are pixel art snowflakes (flocos-pixel.png, a sheet of 6 x 3 cells of 9 px by alxl, CC-BY 4.0, OpenGameArt) at 2 x, 3 x or 4 x, never turned (a turned pixel is blurred)
+// the middle and far flakes are soft dots; the near ones are the snowflake picture floco.svg (a vector, so it turns smoothly), turning slowly
 #christmas .flakes i::after {
 	content: '';
 	position: absolute;
@@ -78,14 +78,13 @@
 
 #christmas .flakes .near i::after {
 	border-radius: 0;
-	background: url('/images/christmas/flocos-pixel.png') calc(var(--cx) * var(--w) * -1) calc(var(--cy) * var(--w) * -1) / calc(var(--w) * 6) calc(var(--w) * 3) no-repeat;
-	image-rendering: pixelated;
-	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate;
+	background: url('/images/christmas/floco.svg') center / contain no-repeat;
+	rotate: var(--a);
+	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate, snow-turn 22s linear infinite;
 }
 
-// three of the near flakes are bigger crystals (flocos-cristal.png, 3 cells of 32 px, shown as they are)
-#christmas .flakes .near i.crystal::after {
-	background: url('/images/christmas/flocos-cristal.png') calc(var(--cx) * -32px) 0 / 96px 128px no-repeat;
+@keyframes snow-turn {
+	to { rotate: calc(var(--a) + var(--spin) * 360deg); }
 }
 
 // the flake fades in at the top and out behind the pile of snow at the bottom
