@@ -2,6 +2,7 @@
 // Normal mode only: flakes fall behind the pile of snow (hidden in work mode by _christmas.scss).
 // The setting Christmas Effects is Off, On or Automatic (1 to 25 December).
 import isChristmas from './utils/christmas.mjs';
+import { snowLayout } from './utils/snow.mjs';
 import { OFF } from './utils/dark-mode.mjs';
 import autoTimer from './utils/auto-timer.mjs';
 
@@ -9,22 +10,24 @@ let mode = OFF;
 let timer = null;
 let built = false;
 
-// falling snow: FLAKES small dots, each one a CSS animation on transform only (the compositor does the work, no script per frame).
-// The layout is fixed (a small seeded generator), so every start looks the same.
-const FLAKES = 48;
+// falling snow (utils/snow.mjs): three layers of depth, every flake one element with a CSS animation of transform and opacity
 const flakes = () => {
-	let state = 7;
-	const rnd = () => { state = (state * 1664525 + 1013904223) % 4294967296; return state / 4294967296; };
 	const holder = document.createElement('div');
 	holder.className = 'flakes';
-	for (let i = 0; i < FLAKES; i += 1) {
-		const flake = document.createElement('i');
-		const size = 2 + rnd() * 3;
-		const round = 9 + rnd() * 9;
-		flake.style.cssText = `left:${(rnd() * 100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;opacity:${(0.55 + rnd() * 0.4).toFixed(2)};`
-			+ `--dx:${Math.round(rnd() * 60 - 30)}px;animation-duration:${round.toFixed(1)}s;animation-delay:${(-rnd() * round).toFixed(1)}s`;
-		holder.append(flake);
-	}
+	snowLayout().forEach((layer, index) => {
+		const part = document.createElement('div');
+		part.className = `layer ${layer.name}`;
+		// the wind: each layer blows at its own time, so the gusts are not in step
+		part.style.cssText = `--gust:${layer.gust}px;animation-delay:${-index * 9}s`;
+		layer.flakes.forEach((f) => {
+			const flake = document.createElement('i');
+			flake.style.cssText = `left:${f.left.toFixed(1)}%;width:${f.size.toFixed(1)}px;height:${f.size.toFixed(1)}px;--o:${f.opacity.toFixed(2)};`
+				+ `--sway:${f.sway.toFixed(0)}px;--spin:${f.spin};animation-duration:${f.fall.toFixed(1)}s;animation-delay:${f.delay.toFixed(1)}s;`
+				+ `--swt:${f.swayTime.toFixed(1)}s;--swd:${f.swayDelay.toFixed(1)}s`;
+			part.append(flake);
+		});
+		holder.append(part);
+	});
 	return holder;
 };
 

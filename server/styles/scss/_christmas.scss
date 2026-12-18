@@ -39,23 +39,72 @@
 	height: auto;
 }
 
-// falling snow (normal mode only): dots that fall behind the pile of snow; only transform is animated
+// falling snow (normal mode only, utils/snow.mjs): three layers of depth. Only transform and opacity are animated. A flake falls
+// (the flake, transform + opacity) and sways from side to side (its ::after); the layer is pushed by a gust of wind now and then.
 #christmas .flakes {
 	position: absolute;
 	inset: 0;
 }
 
-#christmas .flakes i {
+#christmas .flakes .layer {
 	position: absolute;
-	top: -8px;
-	border-radius: 50%;
-	background: #fff;
+	inset: 0;
 	will-change: transform;
-	animation: snowfall linear infinite;
+	animation: snow-gust 36s ease-in-out infinite;
 }
 
-@keyframes snowfall {
-	to { transform: translate3d(var(--dx), 490px, 0); }
+#christmas .flakes i {
+	position: absolute;
+	top: -16px;
+	opacity: 0;
+	animation: snow-fall linear infinite;
+	will-change: transform;
+}
+
+// the middle and far flakes are soft dots; the near ones are small crystals (three crossed lines on a soft glow), turning slowly
+#christmas .flakes i::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: 50%;
+	background: radial-gradient(circle, #fff 0 35%, rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0) 72%);
+	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate;
+	will-change: transform;
+}
+
+#christmas .flakes .near i::after {
+	border-radius: 0;
+	background:
+		radial-gradient(circle, #fff 0 14%, rgba(255, 255, 255, 0.5) 30%, rgba(255, 255, 255, 0) 55%),
+		linear-gradient(0deg, transparent 44%, #fff 44% 56%, transparent 56%),
+		linear-gradient(60deg, transparent 44%, #fff 44% 56%, transparent 56%),
+		linear-gradient(120deg, transparent 44%, #fff 44% 56%, transparent 56%);
+	animation: snow-sway var(--swt) ease-in-out var(--swd) infinite alternate, snow-turn 14s linear infinite;
+}
+
+// the flake fades in at the top and out behind the pile of snow at the bottom
+@keyframes snow-fall {
+	0% { opacity: 0; transform: translate3d(0, 0, 0); }
+	6% { opacity: var(--o); }
+	92% { opacity: var(--o); }
+	100% { opacity: 0; transform: translate3d(0, 500px, 0); }
+}
+
+@keyframes snow-sway {
+	from { transform: translate3d(calc(var(--sway) * -1), 0, 0); }
+	to { transform: translate3d(var(--sway), 0, 0); }
+}
+
+@keyframes snow-turn {
+	to { rotate: calc(var(--spin) * 360deg); }
+}
+
+// a gust: long calm, then the wind pushes the whole layer sideways and it eases back
+@keyframes snow-gust {
+	0%, 58% { transform: translate3d(0, 0, 0); }
+	70% { transform: translate3d(var(--gust), 0, 0); }
+	86% { transform: translate3d(calc(var(--gust) * 0.3), 0, 0); }
+	100% { transform: translate3d(0, 0, 0); }
 }
 
 body.work-mode #christmas .flakes {

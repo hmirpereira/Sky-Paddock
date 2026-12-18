@@ -488,8 +488,12 @@ test('the Christmas snow falls in normal mode and is hidden in work mode', async
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00' });
 	const flake = page.locator('#christmas .flakes i').first();
 	await expect(flake).toBeVisible();
-	expect(await page.locator('#christmas .flakes i').count()).toBe(48);
-	expect(await flake.evaluate((e) => getComputedStyle(e).animationName)).toBe('snowfall');
+	// three layers; the snow adds at most 140 elements, and only transform and opacity are animated
+	expect(await page.locator('#christmas .flakes .layer').count()).toBe(3);
+	const count = await page.locator('#christmas .flakes *').count();
+	expect(count).toBeLessThanOrEqual(140);
+	const animated = await page.evaluate(() => [...document.querySelectorAll('#christmas .flakes i, #christmas .flakes .layer')].map((e) => getComputedStyle(e).animationName));
+	expect(new Set(animated)).toEqual(new Set(['snow-fall', 'snow-gust']));
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-workMode-checkbox': 'true' });
 	await expect(page.locator('#christmas .flakes')).toBeHidden();
 });
