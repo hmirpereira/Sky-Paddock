@@ -370,7 +370,17 @@ class WorkSchedule extends WeatherDisplay {
 		label.className = 'supv-label';
 		label.textContent = 'SPV: ';
 		text.append(label, supv.join(' - '));
-		fillFooter(this.elem, supv.length && !message ? [text] : [], shown, message ? 1 : pages.length, this.lastUpdate ?? this.loadedAt);
+		// the supervisors and the update time share the centre of the bar and take turns (opacity only, _work-schedule.scss)
+		const updated = this.lastUpdate ?? this.loadedAt;
+		const parts = [];
+		if (supv.length && !message) parts.push(text);
+		if (updated) {
+			const time = document.createElement('span');
+			time.textContent = `Updated ${ConversionHelpers.formatTime(updated)}`;
+			parts.push(time);
+		}
+		parts.forEach((part) => part.classList.add('bar-part'));
+		fillFooter(this.elem, parts, shown, message ? 1 : pages.length);
 	}
 
 	drawNext() {

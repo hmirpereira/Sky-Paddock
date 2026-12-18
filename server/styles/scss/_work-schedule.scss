@@ -329,6 +329,12 @@
 		// the supervisors in the bottom bar: at full opacity, unlike the sources of the other screens
 		.source-footer .sources {
 			opacity: 1;
+			// the supervisors and the update time are stacked in the centre and take turns: each half of the loop, one of them (opacity only)
+			display: grid;
+			justify-items: center;
+			> .bar-part { grid-area: 1 / 1; }
+			&:has(> .bar-part + .bar-part) > .bar-part { animation: bar-take-turns 10s steps(1, end) infinite; }
+			&:has(> .bar-part + .bar-part) > .bar-part + .bar-part { animation-name: bar-take-turns-b; }
 		}
 
 		// page 2: next shift
@@ -410,4 +416,15 @@
 	50% {
 		opacity: 0;
 	}
+}
+
+// the supervisors (first) and the update time (second) take turns in the bottom bar: one half of the loop each
+@keyframes bar-take-turns {
+	0%, 49.9% { opacity: 1; }
+	50%, 100% { opacity: 0; }
+}
+
+@keyframes bar-take-turns-b {
+	0%, 49.9% { opacity: 0; }
+	50%, 100% { opacity: 1; }
 }
