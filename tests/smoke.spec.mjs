@@ -279,7 +279,7 @@ const openRotation = async (page, pi, on, extra = {}) => {
 });
 
 // work mode (a break room): with every screen turned on, only the screens for it are shown, and of the Work Schedule only the Gates page, of everybody's gates
-test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Overhead and METAR', async ({ page, record }) => {
+test('work mode shows only the work screens, News and the weather screens that are on', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(240_000);
 	const pi = piResponses(readMeta().time);
@@ -305,7 +305,11 @@ test('work mode shows only Work Schedule (Gates), Departures, Cancellations, Ove
 		// eslint-disable-next-line no-await-in-loop
 		await page.waitForTimeout(100);
 	}
-	expect([...seen].sort()).toEqual(['cancellations', 'departures', 'metar', 'overhead', 'work-schedule']);
+	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
+	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', 'hazards', 'current-weather', 'hourly', 'hourly-graph',
+		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
+	expect(['cancellations', 'departures', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
+	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
 	expect([...titles].every((title) => title && !/^(All|Next)/.test(title))).toBe(true); // work mode: just the day ("Today"), not "All Gates Today"
 	// the logo of work mode (images/workmode-logo.png, which the build gives a new name) instead of the Sky Paddock logo
 	expect(await page.locator('.weather-display.show .header .logo img').evaluate((img) => getComputedStyle(img).content)).toMatch(/workmode-logo/);
