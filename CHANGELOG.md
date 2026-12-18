@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.61.0** (2026-12-18): snow falls over the page in normal mode while the Christmas Effects are on (48 small flakes behind the pile of snow, CSS `transform` animation only). Work mode does not show it.
 - **1.60.17** (2026-12-18): no change on screen. The side padding (107 px) and the list of aviation screens are one SCSS variable each (`shared/_layout.scss`); a smoke test checks that the hidden weather screens stay clipped in work mode; the version test reads `workVersion` from `package.json`.
 - **1.60.16** (2026-12-18, work version W0.8.6 beta): work mode Gates: a little air between the lines of flights.
 - **1.60.15** (2026-12-18, work version W0.8.5 beta): work mode Gates: the ramp name sits closer to its flight number.

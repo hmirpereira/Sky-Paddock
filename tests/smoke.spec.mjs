@@ -482,6 +482,18 @@ test('no name is highlighted on the Gates page with Personal Gates off', async (
 	expect(names.join(' ')).not.toMatch(/NUNO P/);
 });
 
+// Christmas snow: flakes fall in normal mode (they move), and in work mode they are not shown
+test('the Christmas snow falls in normal mode and is hidden in work mode', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00' });
+	const flake = page.locator('#christmas .flakes i').first();
+	await expect(flake).toBeVisible();
+	expect(await page.locator('#christmas .flakes i').count()).toBe(48);
+	expect(await flake.evaluate((e) => getComputedStyle(e).animationName)).toBe('snowfall');
+	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-workMode-checkbox': 'true' });
+	await expect(page.locator('#christmas .flakes')).toBeHidden();
+});
+
 // Debug mode: the text in the corner (version, network dot, track) lies over every other layer, with the Christmas pictures on
 test('the debug text is over every other layer', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');

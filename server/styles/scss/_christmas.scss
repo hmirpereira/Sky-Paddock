@@ -39,6 +39,29 @@
 	height: auto;
 }
 
+// falling snow (normal mode only): dots that fall behind the pile of snow; only transform is animated
+#christmas .flakes {
+	position: absolute;
+	inset: 0;
+}
+
+#christmas .flakes i {
+	position: absolute;
+	top: -8px;
+	border-radius: 50%;
+	background: #fff;
+	will-change: transform;
+	animation: snowfall linear infinite;
+}
+
+@keyframes snowfall {
+	to { transform: translate3d(var(--dx), 490px, 0); }
+}
+
+body.work-mode #christmas .flakes {
+	display: none;
+}
+
 // the pictures lie over the background and over the boxes, but the text of the header and the bottom text lie over
 // the pictures: those parts get a layer above the overlay (the .weather-display is not a stacking context, so they reach over it)
 #divTwc.christmas .weather-display {
