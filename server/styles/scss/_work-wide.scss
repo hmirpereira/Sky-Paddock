@@ -35,7 +35,15 @@ body.work-mode #divTwc.wide:is(.work-schedule, .departures, .cancellations, .ove
 
 	// Gates: columns spread over the width; the names in pairs on one line, larger
 	#work-schedule-html .schedule-page.assignments {
+		// the headings (FLIGHT, STAFF, STAND, ETA): smaller and a thinner band (6 px less), for more room for the flights (gatesHeight in workschedule.mjs)
 		.column-headers {
+			height: 24px;
+
+			div {
+				font-size: 18pt;
+				top: -3px;
+			}
+
 			.flight { left: 92px; }
 			.crew { left: 260px; }
 			.stand { left: 600px; width: 100px; }

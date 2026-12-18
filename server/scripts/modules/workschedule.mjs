@@ -42,6 +42,8 @@ const FORECAST_CACHE_MINUTES = 60;
 // the Gates page: all the flights of the day go on one page, at the biggest size that fits them (down to 60%); only with more than the
 // smallest size takes are there more pages (1/2, 2/2). 252 px: the 280 of the lines minus the 28 of the line of the supervisors
 const GATES_HEIGHT = 252;
+// work mode: the column headings are 6 px thinner, so the list is 6 px taller
+const gatesHeight = () => GATES_HEIGHT + (workMode() ? 6 : 0);
 const GATES_PAGE_S = 45;
 const GATE_SCALES = scaleSteps(0.6, 0.02);
 // work mode (a wide TV, seen from across the room): with few gates the rows grow up to 120 % (1.2, 1.16, ... 1.04, then as above; more and the tail icon touches the number)
@@ -178,7 +180,7 @@ class WorkSchedule extends WeatherDisplay {
 	// the flights in pages and the size of the rows (utils/fit-rows.mjs); each page is one more screen
 	gateLayout() {
 		const flights = this.gateFlights();
-		const { scale, pages } = fitRows(flights.map(gateHeight), GATES_HEIGHT, gateScales());
+		const { scale, pages } = fitRows(flights.map(gateHeight), gatesHeight(), gateScales());
 		return { scale, pages: pages.map((rows) => rows.map((i) => flights[i])) };
 	}
 
