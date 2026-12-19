@@ -19,14 +19,16 @@ const LAYERS = [
 		name: 'middle', count: 22, size: [3.8, 5.6], fall: [15, 22], opacity: [0.65, 0.85], sway: [10, 22], gust: 46, seed: 23,
 	},
 	{
-		name: 'near', count: 10, size: [40, 60], fall: [8.5, 12.5], opacity: [0.8, 0.95], sway: [16, 34], gust: 88, seed: 37,
+		name: 'near', count: 10, size: [24, 36], fall: [8.5, 12.5], opacity: [0.45, 0.6], sway: [16, 34], gust: 88, seed: 37,
 	},
 ];
 // the most elements the snow may add to the page (the flakes, the three layers and the holder), and the most animations that run at once
 // (every flake falls and sways, the near ones also turn, every layer has the gust): about 140 is what the Pi 5 is expected to hold
 const MAX_ELEMENTS = 140;
 const MAX_ANIMATIONS = 140;
-// there is no opacity limit (the owner lifted the 55 % one): the farther the flake, the fainter, so the depth reads and the near ones are bright
+// the owner lifted the 55 % limit and left the opacity to the judge: the farther the flake, the fainter, and the near ones (the only big ones)
+// are at most NEAR_MAX_OPACITY, because 80 to 95 % white crystals covered the numbers in the boxes
+const NEAR_MAX_OPACITY = 0.6;
 
 const between = (rnd, [low, high]) => low + rnd() * (high - low);
 
@@ -52,5 +54,5 @@ const snowLayout = () => LAYERS.map((layer) => {
 });
 
 export {
-	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS,
+	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, NEAR_MAX_OPACITY,
 };

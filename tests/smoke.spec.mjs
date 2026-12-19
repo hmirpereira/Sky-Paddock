@@ -512,6 +512,12 @@ test('the Christmas snow falls in normal mode and is hidden in work mode', async
 	expect(motion.fallOpacity.length).toBeGreaterThan(1);
 	motion.fallOpacity.forEach((value) => expect(Number(value)).toBeLessThanOrEqual(1));
 	expect(Math.min(...motion.dots)).toBeGreaterThan(0);
+	// the near flakes (the big ones) are at most 60 % opaque, and the header and the bottom text lie over the whole overlay
+	expect(await page.evaluate(() => Math.max(...[...document.querySelectorAll('#christmas .near i')].map((e) => Number(e.style.getPropertyValue('--o')))))).toBeLessThanOrEqual(0.6);
+	expect(await page.evaluate(() => {
+		const z = (el) => Number.parseInt(getComputedStyle(el).zIndex, 10);
+		return Math.min(...['.header', '.scroll'].map((q) => z(document.querySelector(`.weather-display ${q}`)))) > z(document.querySelector('#christmas'));
+	})).toBe(true);
 	// the setting Falling Snow turns the snow off and leaves the lights and the pile
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-snow-checkbox': 'false' });
 	await expect(page.locator('#christmas .flakes')).toBeHidden();
