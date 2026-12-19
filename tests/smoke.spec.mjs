@@ -361,6 +361,11 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 			if (Number(marker?.textContent.replace('+', '') ?? 0) !== expected) out.push(`forecast row says ${marker?.textContent ?? 'nothing'} but ${expected} parts are not shown: ${e.textContent.slice(0, 40)}`);
 			if (/[&\s]$/.test(shownParts[0]?.textContent ?? '')) out.push(`forecast weather ends on half a word: ${shownParts[0].textContent}`);
 		});
+		// the ceiling that makes a period IFR or LIFR is shown with it
+		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length && e.parts).forEach((e) => {
+			const ceiling = e.parts.find((part) => /^(BKN|OVC|VV)/.test(part));
+			if (ceiling && /^L?IFR$/.test(e.previousElementSibling?.textContent ?? '') && ![...e.children].some((c) => c.textContent === ceiling)) out.push(`${e.previousElementSibling.textContent} row hides its ceiling: ${e.textContent}`);
+		});
 		// the captions of one cloud chart are in one style (all with the unit, or none)
 		const captions = [...root.querySelectorAll('.sky .pill text')].map((t) => t.textContent);
 		if (new Set(captions.map((c) => / m( |$)/.test(c))).size > 1) out.push(`cloud captions in two styles: ${captions.join(' | ')}`);

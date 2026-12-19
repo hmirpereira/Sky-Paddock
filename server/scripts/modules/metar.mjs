@@ -236,13 +236,16 @@ const drawSky = (elem, d) => {
 		probe.remove();
 		return Math.ceil(textWidth) + 20;
 	};
-	// one style of caption for the whole chart: with the unit, or (if one is too wide, four figures with a type) without it for all, and then without the comma
+	// one style of caption for the whole chart: with the unit; if one is too wide (four figures with a type), without the comma, and only then without the unit
+	// for all (and the axis says "0 m" once)
 	const captionOf = (layer, style) => {
 		const cover = layer.cover === 'VV' ? 'Obscured' : layer.cover;
 		const figure = metres(layer.feet);
-		return `${cover} ${style === 'plain' ? figure : figure.toLocaleString('en-US')}${style === 'full' ? ' m' : ''}${layer.type ? ` ${layer.type}` : ''}`;
+		const figureText = ['full', 'short'].includes(style) ? figure.toLocaleString('en-US') : `${figure}`;
+		return `${cover} ${figureText}${['full', 'tight'].includes(style) ? ' m' : ''}${layer.type ? ` ${layer.type}` : ''}`;
 	};
-	const style = ['full', 'short', 'plain'].find((one) => Math.max(...drawn.map((layer) => measure(captionOf(layer, one)))) <= 86) ?? 'plain';
+	const style = ['full', 'tight', 'short', 'plain'].find((one) => Math.max(...drawn.map((layer) => measure(captionOf(layer, one)))) <= 86) ?? 'plain';
+	if (['short', 'plain'].includes(style)) nodes.filter((node) => node.classList?.contains('axis') && node.textContent === '0').forEach((node) => { node.textContent = '0 m'; });
 	const labels = drawn.map((layer) => {
 		const caption = captionOf(layer, style);
 		return {
@@ -402,7 +405,9 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		when.className = 'when';
 		const from = new Date(Math.max(period.from.getTime(), start));
 		const day = (date) => (localDay(date) === localDay(new Date(start)) ? '' : `${localDay(date)} `);
-		when.textContent = `${period.prob ? `${period.prob}% ` : ''}${TAF_KIND[period.kind]} ${day(from)}${localHour(from)}-${localHour(period.to)}`;
+		// whole hours without their minutes ("Temp 16-21"), so that the text has the room; the base forecast keeps the minute it starts at
+		const hours = (date) => localHour(date).replace(/:00$/, '');
+		when.textContent = `${period.prob ? `${period.prob}% ` : ''}${TAF_KIND[period.kind]} ${day(from)}${hours(from)}-${hours(period.to)}`;
 		const chip = document.createElement('b');
 		chip.className = 'chip';
 		chip.textContent = period.category ?? '';
@@ -417,20 +422,23 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 				shortWeather(report.weather.join(', ').toLowerCase()),
 				ceiling,
 				visible,
-				report.windSpeedKt === null ? '' : windText(report),
+				report.windSpeedKt === null ? '' : `${windText(report)}${report.windGustKt ? ` G${report.windGustKt}` : ''}`,
 			];
 		};
 		const baseParts = partsOf(base);
 		// the parts in the order of what matters most (weather, ceiling, visibility, wind); a change shows first what differs from the base forecast (and the wind
 		// only when it differs); the row is one line and what does not fit is dropped whole, from the end, and counted ("+2"): nothing is cut and nothing goes without a sign
 		const differs = (part, i) => period !== taf.periods[0] && part !== baseParts[i];
+		// a long weather ("rain showers") comes after the ceiling and the visibility, which say why the period has its category
+		const rank = ({ part, i }) => (i === 0 && part.length > 8 ? 2.5 : i);
 		const parts = partsOf(r).map((part, i) => ({ part, i, first: differs(part, i) }))
 			.filter(({ part, i }) => part && (i < 3 || period === taf.periods[0] || differs(part, i)))
-			.sort((a, b) => Number(b.first) - Number(a.first) || a.i - b.i)
+			.sort((one, other) => Number(other.first) - Number(one.first) || rank(one) - rank(other))
 			.map(({ part }) => part);
 		const detail = document.createElement('span');
 		detail.className = 'text';
 		detail.parts = parts;
+		detail.weatherFirst = parts[0] === partsOf(r)[0];
 		row.append(when, chip, detail);
 		return row;
 	}));
@@ -453,7 +461,7 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 			count -= 1;
 			render(count);
 		}
-		if (!full()) return;
+		if (!full() || !detail.weatherFirst) return;
 		const groups = detail.parts[0].split(', ');
 		for (let kept = groups.length - 1; kept >= 1 && full(); kept -= 1) render(1, groups.slice(0, kept).join(', '), true);
 		// the first group alone too long: the kind of weather (its first word that is not an intensity), with the rest counted
