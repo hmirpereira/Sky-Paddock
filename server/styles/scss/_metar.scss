@@ -279,19 +279,21 @@ $soft: av.$av-light-blue;
 				.axis { position: relative; height: 14px; font-size: 8pt; line-height: 14px; color: $soft; em { position: absolute; font-style: normal; transform: translateX(-50%); } }
 			}
 
+			// the rows share their columns: the time takes the room of its longest form ("30% Temp Thu 02:00-06:00"), then the chip, then the text
 			.periods {
 				display: grid;
-				gap: 1px;
+				grid-template-columns: max-content 38px minmax(0, 1fr);
+				align-items: baseline;
+				gap: 1px 6px;
+				font-size: 9pt;
+				line-height: 16px;
 
 				.period {
-					display: grid;
-					grid-template-columns: 116px 38px minmax(0, 1fr);
-					align-items: baseline;
-					gap: 6px;
+					display: contents;
 					font-size: 9pt;
 					line-height: 16px;
 
-					.when { color: $soft; }
+					.when { color: $soft; white-space: nowrap; }
 					.chip { text-align: center; font-size: 8pt; color: #fff; background: var(--tone); border-radius: 4px; }
 					.text { height: 16px; overflow: hidden; white-space: nowrap; i { font-style: normal; margin-right: 8px; } i.dropped { color: $soft; } }
 				}

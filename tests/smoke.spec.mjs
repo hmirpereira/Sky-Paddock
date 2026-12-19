@@ -249,6 +249,15 @@ const METAR_CASES = {
 	ownerTaf: { metar: 'LPPT 111330Z 10011KT 1500 BR FEW001 BKN003 FEW015TCU 16/16 Q0991', taf: 'busy' },
 	high4: { metar: 'LPPT 111330Z 21020KT 9999 FEW100 SCT110TCU BKN120CB OVC130 08/04 Q1010', taf: 'busy' },
 	cluster4: { metar: 'LPPT 111330Z 21012KT 6000 FEW003 SCT003 BKN003 OVC003 12/11 Q1010', taf: 'busy' },
+	// layers one after the other at a rainy day's height; a forecast with PROB groups and rows of the next day (their time is the longest)
+	edge7: { metar: 'LPPT 111330Z 21014KT 4000 RA FEW010 SCT015 BKN020 OVC025 12/10 Q1004', taf: 'busy' },
+	prob: {
+		metar: 'LPPT 111330Z 21014KT 4000 RA BKN020 12/10 Q1004',
+		taf: (t) => `TAF LPPT ${t.toFormat('ddHHmm')}Z ${t.toFormat('ddHH')}/${t.plus({ hours: 30 }).toFormat('ddHH')} 21012KT 9999 SCT030 `
+			+ `PROB30 TEMPO ${t.plus({ hours: 3 }).toFormat('ddHH')}/${t.plus({ hours: 6 }).toFormat('ddHH')} 4000 +FZRASN FZFG VV000 `
+			+ `PROB40 ${t.plus({ hours: 20 }).toFormat('ddHH')}/${t.plus({ hours: 24 }).toFormat('ddHH')} 3000 -RA BKN012 `
+			+ `BECMG ${t.plus({ hours: 26 }).toFormat('ddHH')}/${t.plus({ hours: 28 }).toFormat('ddHH')} 24015KT 9999 SCT025`,
+	},
 	// a wind along the runway (03/21): the arrow must not reach the numbers
 	along: { metar: 'LPPT 111330Z 21028G42KT 9999 SCT030 15/09 Q1002', taf: null },
 	calm: { metar: 'LPPT 111330Z VRB02KT CAVOK 22/08 Q1021 NOSIG', taf: null },
@@ -311,16 +320,13 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 		};
 		frame('.metar-hero', '.metar-hero .hero-text > :not([hidden])');
 		// the clouds stand on their own base line, and a thicker cover has no fewer clouds than a thinner one
-		const RANK = {
-			few: 1, sct: 2, bkn: 3, ovc: 4, vv: 4,
-		};
-		const rows = [...root.querySelectorAll('.sky .puffs')].filter((g) => g.querySelector('ellipse')).map((g) => {
+		const drawnLayers = [...root.querySelectorAll('.sky .puffs')];
+		drawnLayers.filter((g) => !g.dataset.merged).forEach((g) => {
+			if (!g.querySelector('ellipse')) out.push(`${g.classList[1]} layer has no cloud`);
 			const baseY = Number(g.previousElementSibling?.getAttribute('d')?.match(/^M[\d.]+ ([\d.]+)/)?.[1]);
 			const bottom = Math.max(...[...g.querySelectorAll('ellipse')].map((e) => Number(e.getAttribute('cy')) + Number(e.getAttribute('ry'))));
 			if (Math.abs(bottom - baseY) > 2) out.push(`${g.classList[1]} cloud is ${(baseY - bottom).toFixed(1)} units off its base line`);
-			return { rank: RANK[g.classList[1]], count: g.querySelectorAll('ellipse').length };
 		});
-		rows.forEach((a) => rows.forEach((b) => { if (a.rank < b.rank && a.count > b.count) out.push('a thicker cover has fewer clouds than a thinner one'); }));
 		// the arrow of the wind keeps 12 units from the runway numbers
 		const wind = root.querySelector('.rwyview .wind');
 		if (wind) {
@@ -332,6 +338,10 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 				if (Math.hypot(nx - (tx + t * dx), ny - (ty + t * dy)) < 12) out.push(`the wind arrow runs over the runway number ${n.textContent}`);
 			});
 		}
+		// a forecast row whose weather was cut says so, and never ends on the intensity of a weather alone
+		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
+			if (['hvy', 'light', 'sm'].includes(e.firstElementChild?.textContent)) out.push(`forecast row shows only an intensity: ${e.textContent}`);
+		});
 		// a forecast row ends inside its box, and says so when it drops parts
 		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
 			const edge = e.getBoundingClientRect().right;

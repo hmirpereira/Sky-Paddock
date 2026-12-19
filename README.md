@@ -93,6 +93,7 @@ npm run dev
 Open http://localhost:8080/ (Vite: changes to the code and the styles show at once). `npm run preview` builds and serves the finished site.
 
 - `npm run lint`, `npm run build` and `npm run test:unit` before every change goes up; `npm test` runs the Playwright smoke test of every screen after a build.
+- The Airport METAR has a smoke test at 1920 x 1080 in both modes over a dozen made-up skies (close layers, high layers, a storm forecast, a wind along the runway, long weather): it measures that no label, cloud, arrow or text overlaps, that no value is cut and that every layer has its cloud on its base line.
 - To publish, push to `main`: GitHub Actions lints, builds, tests and deploys to GitHub Pages, and publishes nothing if a step fails.
 - Sky Paddock has its own version number in `package.json` (the last number for fixes, the middle one for new screens or features); add the version to the [CHANGELOG](CHANGELOG.md).
 

@@ -166,10 +166,7 @@ const drawCompass = (elem, d) => {
 	set(compass, '.centre', (known && `${String(d.windDirection).padStart(3, '0')}°`) || centre);
 };
 
-// cloud chart: the height scale on the left, every layer drawn as a row of clouds at its base, a label with cover and height
-const COVER_PUFFS = {
-	FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 4,
-};
+// cloud chart: the height scale on the left, every layer drawn as a cloud on its base line, a label with cover and height
 // the height of a cloud drawing (units of the chart), at full size, the room kept between two clouds, and the size of a label and the room between two
 const CLOUD_HEIGHT = 19;
 const CLOUD_GAP = 2.5;
@@ -209,7 +206,7 @@ const drawSky = (elem, d) => {
 	const drawn = known.slice(0, slots);
 	const high = Math.max(0, ...drawn.map((layer) => metres(layer.feet)));
 	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
-	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
+	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 4800, step: 1200 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
 		.find((option) => high <= option.max * 0.85) ?? { max: 15000, step: 3000 };
 	const { max } = scale;
 	const y = (feet) => CHART.bottom - (Math.min(feet, max) / max) * (CHART.bottom - CHART.top);
@@ -236,7 +233,10 @@ const drawSky = (elem, d) => {
 		return Math.ceil(textWidth) + 20;
 	};
 	const labels = drawn.map((layer) => {
-		const caption = `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}`;
+		const cover = layer.cover === 'VV' ? 'Obscured' : layer.cover;
+		let caption = `${cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}`;
+		// a long one (four figures and a type) leaves the clouds no room: it loses its comma and its unit (the axis says metres)
+		if (measure(caption) > 86) caption = `${cover} ${metres(layer.feet)}${layer.type ? ` ${layer.type}` : ''}`;
 		return {
 			text: caption, width: measure(caption), y: y(metres(layer.feet)) - 8, base: y(metres(layer.feet)) - 3,
 		};
@@ -263,47 +263,45 @@ const drawSky = (elem, d) => {
 	// the clouds stay to the left of the labels at their height (all of them)
 	const leftOf = (i) => Math.min(...labels.filter((label) => label.y + PILL_HEIGHT / 2 + 1 > bases[i] - CLOUD_HEIGHT - 1 && label.y - PILL_HEIGHT / 2 - 1 < bases[i] + 2)
 		.map((label) => CHART.right + 4 - label.width));
-	// the room of a layer: its own slice of the width beside the labels (a cluster shares it, with 3 units between the clouds), the size of its clouds, and how
-	// many clouds of this size stand in it 9 units apart; the cover says how many (1 few, 2 scattered, 3 broken, 4 overcast), the same for every layer of the chart
-	// and never more than the narrowest room allows, so that a thicker cover never has fewer clouds than a thinner one
+	// the room of a layer: its own slice of the width beside the labels (a cluster shares it, with 3 units between the clouds); the cloud is as big as the room and
+	// the layer above allow, at least 0.3 (the labels are short enough, see `measure`, for that to fit)
 	const spots = drawn.map((layer, i) => {
 		const cluster = clusterOf(i);
 		const edge = Math.min(...cluster.map(leftOf)) - 3;
 		const slice = (edge - CHART.puffsFrom) / cluster.length;
-		const from = CHART.puffsFrom + slice * cluster.indexOf(i) + (cluster.length > 1 ? 1.5 : 0);
-		const span = slice - (cluster.length > 1 ? 3 : 0);
-		const size = Math.min(sizeAbove(i), Math.max(0.2, span / 45));
+		// a cluster in a room too narrow for its clouds side by side is one cloud, on the lowest layer; the other layers of it keep their line and their label
+		const merged = cluster.length > 1 && slice < 14;
+		const lead = cluster[0] === i;
+		const from = merged ? CHART.puffsFrom : CHART.puffsFrom + slice * cluster.indexOf(i) + (cluster.length > 1 ? 1.5 : 0);
+		const span = merged ? edge - CHART.puffsFrom : slice - (cluster.length > 1 ? 3 : 0);
+		const size = Math.min(sizeAbove(i), 0.6, Math.max(0.3, span / 32));
 		return {
-			from, span, size, fits: Math.floor((span - 30 * size) / 9) + 1, apart: cluster.length > 1,
+			from, span, size, apart: cluster.length > 1, merged, lead, edge,
 		};
 	});
-	// a row whose room is under one cloud (a long label beside it) has no clouds, only its base line
-	const withClouds = spots.filter((spot) => spot.span >= 30 * spot.size && spot.span >= 12);
-	const most = Math.max(1, Math.min(4, ...withClouds.map((spot) => spot.fits)));
 	drawn.forEach((layer, i) => {
 		const base = bases[i];
 		const {
-			from, span, size: shrink, apart,
+			from, span, size: shrink, apart, merged, lead, edge,
 		} = spots[i];
 		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
-		const puffs = Math.min(COVER_PUFFS[layer.cover], most);
-		const first = from + 15 * shrink;
-		const room = Math.max(0, span - 30 * shrink);
-		if (withClouds.includes(spots[i])) {
-			for (let k = 0; k < puffs; k += 1) {
-				const x = first + (puffs === 1 ? room / 2 : (room * k) / (puffs - 1));
-				group.append(
-					svgEl('ellipse', {
-						cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
-					}),
-					svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
-					svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-					svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-				);
-			}
+		if (merged && !lead) group.dataset.merged = 'true';
+		// one cloud on its line, in the middle of its room
+		const x = from + Math.max(15 * shrink, span / 2);
+		if (!merged || lead) {
+			group.append(
+				svgEl('ellipse', {
+					cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
+				}),
+				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
+				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+			);
 		}
 		// the line of a layer in a cluster runs only under its own clouds: across the chart it would cut through the clouds of its neighbours
-		nodes.push(svgEl('path', { class: 'base', d: `M${(apart ? from : CHART.left).toFixed(1)} ${base.toFixed(1)}H${(apart ? from + span : CHART.right).toFixed(1)}` }), group);
+		// (the lines of the merged layers run from the cloud to the labels)
+		const [lineFrom, lineTo] = merged && !lead ? [edge, CHART.right] : [apart ? from : CHART.left, apart ? from + span : CHART.right];
+		nodes.push(svgEl('path', { class: 'base', d: `M${lineFrom.toFixed(1)} ${base.toFixed(1)}H${lineTo.toFixed(1)}` }), group);
 	});
 	labels.forEach((label) => {
 		const pillWidth = label.width;
@@ -419,31 +417,37 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		row.append(when, chip, detail);
 		return row;
 	}));
-	// each row shows as many of its parts as fit its width; a row has a width only where the tile is on screen, so the fit is made again when it gets one
+	// each row shows as many of its parts as fit its width; a row has a width only where the tile is on screen, so the fit is made again when it gets one.
+	// What is left out is always counted ("+2"): whole parts from the end, then the groups of a weather too long even alone, then all of it but its kind
+	const INTENSITY = ['hvy', 'light', 'sm', '+', '-', 'freezing', 'showers', 'shallow', 'patches', 'low', 'blowing', 'drifting', 'partial', 'in', 'the', 'vicinity'];
 	const fit = () => list.querySelectorAll('.text').forEach((detail) => {
-		const show = (count) => {
-			const dropped = detail.parts.length - count;
+		const full = () => detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5;
+		const render = (count, first = detail.parts[0], left = 0) => {
+			const dropped = detail.parts.length - count + left;
 			detail.replaceChildren(
-				...detail.parts.slice(0, count).map((part) => Object.assign(document.createElement('i'), { textContent: part })),
-				...(dropped ? [Object.assign(document.createElement('i'), { textContent: `+${dropped}`, className: 'dropped' })] : []),
+				...detail.parts.slice(0, count).map((part, i) => Object.assign(document.createElement('i'), { textContent: i ? part : first })),
+				...(dropped > 0 ? [Object.assign(document.createElement('i'), { textContent: `+${dropped}`, className: 'dropped' })] : []),
 			);
 		};
 		let count = detail.parts.length;
-		show(count);
-		while (count > 1 && detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5) {
+		render(count);
+		while (count > 1 && full()) {
 			count -= 1;
-			show(count);
+			render(count);
 		}
-		// a weather that is too long even alone ends after its last group that fits, with the number of those left out
+		if (!full()) return;
 		const groups = detail.parts[0].split(', ');
-		for (let kept = groups.length - 1; kept >= 1 && detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5; kept -= 1) {
-			detail.firstChild.textContent = `${groups.slice(0, kept).join(', ')} +${groups.length - kept}`;
-		}
-		// and, if even its first group is too long, only that group's first word (the kind of weather: TS, FG, RA)
-		if (detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5) detail.firstChild.textContent = groups[0].split(' ').at(0);
+		for (let kept = groups.length - 1; kept >= 1 && full(); kept -= 1) render(1, groups.slice(0, kept).join(', '), groups.length - kept);
+		// the first group alone too long: the kind of weather (its first word that is not an intensity), with the rest counted
+		if (full()) render(1, groups[0].split(' ').find((word) => !INTENSITY.includes(word)) ?? groups[0].split(' ')[0], detail.parts.length - 1 + groups.length);
 	});
 	fit();
-	new ResizeObserver(() => { if (list.clientWidth && `${list.clientWidth}` !== list.fitWidth) { list.fitWidth = `${list.clientWidth}`; fit(); } }).observe(list);
+	// one observer for the list, which calls the latest fit
+	list.fit = fit;
+	if (!list.fitWatch) {
+		list.fitWatch = new ResizeObserver(() => { if (list.clientWidth && `${list.clientWidth}` !== list.fitWidth) { list.fitWidth = `${list.clientWidth}`; list.fit(); } });
+		list.fitWatch.observe(list);
+	}
 	more.textContent = coming.length > list.children.length ? `+${coming.length - list.children.length} more` : '';
 };
 
