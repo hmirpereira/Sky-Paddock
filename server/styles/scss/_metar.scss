@@ -94,13 +94,13 @@ $soft: av.$av-light-blue;
 			.hero-id {
 				min-width: 0;
 				display: flex;
-				flex-direction: column;
-				align-items: flex-start;
-				gap: 2px;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 4px 8px;
 
 				.badge { align-self: flex-start; display: inline-block; border: 2px solid var(--tone); border-radius: 6px; background: var(--tone); .cat { display: block; padding: 0 8px; font-size: 17pt; line-height: 28px; } }
 				.cat-text { font-style: normal; font-size: 11pt; line-height: 16px; color: $soft; }
-				.place { font-size: 11pt; line-height: 16px; .city { color: $soft; } }
+				.place { flex-basis: 100%; font-size: 11pt; line-height: 16px; .city { color: $soft; } }
 			}
 
 			.hero-wind {
@@ -111,24 +111,24 @@ $soft: av.$av-light-blue;
 				.wind-more:empty { display: none; }
 			}
 
-			.hero-weather { font-size: 11pt; line-height: 16px; color: $soft; }
+			.hero-weather { font-size: 11pt; line-height: 17px; color: $soft; }
 			.hero-weather.long { font-size: 9pt; line-height: 13px; }
 			.hero-weather:empty { display: none; }
 
-			.hero-meta { font-size: 9pt; line-height: 14px; color: $soft; span { display: block; } }
+			.hero-meta { font-size: 9pt; line-height: 16px; color: $soft; span { display: block; } }
 
 			.rwy {
 				display: grid;
 				grid-template-columns: 1fr auto;
-				gap: 0 6px;
-				padding: 1px 6px;
+				gap: 1px 6px;
+				padding: 3px 8px;
 				border: 2px solid $panel-edge;
 				border-radius: 8px;
 				background: $panel;
 
-				.rwy-id { grid-column: 1 / -1; font-size: 13pt; line-height: 18px; color: av.$av-yellow; }
-				.rwy-line { display: contents; .label { font-size: 9pt; line-height: 14px; color: $soft; } b { font-size: 10pt; line-height: 14px; text-align: right; } }
-				.rwy-side { grid-column: 1 / -1; font-size: 8pt; line-height: 12px; color: $soft; }
+				.rwy-id { font-size: 13pt; line-height: 20px; color: av.$av-yellow; }
+				.rwy-line { display: contents; .label { font-size: 9pt; line-height: 16px; color: $soft; } b { font-size: 10pt; line-height: 16px; text-align: right; } }
+				.rwy-side { grid-row: 1; grid-column: 2; align-self: center; font-size: 8pt; line-height: 12px; color: $soft; }
 				.rwy-side:empty { display: none; }
 				&.strong .cross b { color: av.$av-yellow; }
 			}
@@ -172,7 +172,7 @@ $soft: av.$av-light-blue;
 
 				.meter {
 					position: absolute;
-					left: 52%;
+					left: 56%;
 					right: 12px;
 					top: 30px;
 					height: 6px;

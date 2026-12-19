@@ -170,6 +170,8 @@ const drawCompass = (elem, d) => {
 const COVER_PUFFS = {
 	FEW: 3, SCT: 5, BKN: 8, OVC: 11, VV: 11,
 };
+// the height of a cloud drawing (units of the chart), at full size
+const CLOUD_HEIGHT = 19;
 const drawSky = (elem, d) => {
 	const sky = elem.querySelector('.sky');
 	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
@@ -186,9 +188,16 @@ const drawSky = (elem, d) => {
 	sky.skySize = `${sky.clientWidth}x${sky.clientHeight}`;
 	sky.setAttribute('viewBox', `0 0 ${width} ${height}`);
 	const CHART = {
-		left: 42, right: width - 8, top: 12, bottom: height - 16, puffsFrom: 62, puffsTo: width - 62,
+		left: 42, right: width - 8, top: 9, bottom: height - 13, puffsFrom: 52,
 	};
-	const high = Math.max(0, ...d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet).slice(0, 4).map((layer) => metres(layer.feet)));
+	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
+	// a label is a pill PILL_HEIGHT high, and two labels are PILL_GAP apart: as many layers are drawn as have a label that fits in the chart (at
+	// most four); the lowest ones (the ceiling is among them) are drawn and the rest is counted
+	const PILL_HEIGHT = 14;
+	const PILL_GAP = 16;
+	const slots = Math.max(1, Math.min(4, Math.floor((CHART.bottom - CHART.top - PILL_HEIGHT) / PILL_GAP) + 1));
+	const drawn = known.slice(0, slots);
+	const high = Math.max(0, ...drawn.map((layer) => metres(layer.feet)));
 	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
 	const scale = [{ max: 600, step: 100 }, { max: 1500, step: 300 }, { max: 3000, step: 600 }, { max: 6000, step: 1200 }, { max: 12000, step: 2400 }, { max: 15000, step: 3000 }]
 		.find((option) => high <= option.max * 0.85) ?? { max: 15000, step: 3000 };
@@ -206,40 +215,55 @@ const drawSky = (elem, d) => {
 			}, feet.toLocaleString('en-US')));
 		}
 	}
-	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
-	// more than four layers do not fit as labels: the lowest four (the ceiling is among them) are drawn and the rest is counted
-	const drawn = known.slice(0, 4);
-	const labels = [];
+	// the pills are as wide as their text (measured with the pill's own style) and sit at the right edge; the clouds stay to the left of all of them
+	const measure = (label) => {
+		const probe = svgEl('g', { class: 'pill' });
+		probe.append(svgEl('text', {}, label));
+		sky.append(probe);
+		const textWidth = probe.querySelector('text').getComputedTextLength();
+		probe.remove();
+		return Math.ceil(textWidth) + 12;
+	};
+	const labels = drawn.map((layer) => {
+		const caption = `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}`;
+		return {
+			layer, text: caption, width: measure(caption), y: y(metres(layer.feet)) - 8, base: y(metres(layer.feet)) - 3,
+		};
+	});
+	// the clouds are drawn smaller where two layers are close, so that one never touches the next
+	const closest = Math.min(...drawn.slice(1).map((layer, i) => y(metres(drawn[i].feet)) - y(metres(layer.feet))), CLOUD_HEIGHT);
+	const shrink = Math.max(0.45, Math.min(1, (closest - 1.5) / CLOUD_HEIGHT));
+	const puffsTo = Math.min(width - 62, CHART.right + 4 - Math.max(0, ...labels.map((label) => label.width)) - 8 - 16 * shrink);
 	drawn.forEach((layer) => {
 		const base = y(metres(layer.feet));
-		const puffs = COVER_PUFFS[layer.cover];
+		// as many clouds as the cover says, fewer where the room to the left of the labels has no space for them (they are 8 apart at least)
+		const room = Math.max(0, puffsTo - CHART.puffsFrom);
+		const puffs = Math.max(1, Math.min(COVER_PUFFS[layer.cover], Math.floor(room / 8) + 1));
 		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
 		for (let i = 0; i < puffs; i += 1) {
-			const x = CHART.puffsFrom + ((CHART.puffsTo - CHART.puffsFrom) * (puffs === 1 ? 0.5 : i / (puffs - 1)));
+			const x = CHART.puffsFrom + (puffs === 1 ? 0 : (Math.max(room, 0) * i) / (puffs - 1));
 			group.append(
 				svgEl('ellipse', {
-					cx: x.toFixed(1), cy: (base - 3).toFixed(1), rx: 15, ry: 4,
+					cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
 				}),
-				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9).toFixed(1), r: 9 }),
-				svgEl('circle', { cx: (x - 10).toFixed(1), cy: (base - 5).toFixed(1), r: 6.5 }),
-				svgEl('circle', { cx: (x + 10).toFixed(1), cy: (base - 5).toFixed(1), r: 6.5 }),
+				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
+				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
 			);
 		}
 		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
-		labels.push({ y: base - 8, base: base - 3, text: `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}` });
 	});
-	// labels at the right edge, each at the height of its layer; where two would overlap they are pushed apart, half each way, and a short line joins each pill to its layer
-	const gap = 18;
+	// labels at the right edge, each at the height of its layer; where two would overlap they are pushed apart, and a short line joins each pill to its layer
 	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
-	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - gap) label.y = labels[i - 1].y - gap; });
-	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + 8 + gap * (labels.length - 1 - i)); });
-	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 6); });
+	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - PILL_GAP) label.y = labels[i - 1].y - PILL_GAP; });
+	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + PILL_HEIGHT / 2 + PILL_GAP * (labels.length - 1 - i)); });
+	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 4); });
 	labels.forEach((label) => {
-		const pillWidth = label.text.length * 7 + 12;
+		const pillWidth = label.width;
 		const lab = svgEl('g', { class: 'pill' });
 		if (Math.abs(label.y - label.base) > 3) nodes.push(svgEl('path', { class: 'leader', d: `M${CHART.right + 4 - pillWidth} ${label.y.toFixed(1)}L${CHART.right - pillWidth - 2} ${label.base.toFixed(1)}` }));
 		lab.append(svgEl('rect', {
-			x: CHART.right + 4 - pillWidth, y: (label.y - 8).toFixed(1), width: pillWidth, height: 16, rx: 8,
+			x: CHART.right + 4 - pillWidth, y: (label.y - PILL_HEIGHT / 2).toFixed(1), width: pillWidth, height: PILL_HEIGHT, rx: PILL_HEIGHT / 2,
 		}), svgEl('text', { x: CHART.right - pillWidth / 2 + 4, y: (label.y + 4).toFixed(1), 'text-anchor': 'middle' }, label.text));
 		nodes.push(lab);
 	});

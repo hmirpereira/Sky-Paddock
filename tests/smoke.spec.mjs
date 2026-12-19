@@ -217,10 +217,76 @@ test('a link with odd settings shows the airport city as text', async ({ page })
 	expect(pageErrors, 'page errors').toEqual([]);
 });
 
+// the METAR screen: nothing is on top of anything else, whatever the data (a busy sky with a forecast, a calm clear one, the recording), in both modes
+const METAR_CASES = {
+	recording: null,
+	busy: {
+		metar: 'LPPT 111330Z 10028G40KT 2000 +TSRA BR FEW030 BKN090 BKN160CB OVC250 18/17 Q0991 TEMPO 3000 TSRA',
+		taf: (t) => `TAF LPPT ${t.toFormat('ddHHmm')}Z ${t.toFormat('ddHH')}/${t.plus({ hours: 24 }).toFormat('ddHH')} 10015KT 9999 FEW020 `
+			+ `BECMG ${t.plus({ hours: 2 }).toFormat('ddHH')}/${t.plus({ hours: 4 }).toFormat('ddHH')} 15020G35KT 4000 RA BKN012 `
+			+ `TEMPO ${t.plus({ hours: 5 }).toFormat('ddHH')}/${t.plus({ hours: 10 }).toFormat('ddHH')} 2000 +TSRA BKN008CB `
+			+ `PROB30 ${t.plus({ hours: 11 }).toFormat('ddHH')}/${t.plus({ hours: 14 }).toFormat('ddHH')} 0800 FG VV002 `
+			+ `FM${t.plus({ hours: 15 }).toFormat('ddHH')}00 VRB03KT CAVOK BECMG ${t.plus({ hours: 20 }).toFormat('ddHH')}/${t.plus({ hours: 22 }).toFormat('ddHH')} 28012KT 9999 SCT030`,
+	},
+	calm: { metar: 'LPPT 111330Z VRB02KT CAVOK 22/08 Q1021 NOSIG', taf: null },
+};
+Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mode'].forEach((mode) => test(`METAR (${name}, ${mode}): no text or picture is on top of another`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const meta = readMeta();
+	const pi = piResponses(meta.time);
+	if (sky?.taf) {
+		pi['/taf.json'] = { station: 'LPPT', raw: sky.taf(DateTime.fromMillis(meta.time, { zone: 'utc' }).minus({ hours: 1 })), fetched: new Date(meta.time).toISOString() };
+	}
+	const routes = sky ? (p) => p.route('https://metar.vatsim.net/**', (route) => route.fulfill({ status: 200, contentType: 'text/plain', body: sky.metar })) : null;
+	await openRotation(page, pi, ['metar'], mode === 'work mode' ? { 'settings-workMode-checkbox': 'true' } : { 'settings-wide-checkbox': 'true' }, routes);
+	await expect(page.locator('#metar-html .metar-hero .badge .cat')).toHaveText(/^(VFR|MVFR|IFR|LIFR|—)$/);
+	await page.waitForTimeout(1200);
+	const clashes = await page.evaluate(() => {
+		const root = document.querySelector('#metar-html .main.metar');
+		// the things that are read or seen: elements with text of their own, the cloud drawings and labels, the badge, the bars and their marker
+		const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+		const items = [...root.querySelectorAll('*')].filter((e) => !e.closest('[hidden]') && getComputedStyle(e).display !== 'none'
+			&& (own(e) || e.matches('.puffs, .pill, .badge, .meter, .mark, .lane')));
+		// a text is measured where its letters are (not the whole line box, which is as wide as the tile)
+		const box = (e) => {
+			if (!own(e)) return e.getBoundingClientRect();
+			const range = document.createRange();
+			range.selectNodeContents(e);
+			const parts = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+			const left = Math.min(...parts.map((r) => r.left));
+			const right = Math.max(...parts.map((r) => r.right));
+			const top = Math.min(...parts.map((r) => r.top));
+			const bottom = Math.max(...parts.map((r) => r.bottom));
+			return {
+				left, right, top, bottom, width: right - left, height: bottom - top,
+			};
+		};
+		const rects = items.map((e) => ({ e, r: box(e) })).filter(({ r }) => r.width > 0 && r.height > 0);
+		const label = (e) => `${`${e.closest('[class]')?.className?.baseVal ?? e.className}`.slice(0, 40)}:${(e.textContent || '').trim().slice(0, 24)}`;
+		const out = [];
+		rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => {
+			if (a.e.contains(b.e) || b.e.contains(a.e)) return;
+			const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+			const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+			if (w > 1.5 && h > 1.5) out.push(`${label(a.e)} x ${label(b.e)} (${w.toFixed(1)} x ${h.toFixed(1)})`);
+		}));
+		// nothing runs out of its frame: the hero's last block ends inside the hero, and the tiles inside the screen
+		const frame = (outer, inner) => {
+			const o = root.querySelector(outer);
+			const last = [...root.querySelectorAll(inner)].filter((e) => e.getClientRects().length).pop();
+			if (o && last && last.getBoundingClientRect().bottom > o.getBoundingClientRect().bottom + 0.5) out.push(`${inner} runs out of ${outer}`);
+		};
+		frame('.metar-hero', '.metar-hero .hero-text > :not([hidden])');
+		return out;
+	});
+	expect(clashes).toEqual([]);
+})));
+
 // loads the built site with the recorded answers and the made-up answers of the Pi (`pi`), with only the screens in `on` turned on
 // (null: all of them); `extra`: other parameters of the address
 const { workVersion } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const openRotation = async (page, pi, on, extra = {}) => {
+const openRotation = async (page, pi, on, extra = {}, routes = null) => {
 	const meta = readMeta();
 	await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: TILE }));
 	await page.route('http://127.0.0.1:8095/**', (route) => {
@@ -231,6 +297,8 @@ const openRotation = async (page, pi, on, extra = {}) => {
 		});
 	});
 	await page.routeFromHAR(HAR, { url: SITES, notFound: 'fallback' });
+	// routes of one test, after the recording so that they win over it
+	if (routes) await routes(page);
 	await page.clock.install({ time: meta.time });
 	await page.goto('./', { waitUntil: 'domcontentloaded' });
 	const screens = await page.locator('#enabledDisplays input[type=checkbox]')

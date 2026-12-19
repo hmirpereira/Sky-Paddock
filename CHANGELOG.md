@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.4** (2026-12-19, work version W0.8.7 beta): the Airport METAR screen has air where text was tight or on top of other text: the cloud labels are as wide as their text and no longer cover the clouds, close layers get smaller clouds and as many labels as fit, the hero's category sits beside its badge and the runway side beside the runway, and a smoke test checks that no text or drawing overlaps in both modes.
 - **1.62.3** (2026-12-19): the near snowflakes are smaller (24 to 36 px) and fainter (45 to 60 %) with a soft edge, so they do not cover the numbers; the smoke test checks it.
 - **1.62.2** (2026-12-19): the falling snow has no opacity limit any more (far 50 to 70 %, middle 65 to 85 %, near 80 to 95 %): brighter and whiter.
 - **1.62.1** (2026-12-18): the near flakes of the falling snow are a six-armed vector snowflake (`images/christmas/floco.svg`, after "Four SVG Snowflakes" by pd4u, CC0, Wikimedia Commons), 40 to 60 px, turning slowly, in place of three crossed lines (60 flakes in all).
