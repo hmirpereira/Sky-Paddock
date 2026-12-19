@@ -98,7 +98,7 @@ $soft: av.$av-light-blue;
 				align-items: center;
 				gap: 4px 8px;
 
-				.badge { align-self: flex-start; display: inline-block; border: 2px solid var(--tone); border-radius: 6px; background: var(--tone); .cat { display: block; padding: 0 8px; font-size: 17pt; line-height: 28px; } }
+				.badge { align-self: flex-start; display: inline-block; border: 2px solid var(--tone); border-radius: 6px; background: var(--tone); .cat { display: block; padding: 6px 8px 0; font-size: 17pt; line-height: 22px; } }
 				.cat-text { font-style: normal; font-size: 11pt; line-height: 16px; color: $soft; }
 				.place { flex-basis: 100%; font-size: 11pt; line-height: 16px; .city { color: $soft; } }
 			}

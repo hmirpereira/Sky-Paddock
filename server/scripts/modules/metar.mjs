@@ -387,7 +387,7 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 	}, content);
 	const nodes = [
 		svgEl('text', {
-			class: 'north', x: 12, y: 16, 'text-anchor': 'middle',
+			class: 'north', x: 10, y: 16, 'text-anchor': 'middle',
 		}, 'N'),
 		svgEl('path', { class: 'north-line', d: 'M10 22V44M5 30l5-8 5 8' }),
 		svgEl('g', { transform: `rotate(${heading} ${cx} ${cy})` }),
