@@ -215,6 +215,9 @@ class WorkSchedule extends WeatherDisplay {
 		this.elem.querySelector('.header .title.dual .bottom').innerHTML = workMode() ? gatesDate.trim() || 'Today'
 			: ['Next Shift', 'Next 7 Days', `${this.allGates ? 'All ' : ''}Gates${gatesDate}`][page];
 		if (page === 0) this.drawNext(); else if (page === 1) this.drawWeek(); else this.drawAssignments(screen - 2);
+		// the supervisors and the update time are only on the Gates page: the bar of the other two pages is empty (it used to keep what the Gates page had put in it,
+		// over the last day of the week), and the list has its height
+		if (page < 2) fillFooter(this.elem, [], 0, 1);
 		this.finishDraw();
 	}
 
