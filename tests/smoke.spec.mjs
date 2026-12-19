@@ -494,19 +494,23 @@ test('the Christmas snow falls in normal mode and is hidden in work mode', async
 	const motion = await page.evaluate(() => {
 		const running = document.getAnimations().filter((a) => a.effect?.target?.closest?.('#christmas'));
 		const keys = new Set();
-		const peaks = [];
+		const fallOpacity = new Set();
 		running.forEach((a) => a.effect.getKeyframes().forEach((k) => {
 			Object.keys(k).forEach((key) => keys.add(key));
-			if (k.opacity !== undefined && a.animationName === 'snow-fall') peaks.push(Number(k.opacity));
+			if (k.opacity !== undefined && a.animationName === 'snow-fall') fallOpacity.add(String(k.opacity));
 		}));
 		// the opacity a flake reaches at the top of its fall: the variable --o of the flake
 		const dots = [...document.querySelectorAll('#christmas .flakes i')].map((e) => Number(e.style.getPropertyValue('--o')));
-		return { count: running.length, keys: [...keys], dots };
+		return {
+			count: running.length, keys: [...keys], dots, fallOpacity: [...fallOpacity],
+		};
 	});
 	expect(motion.count).toBeLessThanOrEqual(140);
 	motion.keys.filter((key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key))
 		.forEach((key) => expect(['transform', 'opacity', 'rotate']).toContain(key));
-	// no flake is more opaque than 55 %, so the text stays readable under the snow
+	// the opacity the fall reaches (the keyframes, with the flake's --o resolved) is never above 55 %, and neither is any flake's own --o
+	expect(motion.fallOpacity.length).toBeGreaterThan(1);
+	motion.fallOpacity.forEach((value) => expect(Number(value)).toBeLessThanOrEqual(0.55));
 	expect(Math.max(...motion.dots)).toBeLessThanOrEqual(0.55);
 	// the setting Falling Snow turns the snow off and leaves the lights and the pile
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-snow-checkbox': 'false' });

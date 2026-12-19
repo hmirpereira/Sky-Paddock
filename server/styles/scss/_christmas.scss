@@ -58,7 +58,6 @@
 	top: -16px;
 	opacity: 0;
 	animation: snow-fall linear infinite;
-	will-change: transform;
 }
 
 // the middle and far flakes are soft dots; the near ones are the snowflake picture floco.svg (a vector, so it turns smoothly), turning slowly
