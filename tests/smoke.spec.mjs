@@ -258,6 +258,15 @@ const METAR_CASES = {
 			+ `PROB40 ${t.plus({ hours: 20 }).toFormat('ddHH')}/${t.plus({ hours: 24 }).toFormat('ddHH')} 3000 -RA BKN012 `
 			+ `BECMG ${t.plus({ hours: 26 }).toFormat('ddHH')}/${t.plus({ hours: 28 }).toFormat('ddHH')} 24015KT 9999 SCT025`,
 	},
+	// the wind of Lisbon from the north-west (the figures near the north mark), five layers, and a long weather with a wind in a forecast row
+	nw: { metar: 'LPPT 111330Z 33012KT 9999 FEW020 14/08 Q1018', taf: 'busy' },
+	five: { metar: 'LPPT 111330Z 21012KT 9999 FEW008 SCT012 BKN020 BKN035 OVC080 12/08 Q1004', taf: 'busy' },
+	longwx: {
+		metar: 'LPPT 111330Z 22025KT 1200 +SHRASNGS BKN006CB 08/07 Q0995',
+		taf: (t) => `TAF LPPT ${t.toFormat('ddHHmm')}Z ${t.toFormat('ddHH')}/${t.plus({ hours: 24 }).toFormat('ddHH')} 21012KT 9999 SCT030 `
+			+ `PROB40 TEMPO ${t.plus({ hours: 2 }).toFormat('ddHH')}/${t.plus({ hours: 6 }).toFormat('ddHH')} 22025KT 1200 +SHRASNGS BKN006CB `
+			+ `TEMPO ${t.plus({ hours: 7 }).toFormat('ddHH')}/${t.plus({ hours: 10 }).toFormat('ddHH')} 3000 +TSGRRA BKN010CB`,
+	},
 	// a wind along the runway (03/21): the arrow must not reach the numbers
 	along: { metar: 'LPPT 111330Z 21028G42KT 9999 SCT030 15/09 Q1002', taf: null },
 	calm: { metar: 'LPPT 111330Z VRB02KT CAVOK 22/08 Q1021 NOSIG', taf: null },
@@ -341,6 +350,28 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 		// a forecast row whose weather was cut says so, and never ends on the intensity of a weather alone
 		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
 			if (['hvy', 'light', 'sm'].includes(e.firstElementChild?.textContent)) out.push(`forecast row shows only an intensity: ${e.textContent}`);
+		});
+		// the "+N" of a forecast row is the number of its parts that are not shown whole
+		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length && e.parts).forEach((e) => {
+			const kids = [...e.children];
+			const marker = kids.find((c) => c.className === 'dropped');
+			const shownParts = kids.filter((c) => c !== marker);
+			const cut = shownParts[0]?.textContent !== e.parts[0];
+			const expected = e.parts.length - shownParts.length + (cut ? 1 : 0);
+			if (Number(marker?.textContent.replace('+', '') ?? 0) !== expected) out.push(`forecast row says ${marker?.textContent ?? 'nothing'} but ${expected} parts are not shown: ${e.textContent.slice(0, 40)}`);
+			if (/[&\s]$/.test(shownParts[0]?.textContent ?? '')) out.push(`forecast weather ends on half a word: ${shownParts[0].textContent}`);
+		});
+		// the captions of one cloud chart are in one style (all with the unit, or none)
+		const captions = [...root.querySelectorAll('.sky .pill text')].map((t) => t.textContent);
+		if (new Set(captions.map((c) => / m( |$)/.test(c))).size > 1) out.push(`cloud captions in two styles: ${captions.join(' | ')}`);
+		// the figures of the wind stay 10 screen px from the north mark
+		const north = [...root.querySelectorAll('.rwyview .north, .rwyview .north-line')].map((n) => n.getBoundingClientRect());
+		root.querySelectorAll('.rwyview .figure').forEach((f) => {
+			const figureBox = f.getBoundingClientRect();
+			north.forEach((n) => {
+				const [gx, gy] = [Math.max(0, n.left - figureBox.right, figureBox.left - n.right), Math.max(0, n.top - figureBox.bottom, figureBox.top - n.bottom)];
+				if (Math.hypot(gx, gy) < 10) out.push(`the wind figure "${f.textContent}" is ${Math.hypot(gx, gy).toFixed(1)} px from the north mark`);
+			});
 		});
 		// a forecast row ends inside its box, and says so when it drops parts
 		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {

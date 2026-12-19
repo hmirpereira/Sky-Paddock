@@ -166,6 +166,10 @@ const drawCompass = (elem, d) => {
 	set(compass, '.centre', (known && `${String(d.windDirection).padStart(3, '0')}°`) || centre);
 };
 
+// the size of the cloud of a layer by its cover (1 is the size of a full cloud, CLOUD_HEIGHT high)
+const COVER_SIZE = {
+	FEW: 0.4, SCT: 0.5, BKN: 0.6, OVC: 0.7, VV: 0.7,
+};
 // cloud chart: the height scale on the left, every layer drawn as a cloud on its base line, a label with cover and height
 // the height of a cloud drawing (units of the chart), at full size, the room kept between two clouds, and the size of a label and the room between two
 const CLOUD_HEIGHT = 19;
@@ -197,7 +201,7 @@ const drawSky = (elem, d) => {
 	let bottom = height - 7;
 	let slots = slotsIn(TOP, bottom);
 	if (unknown.length || known.length > slots) {
-		bottom = height - 13;
+		bottom = height - 9;
 		slots = slotsIn(TOP, bottom);
 	}
 	const CHART = {
@@ -232,11 +236,15 @@ const drawSky = (elem, d) => {
 		probe.remove();
 		return Math.ceil(textWidth) + 20;
 	};
-	const labels = drawn.map((layer) => {
+	// one style of caption for the whole chart: with the unit, or (if one is too wide, four figures with a type) without it for all, and then without the comma
+	const captionOf = (layer, style) => {
 		const cover = layer.cover === 'VV' ? 'Obscured' : layer.cover;
-		let caption = `${cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}`;
-		// a long one (four figures and a type) leaves the clouds no room: it loses its comma and its unit (the axis says metres)
-		if (measure(caption) > 86) caption = `${cover} ${metres(layer.feet)}${layer.type ? ` ${layer.type}` : ''}`;
+		const figure = metres(layer.feet);
+		return `${cover} ${style === 'plain' ? figure : figure.toLocaleString('en-US')}${style === 'full' ? ' m' : ''}${layer.type ? ` ${layer.type}` : ''}`;
+	};
+	const style = ['full', 'short', 'plain'].find((one) => Math.max(...drawn.map((layer) => measure(captionOf(layer, one)))) <= 86) ?? 'plain';
+	const labels = drawn.map((layer) => {
+		const caption = captionOf(layer, style);
 		return {
 			text: caption, width: measure(caption), y: y(metres(layer.feet)) - 8, base: y(metres(layer.feet)) - 3,
 		};
@@ -274,17 +282,18 @@ const drawSky = (elem, d) => {
 		const lead = cluster[0] === i;
 		const from = merged ? CHART.puffsFrom : CHART.puffsFrom + slice * cluster.indexOf(i) + (cluster.length > 1 ? 1.5 : 0);
 		const span = merged ? edge - CHART.puffsFrom : slice - (cluster.length > 1 ? 3 : 0);
-		const size = Math.min(sizeAbove(i), 0.6, Math.max(0.3, span / 32));
+		// the cover shows in the size: few smallest, overcast the largest
+		const size = Math.min(sizeAbove(i), COVER_SIZE[layer.cover] ?? 0.6, Math.max(0.3, span / 32));
 		return {
-			from, span, size, apart: cluster.length > 1, merged, lead, edge,
+			from, span, size, apart: cluster.length > 1, merged, lead, edge, storm: cluster.some((one) => drawn[one].type),
 		};
 	});
 	drawn.forEach((layer, i) => {
 		const base = bases[i];
 		const {
-			from, span, size: shrink, apart, merged, lead, edge,
+			from, span, size: shrink, apart, merged, lead, edge, storm,
 		} = spots[i];
-		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
+		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${(merged ? storm : layer.type) ? ' storm' : ''}` });
 		if (merged && !lead) group.dataset.merged = 'true';
 		// one cloud on its line, in the middle of its room
 		const x = from + Math.max(15 * shrink, span / 2);
@@ -316,7 +325,7 @@ const drawSky = (elem, d) => {
 	const notes = [];
 	if (unknown.length) notes.push(`${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`);
 	if (known.length > drawn.length) notes.push(`+${known.length - drawn.length} more`);
-	if (notes.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: height - 3 }, notes.join(' - ')));
+	if (notes.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: height - 1 }, notes.join(' - ')));
 	if (!d.cloudLayers.length) {
 		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
 		// two lines, centred in the box
@@ -399,18 +408,26 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		chip.textContent = period.category ?? '';
 		const r = period.report;
 		const base = taf.periods[0].report;
-		const shownLayer = r.cloudLayers.find((layer) => ['BKN', 'OVC', 'VV'].includes(layer.cover)) ?? r.cloudLayers[0];
-		const layers = [shownLayer].filter(Boolean).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
-		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
-		// the parts in the order of what matters most (weather, ceiling, visibility, wind); the row is one line and what does not fit is dropped whole, from the
-		// end, and counted ("+2"), so that nothing is cut in the middle and nothing goes without a sign
-		const parts = [
-			shortWeather(r.weather.join(', ').toLowerCase()),
-			layers,
-			r.cavok ? 'CAVOK' : visibility,
-			// the wind only when it differs from the one of the base forecast
-			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
-		].filter(Boolean);
+		const partsOf = (report) => {
+			const layer = report.cloudLayers.find((one) => ['BKN', 'OVC', 'VV'].includes(one.cover)) ?? report.cloudLayers[0];
+			const ceiling = layer ? `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}` : '';
+			let visible = report.visibilityMetres === null ? '' : visibilityText(report);
+			if (report.cavok) visible = 'CAVOK';
+			return [
+				shortWeather(report.weather.join(', ').toLowerCase()),
+				ceiling,
+				visible,
+				report.windSpeedKt === null ? '' : windText(report),
+			];
+		};
+		const baseParts = partsOf(base);
+		// the parts in the order of what matters most (weather, ceiling, visibility, wind); a change shows first what differs from the base forecast (and the wind
+		// only when it differs); the row is one line and what does not fit is dropped whole, from the end, and counted ("+2"): nothing is cut and nothing goes without a sign
+		const differs = (part, i) => period !== taf.periods[0] && part !== baseParts[i];
+		const parts = partsOf(r).map((part, i) => ({ part, i, first: differs(part, i) }))
+			.filter(({ part, i }) => part && (i < 3 || period === taf.periods[0] || differs(part, i)))
+			.sort((a, b) => Number(b.first) - Number(a.first) || a.i - b.i)
+			.map(({ part }) => part);
 		const detail = document.createElement('span');
 		detail.className = 'text';
 		detail.parts = parts;
@@ -422,8 +439,9 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 	const INTENSITY = ['hvy', 'light', 'sm', '+', '-', 'freezing', 'showers', 'shallow', 'patches', 'low', 'blowing', 'drifting', 'partial', 'in', 'the', 'vicinity'];
 	const fit = () => list.querySelectorAll('.text').forEach((detail) => {
 		const full = () => detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5;
-		const render = (count, first = detail.parts[0], left = 0) => {
-			const dropped = detail.parts.length - count + left;
+		// "+N" counts the parts that are not shown whole: those dropped and the weather when it is cut
+		const render = (count, first = detail.parts[0], cut = false) => {
+			const dropped = detail.parts.length - count + (cut ? 1 : 0);
 			detail.replaceChildren(
 				...detail.parts.slice(0, count).map((part, i) => Object.assign(document.createElement('i'), { textContent: i ? part : first })),
 				...(dropped > 0 ? [Object.assign(document.createElement('i'), { textContent: `+${dropped}`, className: 'dropped' })] : []),
@@ -437,9 +455,10 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		}
 		if (!full()) return;
 		const groups = detail.parts[0].split(', ');
-		for (let kept = groups.length - 1; kept >= 1 && full(); kept -= 1) render(1, groups.slice(0, kept).join(', '), groups.length - kept);
+		for (let kept = groups.length - 1; kept >= 1 && full(); kept -= 1) render(1, groups.slice(0, kept).join(', '), true);
 		// the first group alone too long: the kind of weather (its first word that is not an intensity), with the rest counted
-		if (full()) render(1, groups[0].split(' ').find((word) => !INTENSITY.includes(word)) ?? groups[0].split(' ')[0], detail.parts.length - 1 + groups.length);
+		const words = groups[0].split(/[ &]/);
+		if (full()) render(1, words.find((word) => !INTENSITY.includes(word)) ?? words[0], true);
 	});
 	fit();
 	// one observer for the list, which calls the latest fit
@@ -544,13 +563,13 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 		for (let x0 = 2; x0 <= 198 - width; x0 += 6) {
 			for (let y0 = 8; y0 <= 262 - height; y0 += 6) {
 				const [x1, y1] = [x0 + width, y0 + height];
-				const free = !(x0 < 26 && y0 < 50) && !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1);
+				const free = !(x0 < 30 && y0 < 64) && !onStrip(x0, y0, x1, y1) && !onLines(x0, y0, x1, y1);
 				// near the tail of the arrow; the side of the strip the arrow is on is preferred
 				const distance = Math.hypot((x0 + x1) / 2 - tip[0], (y0 + y1) / 2 - tip[1]) + (((x0 + x1) / 2 - cx) * (tip[0] - cx) < 0 ? 70 : 0);
 				if (free && (!best || distance < best.distance)) best = { x0, y0, distance };
 			}
 		}
-		const spot = best ?? { x0: 2, y0: 56 };
+		const spot = best ?? { x0: 2, y0: 64 };
 		entries.forEach(([figure, role], i) => {
 			const node = svgEl('text', {
 				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12 + 18 * i), 'text-anchor': 'start',
