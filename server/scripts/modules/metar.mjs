@@ -407,7 +407,7 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		const day = (date) => (localDay(date) === localDay(new Date(start)) ? '' : `${localDay(date)} `);
 		// whole hours without their minutes ("Temp 16-21"), so that the text has the room; the base forecast keeps the minute it starts at
 		const hours = (date) => localHour(date).replace(/:00$/, '');
-		when.textContent = `${period.prob ? `${period.prob}% ` : ''}${TAF_KIND[period.kind]} ${day(from)}${hours(from)}-${hours(period.to)}`;
+		when.textContent = `${period.prob ? `${period.prob}% ` : ''}${TAF_KIND[period.kind]} ${day(from)}${hours(from)}-${localDay(period.to) === localDay(from) ? '' : `${localDay(period.to)} `}${hours(period.to)}`;
 		const chip = document.createElement('b');
 		chip.className = 'chip';
 		chip.textContent = period.category ?? '';
@@ -429,8 +429,9 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		// the parts in the order of what matters most (weather, ceiling, visibility, wind); a change shows first what differs from the base forecast (and the wind
 		// only when it differs); the row is one line and what does not fit is dropped whole, from the end, and counted ("+2"): nothing is cut and nothing goes without a sign
 		const differs = (part, i) => period !== taf.periods[0] && part !== baseParts[i];
-		// a long weather ("rain showers") comes after the ceiling and the visibility, which say why the period has its category
-		const rank = ({ part, i }) => (i === 0 && part.length > 8 ? 2.5 : i);
+		// a long weather of the common kind ("rain showers") comes after the ceiling and the visibility, which say why the period has its category;
+		// a storm, ice, snow or fog always leads
+		const rank = ({ part, i }) => (i === 0 && part.length > 8 && !/TS|freez|snow|hail|fog|sand|dust|squall|funnel/i.test(part) ? 2.5 : i);
 		const parts = partsOf(r).map((part, i) => ({ part, i, first: differs(part, i) }))
 			.filter(({ part, i }) => part && (i < 3 || period === taf.periods[0] || differs(part, i)))
 			.sort((one, other) => Number(other.first) - Number(one.first) || rank(one) - rank(other))
@@ -439,6 +440,9 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		detail.className = 'text';
 		detail.parts = parts;
 		detail.weatherFirst = parts[0] === partsOf(r)[0];
+		// the ceiling of an IFR or LIFR period is what makes it so: it is never dropped, the weather before it is cut instead
+		const ceilingPart = /^L?IFR$/.test(period.category ?? '') ? partsOf(r)[1] : '';
+		detail.keep = Math.max(1, parts.indexOf(ceilingPart) + 1);
 		row.append(when, chip, detail);
 		return row;
 	}));
@@ -457,16 +461,16 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		};
 		let count = detail.parts.length;
 		render(count);
-		while (count > 1 && full()) {
+		while (count > detail.keep && full()) {
 			count -= 1;
 			render(count);
 		}
 		if (!full() || !detail.weatherFirst) return;
 		const groups = detail.parts[0].split(', ');
-		for (let kept = groups.length - 1; kept >= 1 && full(); kept -= 1) render(1, groups.slice(0, kept).join(', '), true);
+		for (let kept = groups.length - 1; kept >= 1 && full(); kept -= 1) render(detail.keep, groups.slice(0, kept).join(', '), true);
 		// the first group alone too long: the kind of weather (its first word that is not an intensity), with the rest counted
 		const words = groups[0].split(/[ &]/);
-		if (full()) render(1, words.find((word) => !INTENSITY.includes(word)) ?? words[0], true);
+		if (full()) render(detail.keep, words.find((word) => !INTENSITY.includes(word)) ?? words[0], true);
 	});
 	fit();
 	// one observer for the list, which calls the latest fit
