@@ -107,7 +107,7 @@ $soft: av.$av-light-blue;
 				.wind-main { display: block; font-size: 24pt; line-height: 36px; }
 				.wind-main.c-orange { color: av.$av-yellow; }
 				.wind-main.c-ifr { color: #ff6b6b; }
-				.wind-more { display: block; margin-top: 2px; font-size: 9pt; line-height: 13px; color: av.$av-yellow; }
+				.wind-more { display: block; margin-top: 3px; font-size: 9pt; line-height: 13px; color: av.$av-yellow; }
 				.wind-more:empty { display: none; }
 			}
 
@@ -164,7 +164,7 @@ $soft: av.$av-light-blue;
 
 				small { display: block; font-size: 8pt; line-height: 16px; letter-spacing: 1px; text-transform: uppercase; color: $soft; }
 				.value { display: block; font-size: 15pt; line-height: 22px; }
-				.sub { display: block; font-size: 9pt; line-height: 15px; color: $soft; overflow: hidden; text-overflow: ellipsis; }
+				.sub { display: block; margin-top: 1px; font-size: 9pt; line-height: 15px; color: $soft; overflow: hidden; text-overflow: ellipsis; }
 
 				&.c-vfr, &.c-mvfr, &.c-ifr, &.c-lifr { border-color: color-mix(in srgb, var(--tone) 70%, #{$panel-edge}); }
 				&.visibility .value, &.clouds .value { color: color-mix(in srgb, var(--tone) 35%, #fff); }
@@ -285,7 +285,7 @@ $soft: av.$av-light-blue;
 
 				.period {
 					display: grid;
-					grid-template-columns: 124px 38px minmax(0, 1fr);
+					grid-template-columns: 116px 38px minmax(0, 1fr);
 					align-items: baseline;
 					gap: 6px;
 					font-size: 9pt;
@@ -293,7 +293,7 @@ $soft: av.$av-light-blue;
 
 					.when { color: $soft; }
 					.chip { text-align: center; font-size: 8pt; color: #fff; background: var(--tone); border-radius: 4px; }
-					.text { height: 16px; overflow: hidden; white-space: nowrap; i { font-style: normal; margin-right: 10px; } i.dropped { color: $soft; } }
+					.text { height: 16px; overflow: hidden; white-space: nowrap; i { font-style: normal; margin-right: 8px; } i.dropped { color: $soft; } }
 				}
 			}
 		}

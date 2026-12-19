@@ -245,6 +245,12 @@ const METAR_CASES = {
 			+ `TEMPO ${t.plus({ hours: 3 }).toFormat('ddHH')}/${t.plus({ hours: 8 }).toFormat('ddHH')} 0400 +TSRAGS FG VV001 `
 			+ `BECMG ${t.plus({ hours: 9 }).toFormat('ddHH')}/${t.plus({ hours: 12 }).toFormat('ddHH')} 27010KT 9999 NSW SCT020`,
 	},
+	// the owner's low layers with a forecast (a shorter chart), four high layers, and four layers at the same height
+	ownerTaf: { metar: 'LPPT 111330Z 10011KT 1500 BR FEW001 BKN003 FEW015TCU 16/16 Q0991', taf: 'busy' },
+	high4: { metar: 'LPPT 111330Z 21020KT 9999 FEW100 SCT110TCU BKN120CB OVC130 08/04 Q1010', taf: 'busy' },
+	cluster4: { metar: 'LPPT 111330Z 21012KT 6000 FEW003 SCT003 BKN003 OVC003 12/11 Q1010', taf: 'busy' },
+	// a wind along the runway (03/21): the arrow must not reach the numbers
+	along: { metar: 'LPPT 111330Z 21028G42KT 9999 SCT030 15/09 Q1002', taf: null },
 	calm: { metar: 'LPPT 111330Z VRB02KT CAVOK 22/08 Q1021 NOSIG', taf: null },
 };
 Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mode'].forEach((mode) => test(`METAR (${name}, ${mode}): no text or picture is on top of another`, async ({ page, record }) => {
@@ -257,6 +263,7 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 		pi['/taf.json'] = { station: 'LPPT', raw: tafOf(DateTime.fromMillis(meta.time, { zone: 'utc' }).minus({ hours: 1 })), fetched: new Date(meta.time).toISOString() };
 	}
 	const routes = sky ? (p) => p.route('https://metar.vatsim.net/**', (route) => route.fulfill({ status: 200, contentType: 'text/plain', body: sky.metar })) : null;
+	await page.setViewportSize({ width: 1920, height: 1080 });
 	await openRotation(page, pi, ['metar'], mode === 'work mode' ? { 'settings-workMode-checkbox': 'true' } : { 'settings-wide-checkbox': 'true' }, routes);
 	await expect(page.locator('#metar-html .metar-hero .badge .cat')).toHaveText(/^(VFR|MVFR|IFR|LIFR|—)$/);
 	await page.waitForTimeout(1200);
@@ -265,7 +272,7 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 		// the things that are read or seen: elements with text of their own, the cloud drawings and labels, the badge, the bars and their marker
 		const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
 		const items = [...root.querySelectorAll('*')].filter((e) => !e.closest('[hidden]') && getComputedStyle(e).display !== 'none'
-			&& (own(e) || e.matches('.puffs, .pill, .badge, .meter, .mark, .lane')));
+			&& (own(e) || e.matches('.puffs, .pill rect, .badge, .meter, .mark, .lane')));
 		// a text is measured where its letters are (not the whole line box, which is as wide as the tile)
 		const box = (e) => {
 			if (!own(e)) return e.getBoundingClientRect();
@@ -283,12 +290,13 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 				left, right, top, bottom, width: right - left, height: bottom - top,
 			};
 		};
-		const GRAPHIC = '.puffs, .pill, .mark, .lane';
+		const GRAPHIC = '.puffs, .pill rect, .mark, .lane';
 		const rects = items.map((e) => ({ e, r: box(e) })).filter(({ r }) => r.width > 0 && r.height > 0);
 		const label = (e) => `${`${e.closest('[class]')?.className?.baseVal ?? e.className}`.slice(0, 40)}:${(e.textContent || '').trim().slice(0, 24)}`;
 		const out = [];
 		rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => {
-			if (a.e.contains(b.e) || b.e.contains(a.e)) return;
+			// (a label and its own text are one thing)
+			if (a.e.contains(b.e) || b.e.contains(a.e) || (a.e.closest('.pill') && a.e.closest('.pill') === b.e.closest('.pill'))) return;
 			const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
 			const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
 			if (w > 1.5 && h > 1.5) out.push(`${label(a.e)} x ${label(b.e)} (${w.toFixed(1)} x ${h.toFixed(1)})`);
@@ -306,13 +314,24 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 		const RANK = {
 			few: 1, sct: 2, bkn: 3, ovc: 4, vv: 4,
 		};
-		const rows = [...root.querySelectorAll('.sky .puffs')].map((g) => {
+		const rows = [...root.querySelectorAll('.sky .puffs')].filter((g) => g.querySelector('ellipse')).map((g) => {
 			const baseY = Number(g.previousElementSibling?.getAttribute('d')?.match(/^M[\d.]+ ([\d.]+)/)?.[1]);
 			const bottom = Math.max(...[...g.querySelectorAll('ellipse')].map((e) => Number(e.getAttribute('cy')) + Number(e.getAttribute('ry'))));
 			if (Math.abs(bottom - baseY) > 2) out.push(`${g.classList[1]} cloud is ${(baseY - bottom).toFixed(1)} units off its base line`);
 			return { rank: RANK[g.classList[1]], count: g.querySelectorAll('ellipse').length };
 		});
 		rows.forEach((a) => rows.forEach((b) => { if (a.rank < b.rank && a.count > b.count) out.push('a thicker cover has fewer clouds than a thinner one'); }));
+		// the arrow of the wind keeps 12 units from the runway numbers
+		const wind = root.querySelector('.rwyview .wind');
+		if (wind) {
+			const [tx, ty, wx, wy] = wind.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+			root.querySelectorAll('.rwyview .number').forEach((n) => {
+				const [nx, ny] = [Number(n.getAttribute('x')), Number(n.getAttribute('y')) - 5];
+				const [dx, dy] = [wx - tx, wy - ty];
+				const t = Math.max(0, Math.min(1, ((nx - tx) * dx + (ny - ty) * dy) / (dx * dx + dy * dy || 1)));
+				if (Math.hypot(nx - (tx + t * dx), ny - (ty + t * dy)) < 12) out.push(`the wind arrow runs over the runway number ${n.textContent}`);
+			});
+		}
 		// a forecast row ends inside its box, and says so when it drops parts
 		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
 			const edge = e.getBoundingClientRect().right;

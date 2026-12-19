@@ -168,14 +168,14 @@ const drawCompass = (elem, d) => {
 
 // cloud chart: the height scale on the left, every layer drawn as a row of clouds at its base, a label with cover and height
 const COVER_PUFFS = {
-	FEW: 3, SCT: 5, BKN: 8, OVC: 11, VV: 11,
+	FEW: 1, SCT: 2, BKN: 3, OVC: 4, VV: 4,
 };
 // the height of a cloud drawing (units of the chart), at full size, the room kept between two clouds, and the size of a label and the room between two
 const CLOUD_HEIGHT = 19;
 const CLOUD_GAP = 2.5;
 const CLOUD_CLOSE = 7;
-const PILL_HEIGHT = 14;
-const PILL_GAP = 17;
+const PILL_HEIGHT = 13;
+const PILL_GAP = 15;
 const drawSky = (elem, d) => {
 	const sky = elem.querySelector('.sky');
 	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
@@ -263,30 +263,47 @@ const drawSky = (elem, d) => {
 	// the clouds stay to the left of the labels at their height (all of them)
 	const leftOf = (i) => Math.min(...labels.filter((label) => label.y + PILL_HEIGHT / 2 + 1 > bases[i] - CLOUD_HEIGHT - 1 && label.y - PILL_HEIGHT / 2 - 1 < bases[i] + 2)
 		.map((label) => CHART.right + 4 - label.width));
-	drawn.forEach((layer, i) => {
-		const base = bases[i];
+	// the room of a layer: its own slice of the width beside the labels (a cluster shares it, with 3 units between the clouds), the size of its clouds, and how
+	// many clouds of this size stand in it 9 units apart; the cover says how many (1 few, 2 scattered, 3 broken, 4 overcast), the same for every layer of the chart
+	// and never more than the narrowest room allows, so that a thicker cover never has fewer clouds than a thinner one
+	const spots = drawn.map((layer, i) => {
 		const cluster = clusterOf(i);
 		const edge = Math.min(...cluster.map(leftOf)) - 3;
 		const slice = (edge - CHART.puffsFrom) / cluster.length;
-		const from = CHART.puffsFrom + slice * cluster.indexOf(i);
-		// as many clouds as the cover says, always (FEW < SCT < BKN < OVC): where there is little room they are smaller and overlap each other
-		const shrink = Math.min(sizeAbove(i), Math.max(0.2, slice / 30));
-		const first = from + 15 * shrink;
-		const room = Math.max(0, from + slice - 15 * shrink - first);
-		const puffs = COVER_PUFFS[layer.cover];
+		const from = CHART.puffsFrom + slice * cluster.indexOf(i) + (cluster.length > 1 ? 1.5 : 0);
+		const span = slice - (cluster.length > 1 ? 3 : 0);
+		const size = Math.min(sizeAbove(i), Math.max(0.2, span / 45));
+		return {
+			from, span, size, fits: Math.floor((span - 30 * size) / 9) + 1, apart: cluster.length > 1,
+		};
+	});
+	// a row whose room is under one cloud (a long label beside it) has no clouds, only its base line
+	const withClouds = spots.filter((spot) => spot.span >= 30 * spot.size && spot.span >= 12);
+	const most = Math.max(1, Math.min(4, ...withClouds.map((spot) => spot.fits)));
+	drawn.forEach((layer, i) => {
+		const base = bases[i];
+		const {
+			from, span, size: shrink, apart,
+		} = spots[i];
 		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
-		for (let k = 0; k < puffs; k += 1) {
-			const x = first + (puffs === 1 ? 0 : (room * k) / (puffs - 1));
-			group.append(
-				svgEl('ellipse', {
-					cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
-				}),
-				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
-				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-			);
+		const puffs = Math.min(COVER_PUFFS[layer.cover], most);
+		const first = from + 15 * shrink;
+		const room = Math.max(0, span - 30 * shrink);
+		if (withClouds.includes(spots[i])) {
+			for (let k = 0; k < puffs; k += 1) {
+				const x = first + (puffs === 1 ? room / 2 : (room * k) / (puffs - 1));
+				group.append(
+					svgEl('ellipse', {
+						cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
+					}),
+					svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
+					svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+					svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+				);
+			}
 		}
-		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
+		// the line of a layer in a cluster runs only under its own clouds: across the chart it would cut through the clouds of its neighbours
+		nodes.push(svgEl('path', { class: 'base', d: `M${(apart ? from : CHART.left).toFixed(1)} ${base.toFixed(1)}H${(apart ? from + span : CHART.right).toFixed(1)}` }), group);
 	});
 	labels.forEach((label) => {
 		const pillWidth = label.width;
@@ -300,7 +317,7 @@ const drawSky = (elem, d) => {
 	// layers without a known height cannot be drawn, and the ones above the fourth are not: they are named at the bottom, under the 0 line
 	const notes = [];
 	if (unknown.length) notes.push(`${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`);
-	if (known.length > drawn.length) notes.push(`+${known.length - drawn.length} higher`);
+	if (known.length > drawn.length) notes.push(`+${known.length - drawn.length} more`);
 	if (notes.length) nodes.push(svgEl('text', { class: 'note', x: CHART.left + 8, y: height - 3 }, notes.join(' - ')));
 	if (!d.cloudLayers.length) {
 		const message = { 'No significant cloud': 'No significant cloud', 'No cloud detected': 'No cloud detected' }[d.clouds[0]] ?? d.clouds[0] ?? 'No cloud data';
@@ -332,6 +349,12 @@ const localHour = (date) => date.toLocaleTimeString([], {
 	hour: '2-digit', minute: '2-digit', hour12: false, timeZone: timeZone(),
 });
 const localDay = (date) => date.toLocaleDateString('en-GB', { weekday: 'short', timeZone: timeZone() });
+// the weather of a forecast row in fewer letters (the row is one line): "thunderstorm with heavy rain and hail" is "TS hvy rain&hail"
+const shortWeather = (words) => words.replace(/thunderstorm with /g, 'TS ').replace(/thunderstorm/g, 'TS').replace(/ with /g, ' ').replace(/ and /g, '&')
+	.replace(/heavy /g, 'hvy ')
+	.replace(/small /g, 'sm ')
+	.replace(/ rain/g, ' rain');
+
 const drawTaf = (elem, taf, nowMs = Date.now()) => {
 	const tile = elem.querySelector('.tile.taf');
 	tile.hidden = !taf || taf.validTo <= nowMs;
@@ -381,12 +404,12 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		const shownLayer = r.cloudLayers.find((layer) => ['BKN', 'OVC', 'VV'].includes(layer.cover)) ?? r.cloudLayers[0];
 		const layers = [shownLayer].filter(Boolean).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
 		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
-		// the parts in the order of what matters most (ceiling, visibility, weather, wind); the row is one line and what does not fit is dropped whole, from the
+		// the parts in the order of what matters most (weather, ceiling, visibility, wind); the row is one line and what does not fit is dropped whole, from the
 		// end, and counted ("+2"), so that nothing is cut in the middle and nothing goes without a sign
 		const parts = [
+			shortWeather(r.weather.join(', ').toLowerCase()),
 			layers,
 			r.cavok ? 'CAVOK' : visibility,
-			r.weather.join(', ').toLowerCase(),
 			// the wind only when it differs from the one of the base forecast
 			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
 		].filter(Boolean);
@@ -411,6 +434,13 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 			count -= 1;
 			show(count);
 		}
+		// a weather that is too long even alone ends after its last group that fits, with the number of those left out
+		const groups = detail.parts[0].split(', ');
+		for (let kept = groups.length - 1; kept >= 1 && detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5; kept -= 1) {
+			detail.firstChild.textContent = `${groups.slice(0, kept).join(', ')} +${groups.length - kept}`;
+		}
+		// and, if even its first group is too long, only that group's first word (the kind of weather: TS, FG, RA)
+		if (detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5) detail.firstChild.textContent = groups[0].split(' ').at(0);
 	});
 	fit();
 	new ResizeObserver(() => { if (list.clientWidth && `${list.clientWidth}` !== list.fitWidth) { list.fitWidth = `${list.clientWidth}`; fit(); } }).observe(list);
@@ -456,8 +486,18 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 	if (rwy) {
 		const from = rad(d.windDirection);
 		const speed = d.windSpeedKt;
-		const k = Math.min(8, 66 / (speed * Math.abs(Math.sin(from)) + 0.001), 118 / (speed * Math.abs(Math.cos(from)) + 0.001));
-		const tip = [cx + speed * k * Math.sin(from), cy - speed * k * Math.cos(from)];
+		let k = Math.min(8, 66 / (speed * Math.abs(Math.sin(from)) + 0.001), 118 / (speed * Math.abs(Math.cos(from)) + 0.001));
+		const tipAt = (scale) => [cx + speed * scale * Math.sin(from), cy - speed * scale * Math.cos(from)];
+		// the arrow stops short of the runway numbers (a wind along the runway would reach them): 16 units between a number and the line of the arrow
+		const numbers = [along(-(length / 2 - 14)), along(length / 2 - 14)];
+		const nearArrow = (scale) => numbers.some((number) => {
+			const [tx, ty] = tipAt(scale);
+			const [dx, dy] = [cx - tx, cy - ty];
+			const t = Math.max(0, Math.min(1, (((number[0] - tx) * dx) + ((number[1] - ty) * dy)) / (dx * dx + dy * dy || 1)));
+			return Math.hypot(number[0] - (tx + t * dx), number[1] - (ty + t * dy)) < 16;
+		});
+		while (k > 1 && nearArrow(k)) k *= 0.93;
+		const tip = tipAt(k);
 		// the foot of the perpendicular on the runway axis
 		const reach = (tip[0] - cx) * axis[0] + (tip[1] - cy) * axis[1];
 		const foot = [cx + axis[0] * reach, cy + axis[1] * reach];
@@ -595,7 +635,9 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 	// the visibility and the ceiling are coloured by the category each one gives alone
 	const visibilityCategory = d.visibilityMetres === null ? null : flightCategory({ visibilityMetres: d.visibilityMetres, cloudLayers: [], cavok: false });
 	// one sentence: the weather (or that there is none)
-	const sentence = d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item)).join(', ') || (nil ? '' : 'No significant weather');
+	// (a METAR has three groups of weather at most; more than that ends in "+N more" rather than in a cut)
+	const groups = d.weather.map((item, i) => (i ? item.charAt(0).toLowerCase() + item.slice(1) : item));
+	const sentence = (groups.length > 3 ? [...groups.slice(0, 3), `+${groups.length - 3} more`] : groups).join(', ') || (nil ? '' : 'No significant weather');
 	// the weather in words goes in the main card, under the wind, where there is room for it (a long sentence, of several kinds of weather, in a smaller type)
 	const visibility = tile('visibility', visibilityText(d), '', tone(visibilityCategory));
 	set(hero, '.hero-weather', sentence);
