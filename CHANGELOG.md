@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.5** (2026-12-19): Work Schedule outside work mode: the days of the week are 36 px high instead of 40, so the bottom bar (the supervisors and the update time, which take turns) no longer flashes over the last day; a smoke test checks it in normal and widescreen.
 - **1.62.4** (2026-12-19, work version W0.8.7 beta): the Airport METAR screen has air where text was tight or on top of other text: cloud labels as wide as their text, clouds that stay clear of them and of each other (smaller or lifted where layers are close, four layers still labelled), the category beside its badge with the text centred in it, the runway side beside the runway name, the N above its arrow, more air between the hero lines and under the visibility marker, a short dew point label instead of a cut figure, forecast rows that keep the weather and the ceiling and drop the wind first; a smoke test measures overlaps in both modes with six kinds of sky.
 - **1.62.3** (2026-12-19): the near snowflakes are smaller (24 to 36 px) and fainter (45 to 60 %) with a soft edge, so they do not cover the numbers; the smoke test checks it.
 - **1.62.2** (2026-12-19): the falling snow has no opacity limit any more (far 50 to 70 %, middle 65 to 85 %, near 80 to 95 %): brighter and whiter.

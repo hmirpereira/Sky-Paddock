@@ -2,7 +2,7 @@
 @use 'shared/_utils'as u;
 @use 'aviation-theme'as av;
 
-// 310px in total: headers 30 + rows 280 (7 x 40)
+// 310px in total: headers 30 + rows 252 (7 x 36) + 28 for the bottom bar (the supervisors and the update time), which has the room of its own
 .weather-display .main.work-schedule {
 	&.main {
 		overflow: hidden;
@@ -60,21 +60,21 @@
 
 				// the day column has nothing under it: a bigger text than the others (20 pt), centred in the height of the row
 				>.day {
-					top: 6px;
+					top: 4px;
 					font-size: 20pt;
 				}
 
 				>.shift,
 				>.start,
 				>.end {
-					top: 4px;
+					top: 3px;
 					font-size: 16pt;
 				}
 
 				>.r-shift,
 				>.r-start,
 				>.r-end {
-					top: 22px;
+					top: 20px;
 					font-family: 'Star4000 Small';
 					font-size: 13px;
 					line-height: 13px;
@@ -106,7 +106,7 @@
 				display: block;
 			}
 
-			height: 280px;
+			height: 252px;
 			background: repeating-linear-gradient(0deg, c.$gradient-main-background-2 0px,
 					c.$gradient-main-background-1 136px,
 					c.$gradient-main-background-1 202px,
@@ -115,7 +115,7 @@
 
 			.schedule-row {
 				position: relative;
-				height: 40px;
+				height: 36px;
 				font-family: 'Star4000 Large';
 				font-size: 24pt;
 				color: white;

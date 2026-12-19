@@ -497,6 +497,27 @@ test('the version mark says the work version (package.json) in work mode and the
 });
 
 // outside work mode the star of the gate of the owner with a colleague (the Pi marks it) is drawn on the Gates page
+// the bottom bar (the supervisors and the update time take turns in it) has a place of its own: it is never over the last day of the week
+['normal', 'wide'].forEach((mode) => test(`Work Schedule (${mode}): the last day of the week is above the bottom bar`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const extra = { normal: {}, wide: { 'settings-wide-checkbox': 'true' } }[mode];
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule'], extra);
+	for (let steps = 0; steps < 10 && !(await page.locator('#work-schedule-html .schedule-page.week').isVisible()); steps += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		await page.evaluate(() => document.querySelector('#NavigateNext').click());
+		// eslint-disable-next-line no-await-in-loop
+		await page.waitForTimeout(300);
+	}
+	await expect(page.locator('#work-schedule-html .schedule-page.week')).toBeVisible();
+	const { rows, footer } = await page.evaluate(() => ({
+		rows: [...document.querySelectorAll('#work-schedule-html .schedule-row')].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect().bottom),
+		footer: document.querySelector('#work-schedule-html .source-footer').getBoundingClientRect().top,
+	}));
+	expect(rows.length).toBeGreaterThan(0);
+	expect(Math.max(...rows)).toBeLessThanOrEqual(footer + 0.5);
+}));
+
 test('the star of a gate is drawn on the Gates page outside work mode', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(120_000);
