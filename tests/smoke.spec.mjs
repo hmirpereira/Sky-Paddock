@@ -228,6 +228,14 @@ const METAR_CASES = {
 			+ `PROB30 ${t.plus({ hours: 11 }).toFormat('ddHH')}/${t.plus({ hours: 14 }).toFormat('ddHH')} 0800 FG VV002 `
 			+ `FM${t.plus({ hours: 15 }).toFormat('ddHH')}00 VRB03KT CAVOK BECMG ${t.plus({ hours: 20 }).toFormat('ddHH')}/${t.plus({ hours: 22 }).toFormat('ddHH')} 28012KT 9999 SCT030`,
 	},
+	// the layers the owner saw touching: a few metres apart, and four close ones under a forecast
+	low: { metar: 'LPPT 111330Z 10011KT 1500 BR FEW001 BKN003 FEW015TCU 16/16 Q0991', taf: null },
+	close: { metar: 'LPPT 111330Z 10011KT 4000 -RA FEW005 SCT006 BKN007CB OVC008 16/15 Q0991', taf: 'busy' },
+	// long weather, a strong wind, a negative dew point and a forecast with a long row
+	extreme: {
+		metar: 'LPPT 111330Z 12025G37KT 0800 +TSRAGS SHRASN BR VCFG BKN002 OVC005CB M12/M20 Q0968 TEMPO 0400 +TSGRRA',
+		taf: 'busy',
+	},
 	calm: { metar: 'LPPT 111330Z VRB02KT CAVOK 22/08 Q1021 NOSIG', taf: null },
 };
 Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mode'].forEach((mode) => test(`METAR (${name}, ${mode}): no text or picture is on top of another`, async ({ page, record }) => {
@@ -235,8 +243,9 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 	test.setTimeout(120_000);
 	const meta = readMeta();
 	const pi = piResponses(meta.time);
-	if (sky?.taf) {
-		pi['/taf.json'] = { station: 'LPPT', raw: sky.taf(DateTime.fromMillis(meta.time, { zone: 'utc' }).minus({ hours: 1 })), fetched: new Date(meta.time).toISOString() };
+	const tafOf = sky?.taf === 'busy' ? METAR_CASES.busy.taf : sky?.taf;
+	if (tafOf) {
+		pi['/taf.json'] = { station: 'LPPT', raw: tafOf(DateTime.fromMillis(meta.time, { zone: 'utc' }).minus({ hours: 1 })), fetched: new Date(meta.time).toISOString() };
 	}
 	const routes = sky ? (p) => p.route('https://metar.vatsim.net/**', (route) => route.fulfill({ status: 200, contentType: 'text/plain', body: sky.metar })) : null;
 	await openRotation(page, pi, ['metar'], mode === 'work mode' ? { 'settings-workMode-checkbox': 'true' } : { 'settings-wide-checkbox': 'true' }, routes);
@@ -262,7 +271,10 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 				left, right, top, bottom, width: right - left, height: bottom - top,
 			};
 		};
-		const rects = items.map((e) => ({ e, r: box(e) })).filter(({ r }) => r.width > 0 && r.height > 0);
+		// what is wrapped out of sight in a forecast row (its last parts) is not there to be measured; the first two parts, the weather and the ceiling, must be seen
+		const hidden = (e) => { const row = e.closest('.period .text'); return row && e.parentElement === row && e.getBoundingClientRect().bottom > row.getBoundingClientRect().bottom + 1; };
+		const GRAPHIC = '.puffs, .pill, .mark, .lane';
+		const rects = items.filter((e) => !hidden(e)).map((e) => ({ e, r: box(e) })).filter(({ r }) => r.width > 0 && r.height > 0);
 		const label = (e) => `${`${e.closest('[class]')?.className?.baseVal ?? e.className}`.slice(0, 40)}:${(e.textContent || '').trim().slice(0, 24)}`;
 		const out = [];
 		rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => {
@@ -270,6 +282,8 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 			const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
 			const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
 			if (w > 1.5 && h > 1.5) out.push(`${label(a.e)} x ${label(b.e)} (${w.toFixed(1)} x ${h.toFixed(1)})`);
+			// stacked things do not touch: their boxes have some air between them (the font boxes are taller than the letters, so a gap of 0 is already tight)
+			else if (w > 2 && h > -0.5 && h <= 1.5 && (a.e.matches(GRAPHIC) || b.e.matches(GRAPHIC))) out.push(`${label(a.e)} / ${label(b.e)} touch (${(-h).toFixed(1)} px apart)`);
 		}));
 		// nothing runs out of its frame: the hero's last block ends inside the hero, and the tiles inside the screen
 		const frame = (outer, inner) => {
@@ -278,6 +292,13 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 			if (o && last && last.getBoundingClientRect().bottom > o.getBoundingClientRect().bottom + 0.5) out.push(`${inner} runs out of ${outer}`);
 		};
 		frame('.metar-hero', '.metar-hero .hero-text > :not([hidden])');
+		// nothing is cut: no value or sentence runs out of its box, and a forecast row shows at least its weather and its ceiling (what does not fit is the end: visibility, wind)
+		[...root.querySelectorAll('.sub, .hero-weather, .value')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1)
+			.forEach((e) => out.push(`${e.className}:${e.textContent.slice(0, 20)} is cut`));
+		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
+			const { bottom } = e.getBoundingClientRect();
+			if ([...e.children].slice(0, 2).some((c) => c.getBoundingClientRect().bottom > bottom + 1)) out.push(`forecast row hides its weather or ceiling: ${e.textContent.slice(0, 30)}`);
+		});
 		return out;
 	});
 	expect(clashes).toEqual([]);

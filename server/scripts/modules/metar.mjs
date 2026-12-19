@@ -170,8 +170,11 @@ const drawCompass = (elem, d) => {
 const COVER_PUFFS = {
 	FEW: 3, SCT: 5, BKN: 8, OVC: 11, VV: 11,
 };
-// the height of a cloud drawing (units of the chart), at full size
+// the height of a cloud drawing (units of the chart), at full size, the room kept between two clouds, and the size of a label and the room between two
 const CLOUD_HEIGHT = 19;
+const CLOUD_GAP = 2.5;
+const PILL_HEIGHT = 14;
+const PILL_GAP = 17;
 const drawSky = (elem, d) => {
 	const sky = elem.querySelector('.sky');
 	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
@@ -187,15 +190,21 @@ const drawSky = (elem, d) => {
 	const height = sky.clientHeight || 150;
 	sky.skySize = `${sky.clientWidth}x${sky.clientHeight}`;
 	sky.setAttribute('viewBox', `0 0 ${width} ${height}`);
-	const CHART = {
-		left: 42, right: width - 8, top: 9, bottom: height - 13, puffsFrom: 52,
-	};
 	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
-	// a label is a pill PILL_HEIGHT high, and two labels are PILL_GAP apart: as many layers are drawn as have a label that fits in the chart (at
-	// most four); the lowest ones (the ceiling is among them) are drawn and the rest is counted
-	const PILL_HEIGHT = 14;
-	const PILL_GAP = 16;
-	const slots = Math.max(1, Math.min(4, Math.floor((CHART.bottom - CHART.top - PILL_HEIGHT) / PILL_GAP) + 1));
+	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);
+	// a label is a pill PILL_HEIGHT high and two labels are PILL_GAP apart: as many layers are drawn as have a label that fits in the chart (at most four);
+	// the lowest ones (the ceiling is among them) are drawn and the rest is counted under the 0 line, which takes some room from the bottom
+	const slotsIn = (top, bottom) => Math.max(1, Math.min(4, Math.floor((bottom - top - PILL_HEIGHT) / PILL_GAP) + 1));
+	const TOP = 5;
+	let bottom = height - 7;
+	let slots = slotsIn(TOP, bottom);
+	if (unknown.length || known.length > slots) {
+		bottom = height - 13;
+		slots = slotsIn(TOP, bottom);
+	}
+	const CHART = {
+		left: 42, right: width - 8, top: TOP, bottom, puffsFrom: 44,
+	};
 	const drawn = known.slice(0, slots);
 	const high = Math.max(0, ...drawn.map((layer) => metres(layer.feet)));
 	// the scale keeps some room above the highest layer (the clouds are drawn above their base)
@@ -209,55 +218,68 @@ const drawSky = (elem, d) => {
 		const feet = scale.step * i;
 		nodes.push(svgEl('path', { class: 'grid', d: `M${CHART.left} ${y(feet).toFixed(1)}H${CHART.right}` }));
 		// a small chart has room for a figure every other line only
-		if (height >= 120 || i % 2 === 0) {
+		// (the top figure is left out where it would run out of the box)
+		if ((height >= 120 || i % 2 === 0) && y(feet) >= 8) {
 			nodes.push(svgEl('text', {
 				class: 'axis', x: CHART.left - 5, y: (y(feet) + 3).toFixed(1), 'text-anchor': 'end',
 			}, feet.toLocaleString('en-US')));
 		}
 	}
-	// the pills are as wide as their text (measured with the pill's own style) and sit at the right edge; the clouds stay to the left of all of them
+	// the pills are as wide as their text (measured with the pill's own style, plus room for its outline) and sit at the right edge
 	const measure = (label) => {
 		const probe = svgEl('g', { class: 'pill' });
 		probe.append(svgEl('text', {}, label));
 		sky.append(probe);
 		const textWidth = probe.querySelector('text').getComputedTextLength();
 		probe.remove();
-		return Math.ceil(textWidth) + 12;
+		return Math.ceil(textWidth) + 16;
 	};
 	const labels = drawn.map((layer) => {
 		const caption = `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}`;
 		return {
-			layer, text: caption, width: measure(caption), y: y(metres(layer.feet)) - 8, base: y(metres(layer.feet)) - 3,
+			text: caption, width: measure(caption), y: y(metres(layer.feet)) - 8, base: y(metres(layer.feet)) - 3,
 		};
 	});
-	// the clouds are drawn smaller where two layers are close, so that one never touches the next
-	const closest = Math.min(...drawn.slice(1).map((layer, i) => y(metres(drawn[i].feet)) - y(metres(layer.feet))), CLOUD_HEIGHT);
-	const shrink = Math.max(0.45, Math.min(1, (closest - 1.5) / CLOUD_HEIGHT));
-	const puffsTo = Math.min(width - 62, CHART.right + 4 - Math.max(0, ...labels.map((label) => label.width)) - 8 - 16 * shrink);
-	drawn.forEach((layer) => {
-		const base = y(metres(layer.feet));
-		// as many clouds as the cover says, fewer where the room to the left of the labels has no space for them (they are 8 apart at least)
-		const room = Math.max(0, puffsTo - CHART.puffsFrom);
-		const puffs = Math.max(1, Math.min(COVER_PUFFS[layer.cover], Math.floor(room / 8) + 1));
-		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
-		for (let i = 0; i < puffs; i += 1) {
-			const x = CHART.puffsFrom + (puffs === 1 ? 0 : (Math.max(room, 0) * i) / (puffs - 1));
-			group.append(
-				svgEl('ellipse', {
-					cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
-				}),
-				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
-				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-			);
-		}
-		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
-	});
+	// the cloud of a layer rises from its base up to CLOUD_HEIGHT * its size: a layer whose next one is close gets a smaller cloud (not below 0.45), and where
+	// two bases are closer still, the cloud of the higher one is lifted off its line, so that no two clouds touch
+	const bases = drawn.map((layer) => y(metres(layer.feet)));
+	const sizes = bases.map((base, i) => Math.max(0.45, Math.min(1, ((i + 1 < bases.length ? base - bases[i + 1] : base - CHART.top) - CLOUD_GAP) / CLOUD_HEIGHT)));
+	const lifts = [];
+	bases.forEach((base, i) => { lifts.push(i ? Math.min(base, lifts[i - 1] - CLOUD_HEIGHT * sizes[i - 1] - CLOUD_GAP) : base); });
 	// labels at the right edge, each at the height of its layer; where two would overlap they are pushed apart, and a short line joins each pill to its layer
 	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
 	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - PILL_GAP) label.y = labels[i - 1].y - PILL_GAP; });
 	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + PILL_HEIGHT / 2 + PILL_GAP * (labels.length - 1 - i)); });
 	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 4); });
+	drawn.forEach((layer, i) => {
+		const base = bases[i];
+		// the clouds stay to the left of the labels at their height (all of them), as many as the cover says (they may overlap each other: a few are far apart, many
+		// are packed); where a long label leaves too little room, the cloud is smaller
+		const reaches = (size) => {
+			const top = lifts[i] - CLOUD_HEIGHT * size - 1;
+			return Math.min(...labels.filter((label) => label.y + PILL_HEIGHT / 2 + 1 > top && label.y - PILL_HEIGHT / 2 - 1 < lifts[i] + 1).map((label) => CHART.right + 4 - label.width));
+		};
+		const left = reaches(sizes[i]);
+		const shrink = Math.min(sizes[i], Math.max(0.3, (left - 3 - 44) / 30));
+		const reach = left - 3 - 15 * shrink;
+		const first = CHART.puffsFrom + 15 * shrink;
+		const room = Math.max(0, reach - first);
+		const puffs = Math.max(1, Math.min(COVER_PUFFS[layer.cover], Math.floor(room / 6) + 1));
+		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
+		const floor = lifts[i];
+		for (let k = 0; k < puffs; k += 1) {
+			const x = first + (puffs === 1 ? 0 : (room * k) / (puffs - 1));
+			group.append(
+				svgEl('ellipse', {
+					cx: x.toFixed(1), cy: (floor - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
+				}),
+				svgEl('circle', { cx: x.toFixed(1), cy: (floor - 9 * shrink).toFixed(1), r: 9 * shrink }),
+				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (floor - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (floor - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+			);
+		}
+		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
+	});
 	labels.forEach((label) => {
 		const pillWidth = label.width;
 		const lab = svgEl('g', { class: 'pill' });
@@ -268,7 +290,6 @@ const drawSky = (elem, d) => {
 		nodes.push(lab);
 	});
 	// layers without a known height cannot be drawn, and the ones above the fourth are not: they are named at the bottom, under the 0 line
-	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);
 	const notes = [];
 	if (unknown.length) notes.push(`${[...new Set(unknown)].map((cover) => (cover === 'VV' ? 'Obscured' : cover)).join(', ')} height n/a`);
 	if (known.length > drawn.length) notes.push(`+${known.length - drawn.length} higher`);
@@ -334,8 +355,9 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 	// the next periods (those not over), the soonest first
 	const coming = taf.periods.filter((period) => period.to > start).sort((a, b) => a.from - b.from);
 	const shown = coming.slice(0, 3);
-	tile.querySelector('.more').textContent = coming.length > shown.length ? `+${coming.length - shown.length} more` : '';
-	tile.querySelector('.periods').replaceChildren(...shown.map((period) => {
+	const more = tile.querySelector('.more');
+	const list = tile.querySelector('.periods');
+	list.replaceChildren(...shown.map((period) => {
 		const row = document.createElement('div');
 		row.className = `period c-${tone(period.category)}`;
 		const when = document.createElement('span');
@@ -351,19 +373,27 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		const shownLayer = r.cloudLayers.find((layer) => ['BKN', 'OVC', 'VV'].includes(layer.cover)) ?? r.cloudLayers[0];
 		const layers = [shownLayer].filter(Boolean).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
 		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
-		const words = [
-			// the wind only when it differs from the one of the base forecast
-			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
-			r.cavok ? 'CAVOK' : visibility,
+		// the parts in the order of what matters most (weather, ceiling, visibility, wind): the row is one line, and what does not fit wraps out of sight from
+		// the end, so the thunderstorm and the ceiling are never the part that is cut
+		const parts = [
 			r.weather.join(', ').toLowerCase(),
 			layers,
-		].filter(Boolean).join(' - ');
+			r.cavok ? 'CAVOK' : visibility,
+			// the wind only when it differs from the one of the base forecast
+			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
+		].filter(Boolean);
 		const detail = document.createElement('span');
 		detail.className = 'text';
-		detail.textContent = words;
+		// the weather may run over two lines; the ceiling, the visibility and the wind stay in one piece
+		detail.replaceChildren(...parts.map((part, i) => Object.assign(document.createElement('i'), { textContent: part, className: part === r.weather.join(', ').toLowerCase() && i === 0 ? '' : 'fixed' })), '');
 		row.append(when, chip, detail);
 		return row;
 	}));
+	// the rows have the room of three one-line ones: where a long weather takes two lines, the last period goes (and is counted in "more")
+	if (list.clientWidth) {
+		while (list.children.length > 1 && [...list.children].reduce((sum, row) => sum + row.offsetHeight + 1, 0) > 3 * 16 + 2) list.lastElementChild.remove();
+	}
+	more.textContent = coming.length > list.children.length ? `+${coming.length - list.children.length} more` : '';
 };
 
 // only the runway, as it lies on the ground (north up): a tall strip for a north-south one like Porto's. The wind is an arrow from where it blows from, split into
@@ -444,7 +474,7 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 		if (rwy.cross) entries.push([rwy.cross, 'cross']);
 		entries.push([Math.abs(rwy.head), rwy.head < 0 ? 'tail' : 'head']);
 		const width = Math.max(...entries.map(([figure, role]) => `${figure} kt ${role}`.length)) * 9;
-		const height = entries.length * 16;
+		const height = entries.length * 18;
 		let best = null;
 		for (let x0 = 2; x0 <= 198 - width; x0 += 6) {
 			for (let y0 = 8; y0 <= 262 - height; y0 += 6) {
@@ -458,13 +488,19 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 		const spot = best ?? { x0: 2, y0: 56 };
 		entries.forEach(([figure, role], i) => {
 			const node = svgEl('text', {
-				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12 + 16 * i), 'text-anchor': 'start',
+				class: 'figure', x: f(spot.x0), y: f(spot.y0 + 12 + 18 * i), 'text-anchor': 'start',
 			}, `${figure} kt `);
 			node.append(svgEl('tspan', { class: 'role' }, role));
 			nodes.push(node);
 		});
 	}
 	view.replaceChildren(...nodes);
+};
+
+// the dew point, in the words that fit the tile (a two-digit negative one has no room for "point": the figure is never cut)
+const dewText = (dew) => {
+	if (dew === null) return '';
+	return `dew point ${dew}°`.length > 13 ? `dew ${dew}°` : `dew point ${dew}°`;
 };
 
 const drawMetar = (elem, d, runways = [], taf = null) => {
@@ -527,7 +563,7 @@ const drawMetar = (elem, d, runways = [], taf = null) => {
 		}
 		return node;
 	};
-	tile('temperature', d.temperature === null ? 'n/a' : `${d.temperature}°C`, d.dewPoint === null ? '' : `dew point ${d.dewPoint}°`, 'temp');
+	tile('temperature', d.temperature === null ? 'n/a' : `${d.temperature}°C`, dewText(d.dewPoint), 'temp');
 	tile('pressure', d.pressureHpa === null ? 'n/a' : `${Math.round(d.pressureHpa)} hPa`, undefined, 'temp');
 	const spread = d.temperature !== null && d.dewPoint !== null ? d.temperature - d.dewPoint : null;
 	let humiditySub = spread === null ? '' : `spread ${spread}°`;

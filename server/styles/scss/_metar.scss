@@ -112,7 +112,7 @@ $soft: av.$av-light-blue;
 			}
 
 			.hero-weather { font-size: 11pt; line-height: 17px; color: $soft; }
-			.hero-weather.long { font-size: 9pt; line-height: 13px; }
+			.hero-weather.long { font-size: 9pt; line-height: 15px; }
 			.hero-weather:empty { display: none; }
 
 			.hero-meta { font-size: 9pt; line-height: 16px; color: $soft; span { display: block; } }
@@ -218,7 +218,7 @@ $soft: av.$av-light-blue;
 
 			// the four bands of the flight categories (1, 3 and 5 statute miles over 10 km), and the marker of the value
 			.vis-scale {
-				margin-top: 4px;
+				margin-top: 8px;
 
 				.track {
 					position: relative;
@@ -239,7 +239,7 @@ $soft: av.$av-light-blue;
 
 				.marks {
 					position: relative;
-					margin-top: 3px;
+					margin-top: 5px;
 					height: 13px;
 					font-size: 8pt;
 					line-height: 13px;
@@ -273,7 +273,7 @@ $soft: av.$av-light-blue;
 				margin: 3px 0 2px;
 
 				.lane { position: relative; height: 10px; border-radius: 4px; background: rgba(169, 196, 239, 0.25); overflow: hidden; }
-				.lane.change { height: 5px; margin-top: 2px; background: none; }
+				.lane.change { height: 5px; margin: 2px 0 2px; background: none; }
 				.lane i { position: absolute; top: 0; bottom: 0; background: var(--tone); }
 				.lane.change i, .lane i.prob { background: repeating-linear-gradient(135deg, var(--tone) 0 3px, transparent 3px 6px); }
 				.axis { position: relative; height: 14px; font-size: 8pt; line-height: 14px; color: $soft; em { position: absolute; font-style: normal; transform: translateX(-50%); } }
@@ -293,7 +293,7 @@ $soft: av.$av-light-blue;
 
 					.when { color: $soft; }
 					.chip { text-align: center; font-size: 8pt; color: #fff; background: var(--tone); border-radius: 4px; }
-					.text { overflow: hidden; text-overflow: ellipsis; }
+					.text { max-height: 32px; overflow: hidden; white-space: normal; i { font-style: normal; margin-right: 10px; } i.fixed { white-space: nowrap; } }
 				}
 			}
 		}
