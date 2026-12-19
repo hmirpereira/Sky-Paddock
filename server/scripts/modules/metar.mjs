@@ -173,6 +173,7 @@ const COVER_PUFFS = {
 // the height of a cloud drawing (units of the chart), at full size, the room kept between two clouds, and the size of a label and the room between two
 const CLOUD_HEIGHT = 19;
 const CLOUD_GAP = 2.5;
+const CLOUD_CLOSE = 7;
 const PILL_HEIGHT = 14;
 const PILL_GAP = 17;
 const drawSky = (elem, d) => {
@@ -232,7 +233,7 @@ const drawSky = (elem, d) => {
 		sky.append(probe);
 		const textWidth = probe.querySelector('text').getComputedTextLength();
 		probe.remove();
-		return Math.ceil(textWidth) + 16;
+		return Math.ceil(textWidth) + 20;
 	};
 	const labels = drawn.map((layer) => {
 		const caption = `${layer.cover === 'VV' ? 'Obscured' : layer.cover} ${metres(layer.feet).toLocaleString('en-US')} m${layer.type ? ` ${layer.type}` : ''}`;
@@ -240,42 +241,49 @@ const drawSky = (elem, d) => {
 			text: caption, width: measure(caption), y: y(metres(layer.feet)) - 8, base: y(metres(layer.feet)) - 3,
 		};
 	});
-	// the cloud of a layer rises from its base up to CLOUD_HEIGHT * its size: a layer whose next one is close gets a smaller cloud (not below 0.45), and where
-	// two bases are closer still, the cloud of the higher one is lifted off its line, so that no two clouds touch
+	// every cloud stands on its own base line: its height is CLOUD_HEIGHT times its size, and a layer with another one above it within CLOUD_CLOSE is drawn
+	// flatter, down to a strip. Layers closer than that (a few metres apart) are a cluster: they share the width, side by side, each on its own base line
 	const bases = drawn.map((layer) => y(metres(layer.feet)));
-	const sizes = bases.map((base, i) => Math.max(0.45, Math.min(1, ((i + 1 < bases.length ? base - bases[i + 1] : base - CHART.top) - CLOUD_GAP) / CLOUD_HEIGHT)));
-	const lifts = [];
-	bases.forEach((base, i) => { lifts.push(i ? Math.min(base, lifts[i - 1] - CLOUD_HEIGHT * sizes[i - 1] - CLOUD_GAP) : base); });
+	const clusters = [];
+	bases.forEach((base, i) => {
+		if (i && bases[i - 1] - base < CLOUD_CLOSE) clusters[clusters.length - 1].push(i);
+		else clusters.push([i]);
+	});
+	const clusterOf = (i) => clusters.find((cluster) => cluster.includes(i));
+	// the room above the cluster of a layer (up to the next layer, or the top of the chart)
+	const sizeAbove = (i) => {
+		const last = clusterOf(i).at(-1);
+		return Math.max(0.2, Math.min(1, (bases[i] - (last + 1 < bases.length ? bases[last + 1] : CHART.top) - CLOUD_GAP) / CLOUD_HEIGHT));
+	};
 	// labels at the right edge, each at the height of its layer; where two would overlap they are pushed apart, and a short line joins each pill to its layer
 	// first upwards, so that none sits on the one below; then, where the top of the chart stops them, downwards again, so that every one stays in the box
 	labels.forEach((label, i) => { if (i && label.y > labels[i - 1].y - PILL_GAP) label.y = labels[i - 1].y - PILL_GAP; });
 	labels.forEach((label, i) => { label.y = Math.max(label.y, CHART.top + PILL_HEIGHT / 2 + PILL_GAP * (labels.length - 1 - i)); });
 	labels.forEach((label) => { label.y = Math.min(label.y, CHART.bottom - 4); });
+	// the clouds stay to the left of the labels at their height (all of them)
+	const leftOf = (i) => Math.min(...labels.filter((label) => label.y + PILL_HEIGHT / 2 + 1 > bases[i] - CLOUD_HEIGHT - 1 && label.y - PILL_HEIGHT / 2 - 1 < bases[i] + 2)
+		.map((label) => CHART.right + 4 - label.width));
 	drawn.forEach((layer, i) => {
 		const base = bases[i];
-		// the clouds stay to the left of the labels at their height (all of them), as many as the cover says (they may overlap each other: a few are far apart, many
-		// are packed); where a long label leaves too little room, the cloud is smaller
-		const reaches = (size) => {
-			const top = lifts[i] - CLOUD_HEIGHT * size - 1;
-			return Math.min(...labels.filter((label) => label.y + PILL_HEIGHT / 2 + 1 > top && label.y - PILL_HEIGHT / 2 - 1 < lifts[i] + 1).map((label) => CHART.right + 4 - label.width));
-		};
-		const left = reaches(sizes[i]);
-		const shrink = Math.min(sizes[i], Math.max(0.3, (left - 3 - 44) / 30));
-		const reach = left - 3 - 15 * shrink;
-		const first = CHART.puffsFrom + 15 * shrink;
-		const room = Math.max(0, reach - first);
-		const puffs = Math.max(1, Math.min(COVER_PUFFS[layer.cover], Math.floor(room / 6) + 1));
+		const cluster = clusterOf(i);
+		const edge = Math.min(...cluster.map(leftOf)) - 3;
+		const slice = (edge - CHART.puffsFrom) / cluster.length;
+		const from = CHART.puffsFrom + slice * cluster.indexOf(i);
+		// as many clouds as the cover says, always (FEW < SCT < BKN < OVC): where there is little room they are smaller and overlap each other
+		const shrink = Math.min(sizeAbove(i), Math.max(0.2, slice / 30));
+		const first = from + 15 * shrink;
+		const room = Math.max(0, from + slice - 15 * shrink - first);
+		const puffs = COVER_PUFFS[layer.cover];
 		const group = svgEl('g', { class: `puffs ${layer.cover.toLowerCase()}${layer.type ? ' storm' : ''}` });
-		const floor = lifts[i];
 		for (let k = 0; k < puffs; k += 1) {
 			const x = first + (puffs === 1 ? 0 : (room * k) / (puffs - 1));
 			group.append(
 				svgEl('ellipse', {
-					cx: x.toFixed(1), cy: (floor - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
+					cx: x.toFixed(1), cy: (base - 3 * shrink).toFixed(1), rx: 15 * shrink, ry: 4 * shrink,
 				}),
-				svgEl('circle', { cx: x.toFixed(1), cy: (floor - 9 * shrink).toFixed(1), r: 9 * shrink }),
-				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (floor - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
-				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (floor - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+				svgEl('circle', { cx: x.toFixed(1), cy: (base - 9 * shrink).toFixed(1), r: 9 * shrink }),
+				svgEl('circle', { cx: (x - 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
+				svgEl('circle', { cx: (x + 10 * shrink).toFixed(1), cy: (base - 5 * shrink).toFixed(1), r: 6.5 * shrink }),
 			);
 		}
 		nodes.push(svgEl('path', { class: 'base', d: `M${CHART.left} ${base.toFixed(1)}H${CHART.right}` }), group);
@@ -373,26 +381,39 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		const shownLayer = r.cloudLayers.find((layer) => ['BKN', 'OVC', 'VV'].includes(layer.cover)) ?? r.cloudLayers[0];
 		const layers = [shownLayer].filter(Boolean).map((layer) => `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}`).join(' ');
 		const visibility = r.visibilityMetres === null ? '' : visibilityText(r);
-		// the parts in the order of what matters most (weather, ceiling, visibility, wind): the row is one line, and what does not fit wraps out of sight from
-		// the end, so the thunderstorm and the ceiling are never the part that is cut
+		// the parts in the order of what matters most (ceiling, visibility, weather, wind); the row is one line and what does not fit is dropped whole, from the
+		// end, and counted ("+2"), so that nothing is cut in the middle and nothing goes without a sign
 		const parts = [
-			r.weather.join(', ').toLowerCase(),
 			layers,
 			r.cavok ? 'CAVOK' : visibility,
+			r.weather.join(', ').toLowerCase(),
 			// the wind only when it differs from the one of the base forecast
 			r.windSpeedKt === null || (period !== taf.periods[0] && r.windDirection === base.windDirection && r.windSpeedKt === base.windSpeedKt) ? '' : windText(r),
 		].filter(Boolean);
 		const detail = document.createElement('span');
 		detail.className = 'text';
-		// the weather may run over two lines; the ceiling, the visibility and the wind stay in one piece
-		detail.replaceChildren(...parts.map((part, i) => Object.assign(document.createElement('i'), { textContent: part, className: part === r.weather.join(', ').toLowerCase() && i === 0 ? '' : 'fixed' })), '');
+		detail.parts = parts;
 		row.append(when, chip, detail);
 		return row;
 	}));
-	// the rows have the room of three one-line ones: where a long weather takes two lines, the last period goes (and is counted in "more")
-	if (list.clientWidth) {
-		while (list.children.length > 1 && [...list.children].reduce((sum, row) => sum + row.offsetHeight + 1, 0) > 3 * 16 + 2) list.lastElementChild.remove();
-	}
+	// each row shows as many of its parts as fit its width; a row has a width only where the tile is on screen, so the fit is made again when it gets one
+	const fit = () => list.querySelectorAll('.text').forEach((detail) => {
+		const show = (count) => {
+			const dropped = detail.parts.length - count;
+			detail.replaceChildren(
+				...detail.parts.slice(0, count).map((part) => Object.assign(document.createElement('i'), { textContent: part })),
+				...(dropped ? [Object.assign(document.createElement('i'), { textContent: `+${dropped}`, className: 'dropped' })] : []),
+			);
+		};
+		let count = detail.parts.length;
+		show(count);
+		while (count > 1 && detail.clientWidth && detail.scrollWidth > detail.clientWidth + 0.5) {
+			count -= 1;
+			show(count);
+		}
+	});
+	fit();
+	new ResizeObserver(() => { if (list.clientWidth && `${list.clientWidth}` !== list.fitWidth) { list.fitWidth = `${list.clientWidth}`; fit(); } }).observe(list);
 	more.textContent = coming.length > list.children.length ? `+${coming.length - list.children.length} more` : '';
 };
 

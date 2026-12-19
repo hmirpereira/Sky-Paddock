@@ -236,6 +236,15 @@ const METAR_CASES = {
 		metar: 'LPPT 111330Z 12025G37KT 0800 +TSRAGS SHRASN BR VCFG BKN002 OVC005CB M12/M20 Q0968 TEMPO 0400 +TSGRRA',
 		taf: 'busy',
 	},
+	// six layers (four are drawn), many weather groups, and a forecast with the long words of a storm
+	six: { metar: 'LPPT 111330Z 25012KT 9999 FEW009 SCT030 BKN045CB BKN100 OVC200 OVC300 12/08 Q1004', taf: 'busy' },
+	gale: { metar: 'LPPT 111330Z 12040G55KT 0300 +TSGRRA +SHSNRAGS FZFG BLSN VCSH VCTS DRSN OVC001 M02/M03 Q0950', taf: null },
+	storm: {
+		metar: 'LPPT 111330Z 20030G45KT 1200 +TSRA BR BKN001 OVC004CB 14/13 Q0985',
+		taf: (t) => `TAF LPPT ${t.toFormat('ddHHmm')}Z ${t.toFormat('ddHH')}/${t.plus({ hours: 24 }).toFormat('ddHH')} 20025G40KT 1200 +TSRAGR BR BKN001 OVC004CB `
+			+ `TEMPO ${t.plus({ hours: 3 }).toFormat('ddHH')}/${t.plus({ hours: 8 }).toFormat('ddHH')} 0400 +TSRAGS FG VV001 `
+			+ `BECMG ${t.plus({ hours: 9 }).toFormat('ddHH')}/${t.plus({ hours: 12 }).toFormat('ddHH')} 27010KT 9999 NSW SCT020`,
+	},
 	calm: { metar: 'LPPT 111330Z VRB02KT CAVOK 22/08 Q1021 NOSIG', taf: null },
 };
 Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mode'].forEach((mode) => test(`METAR (${name}, ${mode}): no text or picture is on top of another`, async ({ page, record }) => {
@@ -262,7 +271,10 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 			if (!own(e)) return e.getBoundingClientRect();
 			const range = document.createRange();
 			range.selectNodeContents(e);
-			const parts = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+			// (the lines a clamped text hides are not seen)
+			const frame = e.getBoundingClientRect();
+			const clipped = getComputedStyle(e).overflow === 'hidden';
+			const parts = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0 && !(clipped && r.bottom > frame.bottom + 1));
 			const left = Math.min(...parts.map((r) => r.left));
 			const right = Math.max(...parts.map((r) => r.right));
 			const top = Math.min(...parts.map((r) => r.top));
@@ -271,10 +283,8 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 				left, right, top, bottom, width: right - left, height: bottom - top,
 			};
 		};
-		// what is wrapped out of sight in a forecast row (its last parts) is not there to be measured; the first two parts, the weather and the ceiling, must be seen
-		const hidden = (e) => { const row = e.closest('.period .text'); return row && e.parentElement === row && e.getBoundingClientRect().bottom > row.getBoundingClientRect().bottom + 1; };
 		const GRAPHIC = '.puffs, .pill, .mark, .lane';
-		const rects = items.filter((e) => !hidden(e)).map((e) => ({ e, r: box(e) })).filter(({ r }) => r.width > 0 && r.height > 0);
+		const rects = items.map((e) => ({ e, r: box(e) })).filter(({ r }) => r.width > 0 && r.height > 0);
 		const label = (e) => `${`${e.closest('[class]')?.className?.baseVal ?? e.className}`.slice(0, 40)}:${(e.textContent || '').trim().slice(0, 24)}`;
 		const out = [];
 		rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => {
@@ -292,13 +302,25 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 			if (o && last && last.getBoundingClientRect().bottom > o.getBoundingClientRect().bottom + 0.5) out.push(`${inner} runs out of ${outer}`);
 		};
 		frame('.metar-hero', '.metar-hero .hero-text > :not([hidden])');
+		// the clouds stand on their own base line, and a thicker cover has no fewer clouds than a thinner one
+		const RANK = {
+			few: 1, sct: 2, bkn: 3, ovc: 4, vv: 4,
+		};
+		const rows = [...root.querySelectorAll('.sky .puffs')].map((g) => {
+			const baseY = Number(g.previousElementSibling?.getAttribute('d')?.match(/^M[\d.]+ ([\d.]+)/)?.[1]);
+			const bottom = Math.max(...[...g.querySelectorAll('ellipse')].map((e) => Number(e.getAttribute('cy')) + Number(e.getAttribute('ry'))));
+			if (Math.abs(bottom - baseY) > 2) out.push(`${g.classList[1]} cloud is ${(baseY - bottom).toFixed(1)} units off its base line`);
+			return { rank: RANK[g.classList[1]], count: g.querySelectorAll('ellipse').length };
+		});
+		rows.forEach((a) => rows.forEach((b) => { if (a.rank < b.rank && a.count > b.count) out.push('a thicker cover has fewer clouds than a thinner one'); }));
+		// a forecast row ends inside its box, and says so when it drops parts
+		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
+			const edge = e.getBoundingClientRect().right;
+			if ([...e.children].some((c) => c.getBoundingClientRect().right > edge + 0.5)) out.push(`forecast row runs out sideways: ${e.textContent.slice(0, 30)}`);
+		});
 		// nothing is cut: no value or sentence runs out of its box, and a forecast row shows at least its weather and its ceiling (what does not fit is the end: visibility, wind)
 		[...root.querySelectorAll('.sub, .hero-weather, .value')].filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1)
 			.forEach((e) => out.push(`${e.className}:${e.textContent.slice(0, 20)} is cut`));
-		[...root.querySelectorAll('.period .text')].filter((e) => e.getClientRects().length).forEach((e) => {
-			const { bottom } = e.getBoundingClientRect();
-			if ([...e.children].slice(0, 2).some((c) => c.getBoundingClientRect().bottom > bottom + 1)) out.push(`forecast row hides its weather or ceiling: ${e.textContent.slice(0, 30)}`);
-		});
 		return out;
 	});
 	expect(clashes).toEqual([]);
