@@ -5,46 +5,10 @@
 	&.main {
 		overflow-y: hidden;
 
-		.column-headers {
-			background-color: var(--column-header, #{c.$column-header});
-			height: 20px;
-			position: absolute;
-			width: 100%;
-		}
-
-		.column-headers {
-			position: sticky;
-			top: 0px;
-			z-index: 5;
-			// its own layer: the sticky header is moved by the browser on every scroll step (1 px each), and without one it trembled on the Pi
-			will-change: transform;
-
-			div {
-				display: inline-block;
-				font-family: 'Star4000 Small';
-				font-size: 24pt;
-				color: c.$column-header-text;
-				position: absolute;
-				top: -14px;
-				z-index: 5;
-				@include u.text-shadow();
-			}
-
-			.temp {
-				left: 355px;
-			}
-
-			.like {
-				left: 435px;
-			}
-
-			.wind {
-				left: 535px;
-			}
-		}
-
+		// the rows start below the headings, which are outside the box that scrolls
 		.hourly-lines {
 			min-height: 338px;
+			margin-top: 20px;
 			padding-top: 10px;
 
 			background: repeating-linear-gradient(0deg, var(--rows-2, #{c.$gradient-main-background-2}) 0px,
@@ -94,4 +58,30 @@
 			}
 		}
 	}
+}
+
+// the headings of the list do not scroll: they are not inside the box that scrolls (a sticky heading was moved by the browser on every step and trembled on the Pi),
+// and sit over its first 20 px, where its rows start below them
+.weather-display .hourly-headers {
+	background-color: var(--column-header, #{c.$column-header});
+	height: 20px;
+	width: 640px;
+	position: absolute;
+	z-index: 5;
+	pointer-events: none;
+
+	div {
+		display: inline-block;
+		font-family: 'Star4000 Small';
+		font-size: 24pt;
+		color: c.$column-header-text;
+		position: absolute;
+		top: -14px;
+		z-index: 5;
+		@include u.text-shadow();
+	}
+
+	.temp { left: 355px; }
+	.like { left: 435px; }
+	.wind { left: 535px; }
 }

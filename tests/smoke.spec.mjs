@@ -679,6 +679,29 @@ test('no name is highlighted on the Gates page with Personal Gates off', async (
 	expect(names.join(' ')).not.toMatch(/NUNO P/);
 });
 
+// Hourly Forecast: the headings (TEMP, LIKE, WIND) are not in the box that scrolls and do not move with it (a sticky heading trembled on the Pi)
+test('the Hourly Forecast headings stay where they are while the list scrolls', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['hourly'], {});
+	const main = page.locator('#hourly-html .main.hourly');
+	const heads = page.locator('#hourly-html .hourly-headers');
+	await expect(heads).toBeVisible();
+	expect(await heads.evaluate((e) => !e.closest('.main'))).toBe(true);
+	const tops = [];
+	for (const y of [0, 7, 31, 100, 180]) {
+		// eslint-disable-next-line no-await-in-loop
+		await main.evaluate((e, to) => { e.scrollTo(0, to); }, y);
+		// eslint-disable-next-line no-await-in-loop
+		tops.push(await heads.evaluate((e) => e.getBoundingClientRect().top));
+	}
+	expect(new Set(tops).size).toBe(1);
+	// the first row starts under the headings
+	await main.evaluate((e) => { e.scrollTo(0, 0); });
+	const [headBottom, rowTop] = await page.evaluate(() => [document.querySelector('#hourly-html .hourly-headers').getBoundingClientRect().bottom, document.querySelector('#hourly-html .hourly-row:not(.template)').getBoundingClientRect().top]);
+	expect(rowTop).toBeGreaterThanOrEqual(headBottom - 0.5);
+});
+
 // Christmas snow: flakes fall in normal mode (they move), and in work mode they are not shown
 test('the Christmas snow falls in normal mode and is hidden in work mode', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
