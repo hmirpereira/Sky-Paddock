@@ -689,12 +689,11 @@ test('the Hourly Forecast headings stay where they are while the list scrolls', 
 	await expect(heads).toBeVisible();
 	expect(await heads.evaluate((e) => !e.closest('.main'))).toBe(true);
 	const tops = [];
-	for (const y of [0, 7, 31, 100, 180]) {
-		// eslint-disable-next-line no-await-in-loop
+	await [0, 7, 31, 100, 180].reduce(async (done, y) => {
+		await done;
 		await main.evaluate((e, to) => { e.scrollTo(0, to); }, y);
-		// eslint-disable-next-line no-await-in-loop
 		tops.push(await heads.evaluate((e) => e.getBoundingClientRect().top));
-	}
+	}, Promise.resolve());
 	expect(new Set(tops).size).toBe(1);
 	// the first row starts under the headings
 	await main.evaluate((e) => { e.scrollTo(0, 0); });
