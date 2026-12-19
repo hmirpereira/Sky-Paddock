@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.2** (2026-12-19): the falling snow has no opacity limit any more (far 50 to 70 %, middle 65 to 85 %, near 80 to 95 %): brighter and whiter.
 - **1.62.1** (2026-12-18): the near flakes of the falling snow are a six-armed vector snowflake (`images/christmas/floco.svg`, after "Four SVG Snowflakes" by pd4u, CC0, Wikimedia Commons), 40 to 60 px, turning slowly, in place of three crossed lines (60 flakes in all).
 - **1.62.0** (2026-12-18): the falling snow has depth: three layers (far, middle, near) of different size, speed and opacity, flakes that sway from side to side, small turning crystals near the screen and a gust of wind now and then. 62 flakes, every one at most 55 % opaque, one gust of wind for the three layers every 75 s, only `transform` and `opacity` (and `rotate`) are animated (`utils/snow.mjs`). Normal mode only; the setting Falling Snow turns it off.
 - **1.61.0** (2026-12-18): snow falls over the page in normal mode while the Christmas Effects are on (48 small flakes behind the pile of snow, CSS `transform` animation only). Work mode does not show it.

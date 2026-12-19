@@ -508,10 +508,10 @@ test('the Christmas snow falls in normal mode and is hidden in work mode', async
 	expect(motion.count).toBeLessThanOrEqual(140);
 	motion.keys.filter((key) => !['offset', 'easing', 'composite', 'computedOffset'].includes(key))
 		.forEach((key) => expect(['transform', 'opacity', 'rotate']).toContain(key));
-	// the opacity the fall reaches (the keyframes, with the flake's --o resolved) is never above 55 %, and neither is any flake's own --o
+	// the fall fades between 0 and the flake's own opacity, which is a real opacity (more than 0, at most 1)
 	expect(motion.fallOpacity.length).toBeGreaterThan(1);
-	motion.fallOpacity.forEach((value) => expect(Number(value)).toBeLessThanOrEqual(0.55));
-	expect(Math.max(...motion.dots)).toBeLessThanOrEqual(0.55);
+	motion.fallOpacity.forEach((value) => expect(Number(value)).toBeLessThanOrEqual(1));
+	expect(Math.min(...motion.dots)).toBeGreaterThan(0);
 	// the setting Falling Snow turns the snow off and leaves the lights and the pile
 	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-christmas-select': '2.00', 'settings-snow-checkbox': 'false' });
 	await expect(page.locator('#christmas .flakes')).toBeHidden();

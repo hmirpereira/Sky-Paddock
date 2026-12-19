@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS, MAX_OPACITY,
+	snowLayout, MAX_ELEMENTS, MAX_ANIMATIONS,
 } from '../../server/scripts/modules/utils/snow.mjs';
 
 test('the layout is the same every time', () => {
@@ -19,12 +19,15 @@ test('there are three layers and the elements stay within the budget', () => {
 	assert.ok(animations <= MAX_ANIMATIONS, `${animations} animations`);
 });
 
-test('near flakes are bigger and faster than far ones, and no flake is more opaque than the limit', () => {
+test('near flakes are bigger, faster and brighter than far ones', () => {
 	const [far, , near] = snowLayout();
 	const mean = (list, key) => list.reduce((sum, f) => sum + f[key], 0) / list.length;
 	assert.ok(mean(near.flakes, 'size') > mean(far.flakes, 'size') * 2);
 	assert.ok(mean(near.flakes, 'fall') < mean(far.flakes, 'fall'));
-	snowLayout().forEach((l) => assert.ok(l.flakes.every((f) => f.opacity <= MAX_OPACITY), l.name));
+	// the depth reads in the brightness too: the farther, the fainter
+	const [, middle] = snowLayout();
+	assert.ok(mean(far.flakes, 'opacity') < mean(middle.flakes, 'opacity') && mean(middle.flakes, 'opacity') < mean(near.flakes, 'opacity'));
+	snowLayout().forEach((l) => assert.ok(l.flakes.every((f) => f.opacity > 0 && f.opacity <= 1), l.name));
 });
 
 test('every flake starts inside or just beside the page and at some point of its fall', () => {
