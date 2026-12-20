@@ -330,9 +330,10 @@ class WorkSchedule extends WeatherDisplay {
 			const eta = div('.etas', f.eta ?? '');
 			// minutes to the arrival in small under the ETA ("T-45"), as of the moment the page is drawn; nothing once it has passed.
 			// Under 20 minutes it is orange and blinks slowly, under 10 red and faster
+			// An ETA after the departure time is the arrival of the evening before (the aircraft stayed overnight): no countdown
 			const at = DateTime.fromISO(`${day.date}T${f.eta}`, { zone: LOCAL_TZ });
 			const mins = Math.ceil(at.diffNow('minutes').minutes);
-			if (!later && at.isValid && mins >= 0) {
+			if (!later && at.isValid && mins >= 0 && !(f.time && f.eta > f.time)) {
 				const left = document.createElement('div');
 				left.className = 'left';
 				if (mins < 20) left.classList.add(mins < 10 ? 'now' : 'soon');

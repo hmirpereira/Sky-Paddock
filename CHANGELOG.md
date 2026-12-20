@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.9** (2026-12-20, work version W0.8.9 beta): Gates: an ETA later than the departure time is the arrival of the evening before (the aircraft stayed overnight), so it no longer gets a countdown (it showed T-1154 for a 06:00 flight).
 - **1.62.8** (2026-12-20, work version W0.8.8 beta): Work mode no longer shows the Hourly Forecast list (the Hourly Graph stays); the other weather screens are as before.
 - **1.62.7** (2026-12-19): Work Schedule: the supervisors and the update time are only on the Gates page. The Next Shift and Next 7 Days pages no longer keep what the Gates page had put in the bottom bar (it showed over the last day of the week), and the week list has its whole height again (the 7 x 40 px rows of before 1.62.5, which had left an empty strip).
 - **1.62.6** (2026-12-19): Hourly Forecast: the headings (TEMP, LIKE, WIND) are outside the box that scrolls, so nothing moves them while the list scrolls (the sticky heading still trembled on the Pi).

@@ -605,6 +605,24 @@ test('Work Schedule: the bar is empty on the Next 7 Days page and has the superv
 	expect(seen.filter(([name]) => name !== 'assignments').map(([, text]) => text)).toEqual(seen.filter(([name]) => name !== 'assignments').map(() => ''));
 });
 
+test('Gates: an ETA after the departure time is the evening before, so it has no countdown', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule']);
+	for (let steps = 0; steps < 20; steps += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		const title = await page.locator('#work-schedule-html .header .title.dual .bottom').textContent();
+		if (title.includes('Gates')) break;
+		// eslint-disable-next-line no-await-in-loop
+		await page.evaluate(() => document.querySelector('#NavigateNext').click());
+		// eslint-disable-next-line no-await-in-loop
+		await page.waitForTimeout(200);
+	}
+	const etas = await page.locator('#work-schedule-html .assign-lines .etas').evaluateAll((els) => els.map((e) => [e.firstChild?.textContent, !!e.querySelector('.left')]));
+	expect(etas.find(([text]) => text === '22:41')).toEqual(['22:41', false]);
+	expect(etas.some(([, countdown]) => countdown)).toBe(true);
+});
+
 test('the star of a gate is drawn on the Gates page outside work mode', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(120_000);
