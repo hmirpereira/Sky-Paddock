@@ -859,7 +859,9 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	const gap = await page.evaluate(() => {
 		const tile = document.querySelector('#metar-html .tile.clouds').getBoundingClientRect();
 		const sky = document.querySelector('#metar-html .tile.clouds .sky').getBoundingClientRect();
-		return { left: sky.left - tile.left, right: tile.right - sky.right, top: sky.top - tile.top, bottom: tile.bottom - sky.bottom, h: sky.height, wide: sky.width / tile.width };
+		return {
+			left: sky.left - tile.left, right: tile.right - sky.right, top: sky.top - tile.top, bottom: tile.bottom - sky.bottom, h: sky.height, wide: sky.width / tile.width,
+		};
 	});
 	expect(gap.wide).toBeGreaterThan(0.8);
 	console.log(JSON.stringify(gap));
