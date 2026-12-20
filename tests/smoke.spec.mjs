@@ -1122,3 +1122,19 @@ test('Overhead closest aircraft: an airline with a tail (Eurowings) shows it, wi
 	expect(await tail.getAttribute('src')).toMatch(/airlines\/EW\.png$/);
 	expect(await tail.evaluate((img) => getComputedStyle(img).filter)).toContain('tail-outline');
 });
+
+// the route service knows the airline (Volotea) but gives no IATA code: the tail comes from the callsign
+test('Overhead closest aircraft: a Volotea flight without an IATA code from the service still shows its tail', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const pi = piResponses(readMeta().time);
+	pi['/overhead.json'].aircraft.forEach((ac) => {
+		Object.assign(ac, {
+			callsign: 'VOE81AA', flight: null, airline: 'Volotea', iataAirline: null,
+		});
+	});
+	await openRotation(page, pi, ['overhead'], { 'settings-wide-checkbox': 'true', kiosk: 'true' });
+	const tail = page.locator('#overhead-html .overhead-page.closest .tail');
+	await expect(tail).toBeVisible();
+	expect(await tail.getAttribute('src')).toMatch(/airlines\/V7\.png$/);
+});

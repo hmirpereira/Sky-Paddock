@@ -15,7 +15,7 @@ import { plainText } from './utils/text.mjs';
 import { KM_PER_NM } from './utils/units.mjs';
 import { airportPoint, loadAirportCity } from './utils/local-place.mjs';
 import { workMode } from './utils/work-mode.mjs';
-import AIRLINE_TAILS from './utils/airline-tails.mjs';
+import { tailCode } from './utils/airline-tails.mjs';
 
 const SERVICE_URL = 'http://127.0.0.1:8095/overhead.json';
 // everything on screen is metric; ADS-B gives feet and knots
@@ -386,9 +386,9 @@ class Overhead extends WeatherDisplay {
 		card.querySelector('.airline').textContent = plainText(ac.airline ?? '');
 		const tail = card.querySelector('.tail');
 		// only the airlines that have a picture (utils/airline-tails.mjs): asking for the others would be a 404 at every draw
-		const hasTail = AIRLINE_TAILS.includes(ac.iataAirline);
-		tail.style.display = hasTail ? '' : 'none';
-		if (hasTail) tail.src = `images/airlines/${ac.iataAirline}.png`;
+		const tailIata = tailCode(ac.iataAirline, ac.callsign);
+		tail.style.display = tailIata ? '' : 'none';
+		if (tailIata) tail.src = `images/airlines/${tailIata}.png`;
 		// no route, or one that does not fit where the aircraft is (checked by the Pi service)
 		card.querySelector('.route').classList.toggle('unknown', !(ac.from?.iata && ac.to?.iata));
 		card.querySelector('.from .code').textContent = ac.from?.iata ?? '';

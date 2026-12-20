@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.64.7** (2026-12-20, work version W0.64.7 beta): Overhead, closest aircraft: the tail also shows when the route service names the airline but gives no IATA code (Volotea `VOE81AA`): it is found from the callsign (`tailCode` in `utils/airline-tails.mjs`)
 - **1.64.6** (2026-12-20, work version W0.64.6 beta): Gates page: the names of a gate are separated by a thin bar `|` with little room round it (5 px each side, dimmer) instead of " - ", in both modes.
 - **1.64.5** (2026-12-20, work version W0.64.5 beta): Overhead, closest aircraft: the tail has the thin white outline like every other tail of the project, and every airline with a tail picture shows it (Eurowings, KLM, TAP, Ryanair... were left out: only the Lufthansa group's five were listed; one list now, `utils/airline-tails.mjs`). The column headers of the Overhead list (FLIGHT, ALT M, KM, ROUTE) take the look of the Gates headers (Star4000 Small 24 pt, yellow), which the design rules now name as the standard of every aviation list.
 - **1.64.4** (2026-12-20, work version W0.64.4 beta): Work Schedule: the names on the Gates page (and the supervisors of the bottom bar) are the short names the Pi sends (`nomes` in `/schedule.json`, from its private file of equivalences); without one, the name of the roster as before.
