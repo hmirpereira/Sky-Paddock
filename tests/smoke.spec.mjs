@@ -1105,3 +1105,20 @@ test('the Gates page shows the short names the Pi sends, and the roster name wit
 	expect(crew).toMatch(/Paulo R/); // no short name for him: the roster name
 	expect(await page.locator('#work-schedule-html .source-footer').textContent()).toContain('Eva (SM1)');
 });
+
+// Overhead, the closest aircraft: the tail of every airline that has a picture (Eurowings too), with the white outline of every tail
+test('Overhead closest aircraft: an airline with a tail (Eurowings) shows it, with the thin white outline', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const pi = piResponses(readMeta().time);
+	pi['/overhead.json'].aircraft.forEach((ac) => {
+		Object.assign(ac, {
+			callsign: 'EWG9XY', flight: 'EW9123', airline: 'Eurowings', iataAirline: 'EW',
+		});
+	});
+	await openRotation(page, pi, ['overhead'], { 'settings-wide-checkbox': 'true', kiosk: 'true' }); // not work mode: it has no closest page
+	const tail = page.locator('#overhead-html .overhead-page.closest .tail');
+	await expect(tail).toBeVisible();
+	expect(await tail.getAttribute('src')).toMatch(/airlines\/EW\.png$/);
+	expect(await tail.evaluate((img) => getComputedStyle(img).filter)).toContain('tail-outline');
+});

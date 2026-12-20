@@ -51,6 +51,7 @@
 					width: 68px;
 					height: 48px;
 					object-fit: contain;
+					filter: url(#tail-outline); // a thin white outline (index.ejs), as on every tail of the project
 				}
 			}
 
@@ -379,12 +380,14 @@
 					height: 30px;
 					background: av.$av-column-header;
 
+					// the column headers of every aviation list (Gates, Departures, Cancellations): Star4000 Small 24 pt, yellow, 4 px up
 					div {
 						position: absolute;
-						top: -2px;
+						top: -4px;
 						font-family: 'Star4000 Small';
-						font-size: 22pt;
-						color: av.$av-light-blue;
+						font-size: 24pt;
+						color: av.$av-yellow;
+						@include u.text-shadow();
 					}
 				}
 

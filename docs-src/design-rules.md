@@ -39,6 +39,7 @@ The rules that keep every screen looking like the same project. They are the dec
 ## 5. Layout of the aviation screens
 
 - Header band (silver to steel blue, the logo at the left, the title, the clock at the right), column headers, rows on alternating stripes, the countdown bar, the bottom line.
+- **The column headers of the Gates page are the standard** for every aviation list (Gates, Departures, Cancellations, the list of the Overhead radar page, and any new one): a 30 px bar in `$column-header`, the words (FLIGHT, STAFF, STAND, ETA...) in Star4000 Small, 24 pt, `$av-yellow`, with the screen's text shadow, 4 px up (`top: -4px`) so that they clear the logo. Do not make a header smaller, another colour or lower on a new screen: change this rule first. (The small panel of the airport plan, 14 pt, is a legend and not a list.)
 - The bottom bar of a screen (sources, the update time, the page counter) is one still line, centred, at half opacity, 28 px high.
 - One page per screen where it can be; more pages only when the content needs them, as even as possible, with the counter at the right of the bottom bar.
 - The same thing is drawn the same way on every screen: the **north mark** is a solid arrow head with an N under it, in `$av-light-blue`, on the Airport METAR as on the Overhead Ground page; an aircraft, a stand or a runway number looks the same wherever it is. When a second screen needs something one already has, copy that drawing, do not invent another.
@@ -57,7 +58,7 @@ The rules that keep every screen looking like the same project. They are the dec
 
 - Only image files given by the owner, used as given (cropping and resizing are fine). The Formula 1 logos have their own outline (1 px red on the white F1 logo, 1 px black on the Plex one).
 - Pictures that cover the page (the garland, the pile of snow) never cover text: they go behind the data or in the bands where there is none.
-- Airline tails are `images/airlines/<IATA code>.png`, all the same size.
+- Airline tails are `images/airlines/<IATA code>.png`, all the same size, always with the thin white outline (`filter: url(#tail-outline)`, defined in `index.ejs`) wherever they are drawn: Gates, Departures, Cancellations and the closest aircraft of the Overhead screen. The airlines that have a picture are listed once, in `utils/airline-tails.mjs`.
 
 ## 8. How to check a design change
 

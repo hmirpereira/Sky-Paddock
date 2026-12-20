@@ -12,12 +12,11 @@ import { workMode } from './utils/work-mode.mjs';
 import ConversionHelpers from './utils/conversionHelpers.mjs';
 import fillFooter from './utils/footer.mjs';
 import { plainText } from './utils/text.mjs';
+import AIRLINE_TAILS from './utils/airline-tails.mjs';
 
 const SERVICE_URL = 'http://127.0.0.1:8095/cancelled.json';
 const AIRPORT_TZ = 'Europe/Lisbon';
 const ROWS_PER_PAGE = 6;
-// tail icons drawn so far (images/airlines/<IATA>.png); other airlines show none
-const TAIL_ICONS = ['LH', 'LX', 'OS', '4Y', 'SN', 'EW', 'AZ', 'TP', 'KL', 'UA', 'EC', 'U2', 'DS', 'FR', 'IB', 'TO', 'HV', 'V7'];
 // the Star4000 fonts draw accented letters blank (São Paulo -> S o Paulo), so accents are removed
 
 class Cancellations extends WeatherDisplay {
@@ -84,7 +83,7 @@ class Cancellations extends WeatherDisplay {
 			});
 			const airline = flight.number.slice(0, 2);
 			const tail = row.querySelector('.tail');
-			if (TAIL_ICONS.includes(airline)) tail.src = `images/airlines/${airline}.png`;
+			if (AIRLINE_TAILS.includes(airline)) tail.src = `images/airlines/${airline}.png`;
 			else tail.style.visibility = 'hidden';
 			return row;
 		});

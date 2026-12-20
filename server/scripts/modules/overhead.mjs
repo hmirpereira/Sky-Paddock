@@ -15,6 +15,7 @@ import { plainText } from './utils/text.mjs';
 import { KM_PER_NM } from './utils/units.mjs';
 import { airportPoint, loadAirportCity } from './utils/local-place.mjs';
 import { workMode } from './utils/work-mode.mjs';
+import AIRLINE_TAILS from './utils/airline-tails.mjs';
 
 const SERVICE_URL = 'http://127.0.0.1:8095/overhead.json';
 // everything on screen is metric; ADS-B gives feet and knots
@@ -49,7 +50,6 @@ const holdingPattern = ({
 		return [lat + north / 111.32, lon + east / (111.32 * Math.cos(toRad(lat)))];
 	});
 };
-const GROUP_ICONS = ['LH', 'LX', 'OS', '4Y', 'SN'];
 // airline logos drawn above the flight number on the radar, by ICAO airline code (the first
 // three letters of the callsign): add the code here and the file as images/overhead-logos/<CODE>.png
 // (drawn at 48 x 16 px, transparent background). Only codes listed here are asked for.
@@ -385,8 +385,8 @@ class Overhead extends WeatherDisplay {
 		card.querySelector('.callsign').textContent = flightText(ac);
 		card.querySelector('.airline').textContent = plainText(ac.airline ?? '');
 		const tail = card.querySelector('.tail');
-		// only the airlines of the group have a picture: asking for the others would be a 404 at every draw
-		const hasTail = GROUP_ICONS.includes(ac.iataAirline);
+		// only the airlines that have a picture (utils/airline-tails.mjs): asking for the others would be a 404 at every draw
+		const hasTail = AIRLINE_TAILS.includes(ac.iataAirline);
 		tail.style.display = hasTail ? '' : 'none';
 		if (hasTail) tail.src = `images/airlines/${ac.iataAirline}.png`;
 		// no route, or one that does not fit where the aircraft is (checked by the Pi service)
