@@ -31,7 +31,7 @@ The rules that keep every screen looking like the same project. They are the dec
 
 ## 4. Nothing on top of anything
 
-- **No text, picture or bar overlaps or touches another** *(test, every METAR case in both modes; the other screens are looked at, not yet measured)*: the smoke test measures every box on the screen. Stacked labels have air between them (the labels of the cloud chart: at least 5 screen px).
+- **No text, picture or bar overlaps or touches another** *(test: every METAR case, and every page of Gates, Departures, Cancellations, Overhead and News, in both modes; the weather and Formula 1 screens are still only looked at)*: the smoke tests measure the boxes of the letters and of the pictures. The line box of a font is taller than its letters, so a test leaves out 15 % above and below the letters; the two lines of the title and the clock of the header are a design of their own and are left out. Stacked labels have air between them (the labels of the cloud chart: at least 5 screen px).
 - **Nothing is cut or runs out of its box.** What does not fit is dropped whole, from the end, and counted ("+2", "+1 more"); a text is never cut in the middle of a word and never goes without a sign that something was left out.
 - A cloud, an arrow or a figure keeps clear of the others: the clouds of a chart stand on their own base line and stay to the left of the labels at their height; the figures of the wind stay 10 screen px from the north mark.
 - Rows that fill a screen fill it to the bottom: the dark of the last row goes down to the progress bar, so the lighter page behind never shows as a strip *(test: Gates)*.

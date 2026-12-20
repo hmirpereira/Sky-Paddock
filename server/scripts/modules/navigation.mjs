@@ -242,7 +242,7 @@ const navTo = (direction) => {
 	if (direction === msg.command.previousFrame) currentDisplay().navPrev();
 };
 
-// the aviation screens (together in DISPLAY_ORDER): within 3 hours of the start of a shift (always in work mode) they go round 4 times before the rotation moves on
+// the aviation screens (together in DISPLAY_ORDER): within 3 hours of the start of a shift (always in work mode) they go round 2 times before the rotation moves on
 const AVIATION = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
 const AVIATION_PASSES = 2;
 let aviationPass = 1;

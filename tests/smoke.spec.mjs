@@ -866,3 +866,72 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	expect(gap.wide).toBeGreaterThan(0.8);
 	console.log(JSON.stringify(gap));
 });
+
+// nothing on top of anything, on every aviation screen and the News, in both modes, on every page: the boxes of the letters (the line box less the room the font
+// keeps above and below the letters) and of the pictures of a screen do not overlap; the header (the clock, the two lines of the title) is a design of its own
+['work', 'personal'].forEach((mode) => ['work-schedule', 'departures', 'cancellations', 'overhead', 'news'].forEach((id) => {
+	test(`${id} (${mode}): no text or picture is on top of another, on any page`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(180_000);
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		await openRotation(page, piResponses(readMeta().time), [id], { 'settings-wide-checkbox': 'true', kiosk: 'true', ...(mode === 'work' ? { 'settings-workMode-checkbox': 'true' } : {}) });
+		await page.waitForTimeout(1500);
+		const found = [];
+		for (let step = 0; step < 4; step += 1) {
+			// eslint-disable-next-line no-await-in-loop
+			found.push(...await page.evaluate(() => {
+				const shown = document.querySelector('.weather-display.show .main');
+				const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+				const seen = (e) => {
+					for (let n = e; n && n !== shown.parentElement; n = n.parentElement) {
+						const s = getComputedStyle(n);
+						if (n.hidden || s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+					}
+					return true;
+				};
+				const items = [...shown.querySelectorAll('*')].filter((e) => !e.closest('svg') && !e.closest('.date-time, .header .title') && seen(e) && (own(e) || e.matches('img:not(.leaflet-tile)')));
+				const box = (e) => {
+					if (!own(e)) return e.getBoundingClientRect();
+					const range = document.createRange();
+					range.selectNodeContents(e);
+					const parts = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+					if (!parts.length) return null;
+					const [left, right] = [Math.min(...parts.map((r) => r.left)), Math.max(...parts.map((r) => r.right))];
+					const [top, bottom] = [Math.min(...parts.map((r) => r.top)), Math.max(...parts.map((r) => r.bottom))];
+					const room = (bottom - top) * 0.15;
+					return {
+						left, right, top: top + room, bottom: bottom - room,
+					};
+				};
+				const cut = (e, r) => {
+					const out = { ...r };
+					for (let n = e.parentElement; n && n !== shown.parentElement; n = n.parentElement) {
+						if (getComputedStyle(n).overflow !== 'visible') {
+							const b = n.getBoundingClientRect();
+							out.left = Math.max(out.left, b.left);
+							out.right = Math.min(out.right, b.right);
+							out.top = Math.max(out.top, b.top);
+							out.bottom = Math.min(out.bottom, b.bottom);
+						}
+					}
+					return out;
+				};
+				const rects = items.map((e) => ({ e, r: box(e) })).filter(({ r }) => r).map(({ e, r }) => ({ e, r: cut(e, r) })).filter(({ r }) => r.right - r.left > 1 && r.bottom - r.top > 1);
+				const label = (e) => `${`${e.className?.baseVal ?? e.className ?? ''}`.slice(0, 24)}:${(e.textContent || '').trim().slice(0, 20)}`;
+				const out = [];
+				rects.forEach((a, i) => rects.slice(i + 1).forEach((b) => {
+					if (a.e.contains(b.e) || b.e.contains(a.e)) return;
+					const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+					const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+					if (w > 1.5 && h > 1.5) out.push(`${label(a.e)} x ${label(b.e)} (${w.toFixed(0)} x ${h.toFixed(0)})`);
+				}));
+				return out;
+			}));
+			// eslint-disable-next-line no-await-in-loop
+			await page.evaluate(() => document.querySelector('#NavigateNext').click());
+			// eslint-disable-next-line no-await-in-loop
+			await page.waitForTimeout(500);
+		}
+		expect([...new Set(found)]).toEqual([]);
+	});
+}));

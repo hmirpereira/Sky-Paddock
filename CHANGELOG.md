@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.17** (2026-12-20, work version W0.8.17 beta): a smoke test checks that no text or picture is on top of another on every page of Gates, Departures, Cancellations, Overhead and News, in both modes; it found the small (R) schedule touching the shift, start and end of the Next 7 Days page, which now have 2 px more air (15 pt, 2 px higher; the small line 1 px lower). The design rules (`docs-src/design-rules.md`) are new.
 - **1.62.16** (2026-12-20, work version W0.8.16 beta): Airport METAR: the north mark is drawn as on the Overhead Ground page (a solid arrow head with the N under it, in the light blue of the aviation screens).
 - **1.62.15** (2026-12-20, work version W0.8.15 beta): the aviation screens go round 2 times (not 4) before a shift and in work mode; the forecast (TAF) rows of the Airport METAR are shorter and simpler ("showers" for rain showers, no visibility when it is 10 km or more, the wind as "300° 18G30"), and are fitted again when the fonts have loaded; the size readout of the cloud chart in Debug mode is gone.
 - **1.62.14** (2026-12-20, work version W0.8.14 beta): Airport METAR: the cloud chart box is as wide as its tile (set in pixels by the page and the tile is watched), because on the Raspy3 the box came out 23 px wide and the chart spilled out of it (axis on the wrong side of the labels); a smoke test checks the box fills its tile. The size readout in Debug mode stays for now.
