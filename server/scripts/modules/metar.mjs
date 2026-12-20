@@ -1,4 +1,5 @@
 // airport observation (METAR) display, decoded into plain English
+import settings from './settings.mjs';
 import STATUS from './status.mjs';
 import { text, json } from './utils/fetch.mjs';
 import WeatherDisplay from './weatherdisplay.mjs';
@@ -340,6 +341,8 @@ const drawSky = (elem, d) => {
 			}, line));
 		});
 	}
+	// debug mode (the TV address): the size the chart was drawn at and the size of its box, to find why it is narrow on the Pi
+	if (settings.debugMode?.value) nodes.push(svgEl('text', { class: 'note', x: 2, y: 9 }, `${width}x${height} box ${Math.round(sky.getBoundingClientRect().width)}x${Math.round(sky.getBoundingClientRect().height)}`));
 	sky.replaceChildren(...nodes);
 };
 
