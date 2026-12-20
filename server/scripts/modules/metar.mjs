@@ -180,18 +180,24 @@ const PILL_HEIGHT = 15;
 const PILL_GAP = 19;
 const drawSky = (elem, d) => {
 	const sky = elem.querySelector('.sky');
+	// the box is as wide as its tile less the padding, set here in pixels: left to `width: 100%` it came out 23 px wide on the Raspy3 (the chart then spilled out of it);
+	// the tile is watched too, so the box follows it
+	const tile = sky.parentElement;
+	const padding = parseFloat(getComputedStyle(tile).paddingLeft) + parseFloat(getComputedStyle(tile).paddingRight);
+	if (tile.clientWidth) sky.style.width = `${tile.clientWidth - padding}px`;
 	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is
 	// drawn again as soon as it has one
 	sky.skyData = d;
 	if (!sky.skyWatch) {
 		sky.skyWatch = new ResizeObserver(() => {
-			if (sky.clientWidth && `${sky.clientWidth}x${sky.clientHeight}` !== sky.skySize) drawSky(elem, sky.skyData);
+			if (tile.clientWidth && `${tile.clientWidth}x${sky.clientHeight}` !== sky.skySize) drawSky(elem, sky.skyData);
 		});
 		sky.skyWatch.observe(sky);
+		sky.skyWatch.observe(tile);
 	}
 	const width = sky.clientWidth || 230;
 	const height = sky.clientHeight || 150;
-	sky.skySize = `${sky.clientWidth}x${sky.clientHeight}`;
+	sky.skySize = `${tile.clientWidth}x${sky.clientHeight}`;
 	sky.setAttribute('viewBox', `0 0 ${width} ${height}`);
 	const known = d.cloudLayers.filter((layer) => layer.feet !== null).sort((a, b) => a.feet - b.feet);
 	const unknown = d.cloudLayers.filter((layer) => layer.feet === null).map((layer) => layer.cover);

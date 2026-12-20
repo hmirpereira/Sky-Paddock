@@ -847,3 +847,20 @@ test('Gates: no light strip over the progress bar', async ({ page, record }) => 
 	const colour = await page.evaluate(() => getComputedStyle(document.querySelector('#work-schedule-html .main.work-schedule')).backgroundColor);
 	expect(colour).toBe('rgb(2, 11, 46)');
 });
+
+// the cloud chart fills its tile (the box is the tile less the label row and the padding), whatever the browser makes of percentages in the flex column:
+// on the Raspy3 it was once 23 px wide and the chart spilled out of it
+test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await openRotation(page, piResponses(readMeta().time), ['metar'], { 'settings-workMode-checkbox': 'true', 'settings-wide-checkbox': 'true', kiosk: 'true' });
+	await page.waitForTimeout(1200);
+	const gap = await page.evaluate(() => {
+		const tile = document.querySelector('#metar-html .tile.clouds').getBoundingClientRect();
+		const sky = document.querySelector('#metar-html .tile.clouds .sky').getBoundingClientRect();
+		return { left: sky.left - tile.left, right: tile.right - sky.right, top: sky.top - tile.top, bottom: tile.bottom - sky.bottom, h: sky.height, wide: sky.width / tile.width };
+	});
+	expect(gap.wide).toBeGreaterThan(0.8);
+	console.log(JSON.stringify(gap));
+});
