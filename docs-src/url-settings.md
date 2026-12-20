@@ -6,11 +6,12 @@ Everything the page remembers can also be said in the address. Three kinds of wo
 - **A preset**: `mode=work` (work mode and widescreen) or `mode=home` (work mode off). What is written next to it wins: `mode=work&wide=false`.
 - **The screens**: `screens=metar,departures,radar` turns those on and every other screen off. A single screen can still be set with its own name: `news-checkbox=true`. The names are the ids of the screens (`hazards`, `current-weather`, `hourly`, `hourly-graph`, `travel`, `regional-forecast`, `extended-forecast`, `almanac`, `radar`, `pollen`, `work-schedule`, `departures`, `cancellations`, `overhead`, `metar`, `news`, `f1-last-race`, `f1-grid`, `f1-telemetry`, `f1-standings`, `f1-next-race`, `f1-jet`, `f1-photo`, `plex`, `plex-now`, `status`, and `birthday`, which is off).
 - **Changes on top of the defaults**: `on=status,plex` and `off=news`. This is what the permalink writes, so it stays short.
+- **The place**: `place=Maia, Porto, Portugal&latLon=41.2382,-8.6481`. The long form (`latLonQuery=` and `latLon={"lat":41.2382,"lon":-8.6481}`) still works.
 - **`clean=true`**: what this browser remembered is ignored, so the address says everything and the rest is the default. **Copy permalink** adds it.
 
 The **long names** keep working and win over the short ones: `settings-windUnits-select=3.00`, `settings-kiosk-checkbox=true`, `metar-checkbox=true`. The Pi scripts read them in the TV address (work mode, music), so the **TV command** (Copy TV command) and the address on the Pi stay in the long form.
 
-**Copy permalink** writes only what is not the default, in the short form, with the location and `clean=true`; the screens that differ from the defaults go in `on=` and `off=`.
+**Copy permalink** writes only what is not the default, in the short form, with the place (`place=` and `latLon=lat,lon`) and `clean=true`; the screens that differ from the defaults go in `on=` and `off=`.
 
 ## The settings
 

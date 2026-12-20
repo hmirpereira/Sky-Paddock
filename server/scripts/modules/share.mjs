@@ -104,10 +104,12 @@ const buildCompactUrl = () => {
 		const ids = screens.filter((elem) => elem.checked === checked).map((elem) => elem.id.replace(/-checkbox$/, ''));
 		if (ids.length) params.set(key, ids.join(','));
 	});
-	['latLonQuery', 'latLon'].forEach((key) => {
-		const value = localStorage.getItem(key) ?? parseQueryString()[key];
-		if (value) params.set(key, value);
-	});
+	const place = localStorage.getItem('latLonQuery') ?? parseQueryString().latLonQuery;
+	if (place) params.set('place', place);
+	try {
+		const { lat, lon } = JSON.parse(localStorage.getItem('latLon') ?? parseQueryString().latLon ?? 'null') ?? {};
+		if (lat !== undefined) params.set('latLon', `${lat},${lon}`);
+	} catch { /* not a place: the link has none */ }
 	params.set('clean', 'true');
 	return new URL(`?${params}`, document.location.href);
 };

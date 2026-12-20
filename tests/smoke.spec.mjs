@@ -1053,6 +1053,9 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 	expect(link.searchParams.get('windUnits')).toBe('3.00');
 	expect(link.searchParams.get('airportIcao')).toBe('LPPT');
 	expect(link.searchParams.get('clean')).toBe('true');
+	expect(link.searchParams.get('place')).toBe(LOCATION.query);
+	expect(link.searchParams.get('latLon')).toBe(`${LOCATION.latLon.lat},${LOCATION.latLon.lon}`);
+	expect(link.searchParams.get('latLonQuery')).toBeNull();
 	expect(keys.filter((key) => /^settings-|-checkbox$|-select$/.test(key))).toEqual([]);
 	expect(keys.length).toBeLessThan(10);
 });

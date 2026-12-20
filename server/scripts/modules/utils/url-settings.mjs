@@ -46,6 +46,10 @@ const expandParams = (pairs) => {
 	Object.entries(MODES[mode] ?? {}).forEach(([name, value]) => { expanded[longName(name)] = value; });
 	pairs.forEach(([key, value]) => { if (SETTING_KINDS[key]) expanded[longName(key)] = value; });
 	pairs.forEach(([key, value]) => { expanded[key] = value; });
+	// the place: place=Maia, Porto, Portugal and latLon=41.2382,-8.6481 (the long form is latLonQuery and latLon={"lat":..,"lon":..})
+	if (expanded.place !== undefined && expanded.latLonQuery === undefined) expanded.latLonQuery = expanded.place;
+	const [lat, lon] = /^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(expanded.latLon ?? '') ? expanded.latLon.split(',').map(Number) : [];
+	if (lat !== undefined) expanded.latLon = JSON.stringify({ lat, lon });
 	return expanded;
 };
 

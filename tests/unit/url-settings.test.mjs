@@ -45,6 +45,15 @@ test('on= and off= change single screens on top of the defaults', () => {
 	assert.equal(screenFromUrl(params, 'radar'), undefined);
 });
 
+test('the place in short form: place= and latLon=lat,lon (the long form still works)', () => {
+	const short = expandParams([['place', 'Maia, Porto, Portugal'], ['latLon', '41.2382,-8.6481']]);
+	assert.equal(short.latLonQuery, 'Maia, Porto, Portugal');
+	assert.deepEqual(JSON.parse(short.latLon), { lat: 41.2382, lon: -8.6481 });
+	const long = expandParams([['latLonQuery', 'Maia'], ['latLon', '{"lat":41.2382,"lon":-8.6481}']]);
+	assert.equal(long.latLon, '{"lat":41.2382,"lon":-8.6481}');
+	assert.equal(long.latLonQuery, 'Maia');
+});
+
 test('clean=true ignores what the browser remembered', () => {
 	assert.equal(ignoresStored(expandParams([['clean', 'true']])), true);
 	assert.equal(ignoresStored(expandParams([])), false);
