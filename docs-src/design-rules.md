@@ -64,4 +64,4 @@ The rules that keep every screen looking like the same project. They are the dec
 1. Look at it, do not only run the tests: take a screenshot at **1920 x 1080** in kiosk mode, with the options of the TV (widescreen, work mode, scan lines, colour fringe, Christmas), not only with the defaults. A test can pass on a screen that looks wrong, as the clouds did.
 2. Try the hard data: a long text, four layers of cloud, six flights, no data. The smoke tests keep a set of such cases (`METAR_CASES`).
 3. Look at the real TV after publishing (a capture of its screen, or a photo): the Raspberry Pi has its own browser, fonts and speed.
-4. Run `npm run lint`, `npm run build` and `npm test`; update the page of `docs-src/` the change affects, the `CHANGELOG.md` and **both version numbers** (`version` and, for work mode, `workVersion` in `package.json`).
+4. Run `npm run lint`, `npm run build` and `npm test`; update the page of `docs-src/` the change affects, the `CHANGELOG.md` and **both version numbers** (`version` and, for work mode, `workVersion` in `package.json`), always in step: 1.64.1 is W0.64.1.
