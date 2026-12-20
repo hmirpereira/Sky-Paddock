@@ -48,10 +48,10 @@ What the page does with an empty address and nothing remembered. The browser kee
 
 | | Normal mode | Work mode |
 |---|---|---|
-| Screens on | all but Status and Birthday | Current Conditions, Work Schedule (only its Gates page), Departures, Cancellations, Overhead, Airport METAR |
+| Screens on | all but Status and Birthday | Birthday, Current Conditions, Work Schedule (only its Gates page), Departures, Cancellations, Overhead, Airport METAR |
 | Allowed, off by default | | Hazards, Hourly Graph, Travel, Almanac, News |
 | Never shown | Birthday | Hourly list, Regional, Extended, Local Radar, Air & Pollen, Plex, Plex Now, F1, Status |
-| Birthday | never | off (pending) |
+| Birthday | never | on (only shows on a day with a birthday) |
 | Units | km/h, C, km, hPa, 24-hour | the same |
 | Speed | Normal | the same |
 | Dark mode | Auto | the same |

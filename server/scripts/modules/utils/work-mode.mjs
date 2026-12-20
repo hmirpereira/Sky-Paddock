@@ -9,7 +9,7 @@ const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel',
 const WORK_ONLY_SCREENS = ['birthday'];
 const WORK_SCREENS = ['birthday', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', ...WEATHER_SCREENS];
 // the ones that are on by default in work mode (the other allowed ones are there, switched off)
-const WORK_DEFAULT_ON = ['current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
+const WORK_DEFAULT_ON = ['birthday', 'current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
 
 const workMode = () => !!settings.workMode?.value;
 

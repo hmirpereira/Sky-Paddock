@@ -55,7 +55,7 @@ In rotation order. "Pi" means the screen only works on the Raspberry Pi and is s
 | Air & Pollen | European Air Quality Index now and daily pollen levels, on one screen | Open-Meteo (CAMS) |
 | Work Schedule (Pi) | Shifts for the next 7 days, with the weather at those times; the day's gates with staff, stand and ETA | Private spreadsheets, kept on the Pi; stand and ETA from TAP's public FLIC pages for OPO |
 | Departures (Pi) | The day's departures of a list of airlines from one airport, with the ETD and the status (departed, delayed, cancelled, boarding, boarded) | TAP's public FLIC page; [AeroDataBox](https://aerodatabox.com) only as a backup when the FLIC page is not answering |
-| Birthday (Pi, work mode; pending, off by default) | On a day somebody of the shift roster has a birthday: a cake with the names on its plaque and a wish, on confetti | The private roster read by the Pi service (`/schedule.json`) |
+| Birthday (Pi, work mode; on by default there) | On a day somebody of the shift roster has a birthday: a cake with the names on its plaque and a wish, on confetti | The private roster read by the Pi service (`/schedule.json`) |
 | Cancellations (Pi) | Cancelled departures from the same airport, all airlines but GN and VJT | TAP's public FLIC page; AeroDataBox only as a backup |
 | Overhead (Pi) | Closest aircraft, a 50 km radar and the airport plan with the aircraft on the ground | Own ADS-B receiver, [adsb.fi](https://adsb.fi), [adsb.lol](https://adsb.lol) (backup), [OpenSky](https://opensky-network.org), [adsbdb](https://www.adsbdb.com), [OpenStreetMap](https://www.openstreetmap.org) |
 | Airport METAR | METAR of one airport decoded into plain English | [metar.vatsim.net](https://metar.vatsim.net) |
@@ -76,14 +76,14 @@ Every screen can be switched on or off on the page. How often each source is ask
 
 | | Normal mode | Work mode (`mode=work`) |
 |---|---|---|
-| Screens on by default | all but Status and Birthday | Current Conditions, Gates (Work Schedule), Departures, Cancellations, Overhead, Airport METAR |
+| Screens on by default | all but Status and Birthday | Birthday, Current Conditions, Gates (Work Schedule), Departures, Cancellations, Overhead, Airport METAR |
 | Allowed, off by default | | Hazards, Hourly Graph, Travel, Almanac, News |
 | Never shown | Birthday | Hourly list, Regional, Extended, Radar, Air & Pollen, Plex, F1, Status |
 | Page | 16:9 by default (4:3 with `wide=false`) | always 16:9, text kept clear of the TV's edges |
 | Logo | Sky Paddock | work logo |
 | Music | the files of the Pi, or the RFM radio | the files of the Pi only |
 
-The **Birthday** screen (a cake with the names and a wish, on confetti, on the day somebody of the shift roster has a birthday) is built but pending: it is off by default and not in the rotation. All defaults: [Settings in the address](docs-src/url-settings.md#the-defaults-of-each-mode).
+The **Birthday** screen (a cake with the names and a wish, on confetti, on the day somebody of the shift roster has a birthday) is on by default in work mode (never in the other one) and is skipped on days with no birthday. All defaults: [Settings in the address](docs-src/url-settings.md#the-defaults-of-each-mode).
 
 ## Settings and the TV address
 
