@@ -430,8 +430,8 @@ const openRotation = async (page, pi, on, extra = {}, routes = null) => {
 	await page.waitForFunction(() => document.querySelector('.weather-display.show'), null, { timeout: 90_000 });
 };
 
-// within 3 hours of the start of a shift the aviation screens go round 4 times before the rotation moves on; further away, once
-[[2, 4], [5, 1]].forEach(([hours, passes]) => {
+// within 3 hours of the start of a shift the aviation screens go round 2 times before the rotation moves on; further away, once
+[[2, 2], [5, 1]].forEach(([hours, passes]) => {
 	test(`the aviation screens go round ${passes} time(s) when the shift starts in ${hours} hours`, async ({ page, record }) => {
 		test.skip(record, 'it does not ask the sites');
 		test.setTimeout(240_000);

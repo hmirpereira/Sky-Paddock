@@ -244,7 +244,7 @@ const navTo = (direction) => {
 
 // the aviation screens (together in DISPLAY_ORDER): within 3 hours of the start of a shift (always in work mode) they go round 4 times before the rotation moves on
 const AVIATION = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
-const AVIATION_PASSES = 4;
+const AVIATION_PASSES = 2;
 let aviationPass = 1;
 
 const isAviation = (index) => AVIATION.includes(displays[index]?.elemId);
@@ -262,7 +262,7 @@ const loadDisplay = (direction) => {
 	// if new display index is less than current display a wrap occurred, test for reload timeout
 	if (idx <= curIdx && refreshCheck()) return;
 	if (direction > 0 && isAviation(curIdx) && !isAviation(idx)) {
-		// the aviation screens are over: go round again while a shift is near, up to 4 passes
+		// the aviation screens are over: go round again while a shift is near, up to 2 passes
 		const first = displays.findIndex((d, i) => isAviation(i) && d.status === STATUS.loaded && d.timing.totalScreens > 0);
 		// work mode: always, whatever the time (the shifts are not shown there); otherwise only near a shift
 		const soon = workMode() || shiftSoon(displays.find((d) => d.elemId === 'work-schedule')?.days ?? [], DateTime.now().setZone(LOCAL_TZ));

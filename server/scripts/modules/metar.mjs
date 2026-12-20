@@ -1,5 +1,4 @@
 // airport observation (METAR) display, decoded into plain English
-import settings from './settings.mjs';
 import STATUS from './status.mjs';
 import { text, json } from './utils/fetch.mjs';
 import WeatherDisplay from './weatherdisplay.mjs';
@@ -347,8 +346,6 @@ const drawSky = (elem, d) => {
 			}, line));
 		});
 	}
-	// debug mode (the TV address): the size the chart was drawn at and the size of its box, to find why it is narrow on the Pi
-	if (settings.debugMode?.value) nodes.push(svgEl('text', { class: 'note', x: 2, y: 9 }, `${width}x${height} box ${Math.round(sky.getBoundingClientRect().width)}x${Math.round(sky.getBoundingClientRect().height)}`));
 	sky.replaceChildren(...nodes);
 };
 
@@ -372,7 +369,8 @@ const localDay = (date) => date.toLocaleDateString('en-GB', { weekday: 'short', 
 const shortWeather = (words) => words.replace(/thunderstorm with /g, 'TS ').replace(/thunderstorm/g, 'TS').replace(/ with /g, ' ').replace(/ and /g, '&')
 	.replace(/heavy /g, 'hvy ')
 	.replace(/small /g, 'sm ')
-	.replace(/ rain/g, ' rain');
+	.replace(/rain showers/g, 'showers')
+	.replace(/light /g, '');
 
 const drawTaf = (elem, taf, nowMs = Date.now()) => {
 	const tile = elem.querySelector('.tile.taf');
@@ -425,13 +423,15 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		const partsOf = (report) => {
 			const layer = report.cloudLayers.find((one) => ['BKN', 'OVC', 'VV'].includes(one.cover)) ?? report.cloudLayers[0];
 			const ceiling = layer ? `${layer.cover}${layer.feet === null ? '' : ` ${metres(layer.feet).toLocaleString('en-US')} m`}` : '';
-			let visible = report.visibilityMetres === null ? '' : visibilityText(report);
-			if (report.cavok) visible = 'CAVOK';
+			// good visibility (10 km or more) and CAVOK say nothing a forecast row needs; the wind is "300° 18G30" (knots), a calm one is left out
+			const visible = report.visibilityMetres === null || report.visibilityMetres >= 9999 || report.cavok ? '' : visibilityText(report);
+			const direction = report.windDirection === null ? 'VRB' : `${String(report.windDirection).padStart(3, '0')}°`;
+			const calm = report.windSpeedKt === null || (report.windSpeedKt === 0 && !report.windGustKt);
 			return [
 				shortWeather(report.weather.join(', ').toLowerCase()),
 				ceiling,
 				visible,
-				report.windSpeedKt === null ? '' : `${windText(report)}${report.windGustKt ? ` G${report.windGustKt}` : ''}`,
+				calm ? '' : `${direction} ${report.windSpeedKt}${report.windGustKt ? `G${report.windGustKt}` : ''}`,
 			];
 		};
 		const baseParts = partsOf(base);
@@ -482,6 +482,8 @@ const drawTaf = (elem, taf, nowMs = Date.now()) => {
 		if (full()) render(detail.keep, words.find((word) => !INTENSITY.includes(word)) ?? words[0], true);
 	});
 	fit();
+	// (the widths are those of the letters in use: measured again once the fonts are loaded)
+	document.fonts?.ready.then(() => list.fit?.());
 	// one observer for the list, which calls the latest fit
 	list.fit = fit;
 	if (!list.fitWatch) {
