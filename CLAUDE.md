@@ -5,7 +5,7 @@ news screens in the 1990s WeatherStar look. It runs as a Chromium kiosk on a Ras
 (DietPi, 1080p, widescreen), loading the site published on GitHub Pages. Screens marked "Pi" read a
 local service on the Pi (`skypaddock-hub`, http://127.0.0.1:8095) and are skipped anywhere else.
 
-`README.md` is the overview; each screen and option is described in `docs-src/` (`screens/*.md`, `look-and-feel.md`, `sources.md`); read the page of a screen before changing it.
+`README.md` is the overview; each screen and option is described in `docs-src/` (`screens/*.md`, `look-and-feel.md`, `sources.md`); read the page of a screen before changing it, and `docs-src/design-rules.md` before designing or changing how anything looks.
 Personal notes (owner, Pi, deploy, history) are in `CLAUDE.local.md`, which is not committed.
 
 ## Commands

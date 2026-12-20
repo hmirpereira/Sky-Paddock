@@ -23,6 +23,7 @@ Sky Paddock is a personal project. It runs full screen on a 1080p TV from a Rasp
 More detail lives in `docs-src/`:
 
 - Screens: [Weather](docs-src/screens/weather.md), [Aviation](docs-src/screens/aviation.md), [Formula 1](docs-src/screens/formula-1.md), [News](docs-src/screens/news.md), [Plex](docs-src/screens/plex.md)
+- [Design rules](docs-src/design-rules.md): the rules that keep every screen coherent (canvas and safe zone, colour, type, nothing overlapping, aviation layout, work mode, how to check a design change)
 - [Look and feel](docs-src/look-and-feel.md): the page, scrolling, bottom bar, themes, icons, analogue look, Debug mode, Status, display options, Dark Mode, Christmas and Halloween Effects
 - [Sources and limits](docs-src/sources.md): every outside source, how often it is asked, its limits and what happens when it refuses
 - [Development](docs-src/development.md): running, testing and publishing in full
