@@ -144,5 +144,6 @@ class Birthday extends WeatherDisplay {
 	}
 }
 
-// register display (on by default; work mode only, and only on a day with a birthday)
-registerDisplay(new Birthday('birthday', true));
+// register display. PENDING, NOT FINISHED: off by default, so it is not in the rotation; turn it on in the address (settings-birthday-checkbox=true)
+// to try it. Work mode only, and only on a day with a birthday. What is left: docs-src/screens/aviation.md
+registerDisplay(new Birthday('birthday', false));
