@@ -1,7 +1,7 @@
 {
 	"name": "sky-paddock",
-	"workVersion": "0.64.1",
-	"version": "1.64.1",
+	"workVersion": "0.64.2",
+	"version": "1.64.2",
 	"description": "Sky Paddock: a kitchen TV with weather, Formula 1, aviation and news, a personal fork of WeatherStar 4000+ International",
 	"main": "vite.config.mjs",
 	"scripts": {

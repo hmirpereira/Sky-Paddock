@@ -90,7 +90,7 @@ const buildUrl = (overrides = {}) => {
 };
 
 // the permalink: only what is not the default, in short names (docs-src/url-settings.md), and "clean=true" so that what the other
-// browser remembered does not mix with it. The screens that are on go in one list, only when they differ from the default ones.
+// browser remembered does not mix with it.
 const buildCompactUrl = () => {
 	const params = new URLSearchParams();
 	const differs = (elem) => elem.dataset.default !== undefined && elem.dataset.default !== String(elem.type === 'checkbox' ? elem.checked : elem.value);
@@ -98,8 +98,12 @@ const buildCompactUrl = () => {
 		const [, name] = elem.id.split('-');
 		if (SETTING_KINDS[name] && differs(elem)) params.set(name, elem.type === 'checkbox' ? elem.checked : elem.value);
 	});
-	const screens = [...document.querySelectorAll('[id$="-checkbox"]:not([id^="settings-"])')];
-	if (screens.some(differs)) params.set('screens', screens.filter((elem) => elem.checked).map((elem) => elem.id.replace(/-checkbox$/, '')).join(','));
+	// the screens that differ from the default: on=status (on, off by default), off=news (off, on by default)
+	const screens = [...document.querySelectorAll('[id$="-checkbox"]:not([id^="settings-"])')].filter(differs);
+	[['on', true], ['off', false]].forEach(([key, checked]) => {
+		const ids = screens.filter((elem) => elem.checked === checked).map((elem) => elem.id.replace(/-checkbox$/, ''));
+		if (ids.length) params.set(key, ids.join(','));
+	});
 	['latLonQuery', 'latLon'].forEach((key) => {
 		const value = localStorage.getItem(key) ?? parseQueryString()[key];
 		if (value) params.set(key, value);

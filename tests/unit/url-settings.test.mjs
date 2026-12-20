@@ -37,6 +37,14 @@ test('screens=a,b turns those on and the others off; a screen\'s own value wins'
 	assert.equal(screenFromUrl(expandParams([['radar-checkbox', 'true']]), 'radar'), true);
 });
 
+test('on= and off= change single screens on top of the defaults', () => {
+	const params = expandParams([['on', 'status,plex'], ['off', 'news']]);
+	assert.equal(screenFromUrl(params, 'status'), true);
+	assert.equal(screenFromUrl(params, 'plex'), true);
+	assert.equal(screenFromUrl(params, 'news'), false);
+	assert.equal(screenFromUrl(params, 'radar'), undefined);
+});
+
 test('clean=true ignores what the browser remembered', () => {
 	assert.equal(ignoresStored(expandParams([['clean', 'true']])), true);
 	assert.equal(ignoresStored(expandParams([])), false);

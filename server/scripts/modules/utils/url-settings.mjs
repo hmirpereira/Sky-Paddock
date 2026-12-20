@@ -49,12 +49,16 @@ const expandParams = (pairs) => {
 	return expanded;
 };
 
-// a screen is on or off by the address: its own value (metar-checkbox=true) or the list screens=metar,departures (the others off);
-// undefined when the address says nothing about it
+const inList = (list, id) => list.split(',').map((name) => name.trim()).includes(id);
+
+// a screen is on or off by the address: its own value (metar-checkbox=true), or on=status / off=news (on top of the defaults), or the
+// whole list screens=metar,departures (the others off); undefined when the address says nothing about it
 const screenFromUrl = (params, id) => {
 	if (params[`${id}-checkbox`] !== undefined) return params[`${id}-checkbox`] === 'true';
+	if (params.off !== undefined && inList(params.off, id)) return false;
+	if (params.on !== undefined && inList(params.on, id)) return true;
 	if (params.screens === undefined) return undefined;
-	return params.screens.split(',').map((name) => name.trim()).includes(id);
+	return inList(params.screens, id);
 };
 
 // "clean=true": what this browser remembered is ignored, so the address alone says everything (the permalink)

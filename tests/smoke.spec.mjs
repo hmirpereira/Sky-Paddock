@@ -1045,7 +1045,11 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 	await page.waitForFunction(() => navigator.clipboard.readText().then((text) => text.includes('clean=true')));
 	const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
 	const keys = [...link.searchParams.keys()].sort();
-	expect(link.searchParams.get('screens').split(',').sort()).toEqual(['departures', 'metar']);
+	// of the default screens only those that differ: the others off (on= has none of the defaults that stay on)
+	expect(link.searchParams.get('screens')).toBeNull();
+	expect(link.searchParams.get('on')).toBeNull();
+	expect(link.searchParams.get('off').split(',')).not.toContain('metar');
+	expect(link.searchParams.get('off').split(',')).not.toContain('departures');
 	expect(link.searchParams.get('windUnits')).toBe('3.00');
 	expect(link.searchParams.get('airportIcao')).toBe('LPPT');
 	expect(link.searchParams.get('clean')).toBe('true');
