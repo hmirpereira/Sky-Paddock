@@ -289,6 +289,12 @@
 					font-size: 14pt; // every name the same size, alone on a line or two on a line (a gate of three or more), so that long names are not cut
 					line-height: 20px;
 
+					// the bar between two names of a gate: little room round it, and dimmer than the names
+					.sep {
+						margin: 0 5px;
+						opacity: 0.55;
+					}
+
 					// the star of a starred team, to the right of the names and centred on them
 					.star {
 						position: absolute;

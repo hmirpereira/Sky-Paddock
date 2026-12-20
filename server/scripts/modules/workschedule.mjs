@@ -311,7 +311,13 @@ class WorkSchedule extends WeatherDisplay {
 			const crewLine = (names) => {
 				const line = div('.crew', '');
 				names.forEach((name, n) => {
-					if (n) line.append(' - ');
+					// the names of a gate are told apart by a thin bar, with little room round it (_work-schedule.scss)
+					if (n) {
+						const bar = document.createElement('span');
+						bar.className = 'sep';
+						bar.textContent = '|';
+						line.append(bar);
+					}
 					const span = document.createElement('span');
 					span.textContent = name;
 					if (!plain && name === name.toUpperCase()) span.className = name === this.me.trim().toUpperCase() ? 'me' : 'partner';
