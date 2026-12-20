@@ -4,6 +4,8 @@
 
 The rules that keep every screen looking like the same project. They are the decisions already made (each one is also in the page of the screen it came from); when a new screen or a change needs something that is not here, look at the closest screen first and do what it does, then add the rule here. A rule marked *(test)* is checked by a smoke test.
 
+**The first rule, above all the others: text and graphics are never on top of each other.** No text over text, no picture over text, no label over a drawing, no box that touches another, on any screen, in any mode, with any data (a long name, four layers of cloud, six flights). A design that needs two things to overlap is a design that is wrong: make the text shorter, the drawing smaller or drop what does not fit (section 4). A change is not finished until it has been looked at on a screenshot at 1920 x 1080 and, where the screen has a smoke test of overlaps, that test passes.
+
 ## 1. The canvas
 
 - **16:9 only** (decided 15 Dec 2026). Design for 16:9; nothing is restricted for 4:3, and nothing is checked there.
@@ -29,7 +31,7 @@ The rules that keep every screen looking like the same project. They are the dec
 
 ## 4. Nothing on top of anything
 
-- **No text, picture or bar overlaps or touches another** *(test, every METAR case in both modes)*: the smoke tests measure every box on the screen. Stacked labels have air between them (the labels of the cloud chart: at least 5 screen px).
+- **No text, picture or bar overlaps or touches another** *(test, every METAR case in both modes; the other screens are looked at, not yet measured)*: the smoke test measures every box on the screen. Stacked labels have air between them (the labels of the cloud chart: at least 5 screen px).
 - **Nothing is cut or runs out of its box.** What does not fit is dropped whole, from the end, and counted ("+2", "+1 more"); a text is never cut in the middle of a word and never goes without a sign that something was left out.
 - A cloud, an arrow or a figure keeps clear of the others: the clouds of a chart stand on their own base line and stay to the left of the labels at their height; the figures of the wind stay 10 screen px from the north mark.
 - Rows that fill a screen fill it to the bottom: the dark of the last row goes down to the progress bar, so the lighter page behind never shows as a strip *(test: Gates)*.
