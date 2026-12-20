@@ -51,6 +51,9 @@ $av-yellow: #ffad00;
 .weather-display .main.departures.main,
 .weather-display .main.cancellations.main,
 .weather-display .main.work-schedule.main {
+	// the rows may end above the bottom bar (the Gates rows stop 13 px short): the dark of the last row fills what is left, so the page behind does not show
+	background-color: $av-row-2;
+
 	.column-headers {
 		background-color: $av-column-header;
 

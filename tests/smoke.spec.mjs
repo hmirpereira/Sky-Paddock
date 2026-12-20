@@ -837,3 +837,13 @@ test('the aviation screens use no yellow', async ({ page, record }) => {
 	}
 	expect(Object.keys(found)).toEqual([]);
 });
+
+// the Gates rows stop above the bottom bar: the dark of the rows fills the rest, so the lighter page behind does not show as a strip over the progress bar
+test('Gates: no light strip over the progress bar', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule'], { 'settings-workMode-checkbox': 'true', 'settings-wide-checkbox': 'true', kiosk: 'true' });
+	const colour = await page.evaluate(() => getComputedStyle(document.querySelector('#work-schedule-html .main.work-schedule')).backgroundColor);
+	expect(colour).toBe('rgb(2, 11, 46)');
+});

@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.12** (2026-12-20, work version W0.8.12 beta): Gates (and Departures and Cancelled): the bottom of the screen is closed, the dark of the rows fills the 13 px between the last row and the progress bar, where the lighter page showed.
 - **1.62.11** (2026-12-20, work version W0.8.11 beta): Airport METAR: the labels of the cloud chart are 15 units high and 19 apart (4 units of air, they touched before), and a smoke test checks 5 screen px between them. The News screen is on in work mode on the Raspy3 (a change of the Pi service there, not of the page).
 - **1.62.10** (2026-12-20, work version W0.8.10 beta): Overhead Ground: a flight of the owner whose aircraft the schedule (the FLIC pages) says has landed and not left is drawn on its stand, dimmer than the aircraft with the transponder off, even if the radar never saw it; the Pi service sends them with the parked ones (`scheduled`).
 - **1.62.9** (2026-12-20, work version W0.8.9 beta): Gates: an ETA later than the departure time is the arrival of the evening before (the aircraft stayed overnight), so it no longer gets a countdown (it showed T-1154 for a 06:00 flight).
