@@ -346,7 +346,7 @@ class Overhead extends WeatherDisplay {
 			const side = spot && spot[0] < p.x ? 'left' : 'right';
 			const label = spot ? `<div class="label ${side}" style="left:${spot[0] - p.x}px; top:${spot[1] - p.y}px">`
 				+ `${escapeHtml(flightText(ac))}${where ? `<div class="where">${escapeHtml(where)}</div>` : ''}</div>` : '';
-			return `<div class="target${ac.ground ? '' : ' moving'}${ac.parked ? ' parked' : ''}${isGroup(ac) ? ' group' : ''}" style="left:${p.x}px; top:${p.y}px">
+			return `<div class="target${ac.ground ? '' : ' moving'}${ac.parked ? ' parked' : ''}${ac.scheduled ? ' scheduled' : ''}${isGroup(ac) ? ' group' : ''}" style="left:${p.x}px; top:${p.y}px">
 				<div class="plane${isLufthansa(ac) ? ' lh' : ''}" style="transform: rotate(${(Number(ac.track) || 0) + turn}deg)"></div>${label}</div>`;
 		});
 

@@ -489,6 +489,11 @@
 					.label .where {
 						color: #8a93a6;
 					}
+
+					// from the schedule (no radar sight of it): dimmer still
+					&.scheduled .plane {
+						opacity: 0.4;
+					}
 				}
 
 				.label {

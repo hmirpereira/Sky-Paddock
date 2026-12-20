@@ -623,6 +623,22 @@ test('Gates: an ETA after the departure time is the evening before, so it has no
 	expect(etas.some(([, countdown]) => countdown)).toBe(true);
 });
 
+test('Overhead Ground: a flight put on its stand by the schedule is drawn dimmer, with its flight number', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['overhead']);
+	for (let steps = 0; steps < 12; steps += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		if ((await page.locator('#overhead-html .header .title.dual .bottom').textContent()).includes('Ground')) break;
+		// eslint-disable-next-line no-await-in-loop
+		await page.evaluate(() => document.querySelector('#NavigateNext').click());
+		// eslint-disable-next-line no-await-in-loop
+		await page.waitForTimeout(200);
+	}
+	await expect(page.locator('#overhead-html .plan-targets .target.parked.scheduled .label')).toContainText('LH1785');
+	expect(await page.locator('#overhead-html .group-list .row').allTextContents()).toEqual(expect.arrayContaining([expect.stringContaining('LH1785')]));
+});
+
 test('the star of a gate is drawn on the Gates page outside work mode', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(120_000);

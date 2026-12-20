@@ -61,7 +61,7 @@ const airportPlan = {
 		aprons: [[[38.7690, -9.1320], [38.7710, -9.1280], [38.7680, -9.1260], [38.7660, -9.1300], [38.7690, -9.1320]]],
 	},
 	taxiwayRefs: ['A', 'B'],
-	stands: [['S1', 38.7690, -9.1300], ['S2', 38.7685, -9.1290]],
+	stands: [['S1', 38.7690, -9.1300], ['S2', 38.7685, -9.1290], ['S3', 38.7705, -9.1275]],
 };
 
 const overhead = (now) => ({
@@ -90,6 +90,10 @@ const overhead = (now) => ({
 	parked: [
 		{
 			callsign: 'DLH1179', flight: 'LH1179', reg: 'D-AINB', type: 'A20N', lat: 38.7685, lon: -9.1290, stand: 'S2', since: iso(now - 2 * HOUR), lastSeen: iso(now - HOUR),
+		},
+		// a flight of the owner that the schedule puts on its stand (no radar sight of it)
+		{
+			callsign: 'DLH1785', flight: 'LH1785', reg: null, type: null, lat: 38.7705, lon: -9.1275, track: null, stand: 'S3', since: iso(now - 3 * HOUR), lastSeen: iso(now - 3 * HOUR), scheduled: true,
 		},
 	],
 	airport: airportPlan,
