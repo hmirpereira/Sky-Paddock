@@ -76,8 +76,8 @@ $soft: av.$av-light-blue;
 				height: 100%;
 				font-family: 'Star4000 Large';
 
-				.north { fill: $soft; font-size: 9pt; }
-				.north-line { fill: none; stroke: $soft; stroke-width: 1.5; }
+				.north { fill: av.$av-light-blue; font-size: 12pt; }
+				.north-line { fill: av.$av-light-blue; stroke: none; }
 				.strip { fill: #1b1d21; stroke: #e6ebf5; stroke-width: 1; }
 				.centreline { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 8 6; }
 				.number { fill: #fff; font-size: 10pt; }

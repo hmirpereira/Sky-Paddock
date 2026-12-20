@@ -513,10 +513,11 @@ const drawRunwayView = (elem, d, runways, rwy) => {
 		class: 'number', x: point[0].toFixed(1), y: (point[1] + 5).toFixed(1), 'text-anchor': 'middle', ...extra,
 	}, content);
 	const nodes = [
+		// the north mark as on the Overhead Ground page: a solid arrow head (12 x 16) with the N under it
+		svgEl('path', { class: 'north-line', d: 'M10 3L16 19H4Z' }),
 		svgEl('text', {
-			class: 'north', x: 10, y: 16, 'text-anchor': 'middle',
+			class: 'north', x: 10, y: 40, 'text-anchor': 'middle',
 		}, 'N'),
-		svgEl('path', { class: 'north-line', d: 'M10 22V44M5 30l5-8 5 8' }),
 		svgEl('g', { transform: `rotate(${heading} ${cx} ${cy})` }),
 	];
 	nodes[2].append(
