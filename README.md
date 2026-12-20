@@ -10,11 +10,19 @@ Weather, aviation and Formula 1 on a TV, in the style of The Weather Channel's W
 
 **Live version:** https://hmirpereira.github.io/Sky-Paddock
 
-Sky Paddock is a personal project. It runs full screen on a 1080p TV from a Raspberry Pi 3 (DietPi, Chromium in kiosk mode, widescreen, 24-hour clock), with background music. It started as a fork of [WeatherStar 4000+ International](https://github.com/mwood77/ws4kp-international) and keeps its engine, fonts and look; the screens, data sources and much of the rest are its own. See [Credits](#credits-and-licence).
+Sky Paddock is a personal project. It runs full screen on 1080p TVs from Raspberry Pis (DietPi, Chromium in kiosk mode, widescreen, 24-hour clock), with background music: one TV at home and one in a work break room. It started as a fork of [WeatherStar 4000+ International](https://github.com/mwood77/ws4kp-international) and keeps its engine, fonts and look; the screens, data sources and much of the rest are its own. See [Credits and licence](#credits-and-licence).
+
+There are two ways to see it, chosen in the address:
+
+- **Normal mode**: weather, aviation, news, Plex and Formula 1, with the Sky Paddock logo and the seasonal effects (Christmas lights and snow, Halloween cobwebs).
+- **Work mode** (`mode=work`): for a break room. Only the aviation screens and a few weather screens (gates, departures, cancellations, aircraft overhead, METAR, current conditions), always widescreen, with the work logo and a notice in the bottom line. Details: [Aviation](docs-src/screens/aviation.md) and [Design rules](docs-src/design-rules.md).
+
+Both have their own version number: the site (for example 1.64.1) and the work screen (W0.64.1), always in step.
 
 ## Contents
 
 - [Screens](#screens)
+- [Normal mode and work mode](#normal-mode-and-work-mode)
 - [Settings and the TV address](#settings-and-the-tv-address)
 - [The Raspberry Pi side](#the-raspberry-pi-side)
 - [Development](#development)
@@ -23,6 +31,7 @@ Sky Paddock is a personal project. It runs full screen on a 1080p TV from a Rasp
 More detail lives in `docs-src/`:
 
 - Screens: [Weather](docs-src/screens/weather.md), [Aviation](docs-src/screens/aviation.md), [Formula 1](docs-src/screens/formula-1.md), [News](docs-src/screens/news.md), [Plex](docs-src/screens/plex.md)
+- [Settings in the address](docs-src/url-settings.md): every setting by name, the `mode=` presets, the `screens=` list, `clean=true` and the defaults of each mode
 - [Design rules](docs-src/design-rules.md): the rules that keep every screen coherent (canvas and safe zone, colour, type, nothing overlapping, aviation layout, work mode, how to check a design change)
 - [Look and feel](docs-src/look-and-feel.md): the page, scrolling, bottom bar, themes, icons, analogue look, Debug mode, Status, display options, Dark Mode, Christmas and Halloween Effects
 - [Sources and limits](docs-src/sources.md): every outside source, how often it is asked, its limits and what happens when it refuses
@@ -63,9 +72,24 @@ In rotation order. "Pi" means the screen only works on the Raspberry Pi and is s
 
 Every screen can be switched on or off on the page. How often each source is asked and what limits it has: [Sources and limits](docs-src/sources.md).
 
+## Normal mode and work mode
+
+| | Normal mode | Work mode (`mode=work`) |
+|---|---|---|
+| Screens on by default | all but Status and Birthday | Current Conditions, Gates (Work Schedule), Departures, Cancellations, Overhead, Airport METAR |
+| Allowed, off by default | | Hazards, Hourly Graph, Travel, Almanac, News |
+| Never shown | Birthday | Hourly list, Regional, Extended, Radar, Air & Pollen, Plex, F1, Status |
+| Page | 16:9 by default (4:3 with `wide=false`) | always 16:9, text kept clear of the TV's edges |
+| Logo | Sky Paddock | work logo |
+| Music | the files of the Pi, or the RFM radio | the files of the Pi only |
+
+The **Birthday** screen (a cake with the names and a wish, on confetti, on the day somebody of the shift roster has a birthday) is built but pending: it is off by default and not in the rotation. All defaults: [Settings in the address](docs-src/url-settings.md#the-defaults-of-each-mode).
+
 ## Settings and the TV address
 
-Every choice on the page goes into the address, so a whole setup is one link (**Copy permalink**, Link tab). The settings and screens that only work on the Raspberry Pi are not on the page: the TV's address is changed by hand on the Pi with `skypaddock-tv url '<address>'`, which keeps the previous address and restarts the browser. Kiosk mode can also be added to any link with `&kiosk=true`.
+Every choice on the page goes into the address, so a whole setup is one link. **Copy permalink** (Link tab) writes only what is not the default, in short names, for example `?mode=work&screens=metar,departures&windUnits=3&clean=true`; the long names (`settings-windUnits-select=3.00`, `metar-checkbox=true`) still work. `clean=true` makes the address say everything and ignores what the browser remembered.
+
+The settings and screens that only work on the Raspberry Pi (work mode, the news line, debug) are not on the page: the TV's address is changed by hand on the Pi with `skypaddock-tv url '<address>'` (**Copy TV command** writes it), which keeps the previous address and restarts the browser. The TV address stays in the long names because the Pi scripts read it. Kiosk mode can be added to any link with `&kiosk=true`.
 
 See [Look and feel](docs-src/look-and-feel.md) for the page and the display options, and [Settings in the address](docs-src/url-settings.md) for every setting by name, the `mode=work` and `mode=home` presets, the `screens=` list and the compact permalink.
 
@@ -74,7 +98,8 @@ See [Look and feel](docs-src/look-and-feel.md) for the page and the display opti
 The Pi-only screens read their data from services on the Pi that are not in this repository, because they hold private keys, the home position and personal data:
 
 - `skypaddock-hub` (the Pi's data service, called `skypaddock-voos` until 1.5.0; one core file plus `hub_*.py` modules for the news, Plex, airport and F1 photo data since 30 October 2026) serves `http://127.0.0.1:8095/`: `flights.json` and `cancelled.json` (AeroDataBox), `taf.json` (aviationweather.gov), `overhead.json` (ADS-B receiver, adsb.lol, OpenSky for the aircraft on the ground at the airport, adsbdb, airport plan), `f1jet.json` (adsb.lol, OurAirports), `news.json` (Portuguese RSS feeds), `schedule.json`, `health.json`, and `beat` and `kiosk.json` for the kiosk watchdog.
-- `skypaddock-horario` turns the private schedule spreadsheet into JSON for the Work Schedule screen.
+- `skypaddock-horario` turns the private schedule spreadsheets into JSON for the Work Schedule screen (and, once installed, the birthdays of the Birthday screen).
+- Small scripts around them: the kiosk watchdog, the music player (files or radio), the TV address tool, the absence mode (for periods when nobody is home) and a status panel. They live in a private repository, with the keys, the home position and the roster.
 
 Chromium on the Pi lets the public site read the local service through the `LocalNetworkAccessAllowedForUrls` and `LoopbackNetworkAllowedForUrls` policies. Anywhere else those requests fail and the screens are skipped.
 
@@ -94,10 +119,10 @@ npm run dev
 
 Open http://localhost:8080/ (Vite: changes to the code and the styles show at once). `npm run preview` builds and serves the finished site.
 
-- `npm run lint`, `npm run build` and `npm run test:unit` before every change goes up; `npm test` runs the Playwright smoke test of every screen after a build.
+- `npm run lint`, `npm run build` and `npm run test:unit` (about 130 unit tests) before every change goes up; `npm test` runs the Playwright smoke tests after a build (about 80: every screen in both layouts, work mode, the defaults of each mode, the address and the permalink, and that no text or picture is on top of another on any aviation page).
 - The Airport METAR has a smoke test at 1920 x 1080 in both modes over seventeen made-up skies (close layers, high layers, a storm forecast, a wind along the runway, long weather): it measures that no label, cloud, arrow or text overlaps, that no value is cut and that every layer has its cloud on its base line. It measures element boxes in Chromium at 1920 x 1080; it does not measure how sharp the text is on a real TV.
 - To publish, push to `main`: GitHub Actions lints, builds, tests and deploys to GitHub Pages, and publishes nothing if a step fails.
-- Sky Paddock has its own version number in `package.json` (the last number for fixes, the middle one for new screens or features); add the version to the [CHANGELOG](CHANGELOG.md).
+- Sky Paddock has its own version number in `package.json` (the last number for fixes, the middle one for new screens or features), and the work version follows it (`workVersion`: 1.64.1 is W0.64.1); change both and add the version to the [CHANGELOG](CHANGELOG.md).
 
 The whole story (requests and retries, the tests, text from other sites, layout, versions) is in [Development](docs-src/development.md).
 
@@ -109,7 +134,7 @@ The whole story (requests and retries, the tests, text from other sites, layout,
 - Map data: [Natural Earth](https://www.naturalearthdata.com) (public domain); airport plans (c) OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/).
 - Data: Open-Meteo, IPMA, RainViewer, metar.vatsim.net, aviationweather.gov, Jolpica F1, OpenF1, RTP, Expresso, Publico, CNN Portugal, Aviacao TV, FlyingLapF1, F1PT, PlanetF1, Tautulli and Plex, AeroDataBox, adsb.fi, airplanes.live, adsb.lol, The OpenSky Network, adsbdb, OurAirports.
 - Falling snow (near flakes): the snowflake (`images/christmas/floco.svg`) is drawn after [Four SVG Snowflakes](https://commons.wikimedia.org/wiki/File:Four_SVG_Snowflakes.svg) by pd4u, CC0 (Wikimedia Commons); the credit is a courtesy.
-- Licence: MIT, as the projects it is built on; see [LICENSE](LICENSE).
+- Licence: MIT, as the projects it is built on (the original copyright notice is kept, Sky Paddock's own is added); see [LICENSE](LICENSE).
 
 **Disclaimer**: this is a personal, non-commercial project. Do not rely on it in dangerous weather or for flight operations; the data can be late, wrong or missing. The WeatherSTAR 4000 belongs to The Weather Channel. Sky Paddock is not affiliated with The Weather Channel, Formula 1, the FIA, the Lufthansa Group, Max Verstappen or any team or airline; their names and marks (including the MV logo) belong to their owners.
 
