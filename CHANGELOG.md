@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.62.8** (2026-12-20, work version W0.8.8 beta): Work mode no longer shows the Hourly Forecast list (the Hourly Graph stays); the other weather screens are as before.
 - **1.62.7** (2026-12-19): Work Schedule: the supervisors and the update time are only on the Gates page. The Next Shift and Next 7 Days pages no longer keep what the Gates page had put in the bottom bar (it showed over the last day of the week), and the week list has its whole height again (the 7 x 40 px rows of before 1.62.5, which had left an empty strip).
 - **1.62.6** (2026-12-19): Hourly Forecast: the headings (TEMP, LIKE, WIND) are outside the box that scrolls, so nothing moves them while the list scrolls (the sticky heading still trembled on the Pi).
 - **1.62.5** (2026-12-19): Work Schedule outside work mode: the days of the week are 36 px high instead of 40, so the bottom bar (the supervisors and the update time, which take turns) no longer flashes over the last day; a smoke test checks it in normal and widescreen.

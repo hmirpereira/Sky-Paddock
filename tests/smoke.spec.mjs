@@ -483,7 +483,7 @@ test('work mode shows only the work screens, News and the weather screens that a
 		await page.waitForTimeout(100);
 	}
 	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
-	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', 'hazards', 'current-weather', 'hourly', 'hourly-graph',
+	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', 'hazards', 'current-weather', 'hourly-graph',
 		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
 	expect(['cancellations', 'departures', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
 	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
