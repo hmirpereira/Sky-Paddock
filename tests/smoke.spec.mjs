@@ -869,12 +869,15 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 
 // nothing on top of anything, on every aviation screen and the News, in both modes, on every page: the boxes of the letters (the line box less the room the font
 // keeps above and below the letters) and of the pictures of a screen do not overlap; the header (the clock, the two lines of the title) is a design of its own
-['work', 'personal'].forEach((mode) => ['work-schedule', 'departures', 'cancellations', 'overhead', 'news'].forEach((id) => {
+['work', 'personal'].forEach((mode) => ['work-schedule', 'departures', 'cancellations', 'overhead', 'news', 'birthday'].filter((id) => mode === 'work' || id !== 'birthday').forEach((id) => {
 	test(`${id} (${mode}): no text or picture is on top of another, on any page`, async ({ page, record }) => {
 		test.skip(record, 'it does not ask the sites');
 		test.setTimeout(180_000);
 		await page.setViewportSize({ width: 1920, height: 1080 });
-		await openRotation(page, piResponses(readMeta().time), [id], { 'settings-wide-checkbox': 'true', kiosk: 'true', ...(mode === 'work' ? { 'settings-workMode-checkbox': 'true' } : {}) });
+		const pi = piResponses(readMeta().time);
+		// the Birthday screen only shows on a day with a birthday: two people (the names are made up)
+		if (id === 'birthday') pi['/schedule.json'].days[0].birthdays = BIRTHDAYS.two;
+		await openRotation(page, pi, [id], { 'settings-wide-checkbox': 'true', kiosk: 'true', ...(mode === 'work' ? { 'settings-workMode-checkbox': 'true' } : {}) });
 		await page.waitForTimeout(1500);
 		const found = [];
 		for (let step = 0; step < 4; step += 1) {
@@ -935,3 +938,84 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 		expect([...new Set(found)]).toEqual([]);
 	});
 }));
+
+// the Birthday screen (work mode only): a day with a birthday in the roster of the Pi (the names are made up)
+const BIRTHDAYS = {
+	one: [{ name: 'Ana Mar', pronoun: 'her' }],
+	two: [{ name: 'Ana Mar', pronoun: 'her' }, { name: 'Rui T.', pronoun: 'him' }],
+	many: ['Ana Mar', 'Rui Teixeira', 'Tom Xavier Pereira', 'Eva Santos', 'Ivo Soares'].map((name) => ({ name, pronoun: 'them' })),
+};
+const birthdayPi = (people) => {
+	const pi = piResponses(readMeta().time);
+	if (people) pi['/schedule.json'].days[0].birthdays = people;
+	return pi;
+};
+const WORK = { 'settings-wide-checkbox': 'true', 'settings-workMode-checkbox': 'true', kiosk: 'true' };
+
+[['one', 'Wish her a happy birthday today!'], ['two', 'Wish them a happy birthday today!'], ['many', 'Wish them a happy birthday today!']].forEach(([count, wanted]) => {
+	test(`Birthday (work mode, ${count}): the names, the wish, the cake and the confetti, all inside the page`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(120_000);
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		await openRotation(page, birthdayPi(BIRTHDAYS[count]), ['birthday'], WORK);
+		expect(await shownScreen(page)).toBe('birthday');
+		const shown = await page.evaluate(() => {
+			const screen = document.querySelector('#birthday-html');
+			const scale = screen.querySelector('.main').getBoundingClientRect().width / 854;
+			const names = [...screen.querySelectorAll('.names div')];
+			const wish = screen.querySelector('.wish').getBoundingClientRect();
+			const room = screen.querySelector('.main').getBoundingClientRect();
+			return {
+				greeting: screen.querySelector('.greeting').textContent,
+				names: names.map((n) => n.textContent),
+				line: screen.querySelector('.line').textContent,
+				plaque: [...screen.querySelectorAll('.plaque text')].map((t) => t.textContent),
+				plaqueFits: [...screen.querySelectorAll('.plaque text')].every((t) => t.getComputedTextLength() <= 136),
+				confetti: screen.querySelector('.confetti').children.length,
+				// the names stay 30 page px in from the right edge, and inside the box of the text
+				rightMargin: (room.right - Math.max(...names.map((n) => n.firstElementChild.getBoundingClientRect().right))) / scale,
+				inside: names.every((n) => n.firstElementChild.getBoundingClientRect().right <= wish.right + 0.5),
+			};
+		});
+		expect(shown.greeting).toBe('Happy Birthday');
+		expect(shown.names).toEqual(BIRTHDAYS[count].map((p) => p.name));
+		expect(shown.line).toBe(wanted);
+		expect(shown.plaque).toContain('Happy Birthday');
+		expect(shown.plaque).toEqual(expect.arrayContaining(BIRTHDAYS[count].length > 3 ? ['5 birthdays'] : BIRTHDAYS[count].map((p) => p.name)));
+		expect(shown.plaqueFits).toBe(true);
+		expect(shown.confetti).toBeGreaterThan(100);
+		expect(shown.rightMargin).toBeGreaterThanOrEqual(30);
+		expect(shown.inside).toBe(true);
+	});
+});
+
+test('Birthday: the confetti is new each time the screen is drawn', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await openRotation(page, birthdayPi(BIRTHDAYS.one), ['birthday'], WORK);
+	const confetti = () => page.evaluate(() => document.querySelector('#birthday-html .confetti').innerHTML);
+	const first = await confetti();
+	// next and back: the screen is the only one, so it is drawn again
+	await page.evaluate(() => document.querySelector('#NavigateNext').click());
+	await page.waitForTimeout(1500);
+	expect(await confetti()).not.toBe(first);
+});
+
+[['work mode, nobody has a birthday today', null, WORK], ['the other mode, with a birthday today', BIRTHDAYS.one, { 'settings-wide-checkbox': 'true', kiosk: 'true' }]].forEach(([name, people, extra]) => {
+	test(`Birthday: not shown in ${name}`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(240_000);
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		// the News (the other screen on) is shown, never the Birthday
+		await openRotation(page, birthdayPi(people), ['birthday', 'news'], extra);
+		for (let i = 0; i < 3; i += 1) {
+			// eslint-disable-next-line no-await-in-loop
+			expect(await shownScreen(page)).not.toBe('birthday');
+			// eslint-disable-next-line no-await-in-loop
+			await page.evaluate(() => document.querySelector('#NavigateNext').click());
+			// eslint-disable-next-line no-await-in-loop
+			await page.waitForTimeout(500);
+		}
+	});
+});

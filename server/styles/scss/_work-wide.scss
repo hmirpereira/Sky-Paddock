@@ -163,6 +163,7 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 	// the titles centred in the height of the header band (y 30 to 90): measured on the shots, the ink of the letters
 	#metar-html,
 	#departures-html,
+	#birthday-html,
 	#cancellations-html {
 		.header .title.dual .top {
 			top: 10px;

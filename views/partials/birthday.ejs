@@ -1,0 +1,36 @@
+<%- include('header.ejs', {titleDual:{ top: 'Birthday' , bottom: 'Today' }, hasTime: true, noaaLogo: false}) %>
+	<div class="main has-scroll birthday">
+		<div class="birthday-stage">
+			<svg class="confetti" viewBox="0 0 854 310" aria-hidden="true"></svg>
+			<!-- the cake, in blocks (the plaque on it is filled by birthday.mjs) -->
+			<svg class="cake" viewBox="0 0 220 240" aria-hidden="true" shape-rendering="crispEdges">
+				<g fill="#ffad00"><rect x="58" y="2" width="8" height="14"/><rect x="106" y="2" width="8" height="14"/><rect x="154" y="2" width="8" height="14"/></g>
+				<g fill="#fff7c2"><rect x="60" y="6" width="4" height="8"/><rect x="108" y="6" width="4" height="8"/><rect x="156" y="6" width="4" height="8"/></g>
+				<g fill="#ffffff"><rect x="58" y="16" width="8" height="36"/><rect x="106" y="16" width="8" height="36"/><rect x="154" y="16" width="8" height="36"/></g>
+				<g fill="#a9c4ef"><rect x="58" y="24" width="8" height="6"/><rect x="58" y="38" width="8" height="6"/><rect x="106" y="24" width="8" height="6"/><rect x="106" y="38" width="8" height="6"/><rect x="154" y="24" width="8" height="6"/><rect x="154" y="38" width="8" height="6"/></g>
+				<rect x="24" y="52" width="172" height="14" fill="#a9c4ef"/>
+				<g fill="#a9c4ef"><rect x="32" y="66" width="12" height="10"/><rect x="68" y="66" width="12" height="20"/><rect x="104" y="66" width="12" height="12"/><rect x="140" y="66" width="12" height="22"/><rect x="172" y="66" width="12" height="10"/></g>
+				<rect x="24" y="66" width="172" height="56" fill="#2f6be0"/>
+				<rect x="24" y="104" width="172" height="18" fill="#2459c4"/>
+				<g fill="#a9c4ef"><rect x="32" y="66" width="12" height="10"/><rect x="68" y="66" width="12" height="20"/><rect x="104" y="66" width="12" height="12"/><rect x="140" y="66" width="12" height="22"/><rect x="172" y="66" width="12" height="10"/></g>
+				<g fill="#ffad00"><rect x="46" y="94" width="8" height="4"/><rect x="88" y="100" width="8" height="4"/><rect x="124" y="92" width="8" height="4"/><rect x="156" y="102" width="8" height="4"/></g>
+				<rect x="8" y="122" width="204" height="14" fill="#ffffff"/>
+				<rect x="8" y="136" width="204" height="74" fill="#1b44a8"/>
+				<rect x="8" y="190" width="204" height="20" fill="#12348a"/>
+				<g fill="#ffffff"><rect x="14" y="136" width="14" height="10"/><rect x="190" y="136" width="14" height="12"/></g>
+				<rect x="34" y="144" width="152" height="58" fill="#a9c4ef"/>
+				<rect x="36" y="146" width="148" height="54" fill="#efe6d2"/>
+				<g class="plaque"></g>
+				<rect x="0" y="210" width="220" height="14" fill="#ffffff"/>
+				<rect x="0" y="224" width="220" height="8" fill="#a9c4ef"/>
+				<rect x="8" y="232" width="204" height="4" fill="#020b2e"/>
+			</svg>
+			<div class="wish">
+				<div class="greeting">Happy Birthday</div>
+				<div class="names"></div>
+				<div class="line"></div>
+			</div>
+		</div>
+		<%- include('footer.ejs') %>
+	</div>
+	<%- include('scroll.ejs') %>

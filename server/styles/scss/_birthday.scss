@@ -1,0 +1,74 @@
+@use 'shared/_colors'as c;
+@use 'shared/_utils'as u;
+@use 'aviation-theme'as av;
+
+// Birthday (work mode only): the cake at the left, with the names on its plaque, and the wish at the right, on confetti (drawn by birthday.mjs, new every time).
+// Page px (the 854 x 480 canvas of the work mode); the text stays 30 px in from the sides (the overscan of the TV)
+.weather-display .main.birthday.main {
+	overflow: hidden;
+	background-color: av.$av-row-2;
+
+	.birthday-stage {
+		@include av.av-rows-background;
+		position: absolute;
+		inset: 0;
+	}
+
+	.confetti {
+		position: absolute;
+		left: 0;
+		top: 0;
+		width: 854px;
+		height: 310px;
+		opacity: 0.8;
+	}
+
+	// 220 x 240 units shown at 1.1: 242 x 264 px, the plate 14 px above the bottom bar
+	.cake {
+		position: absolute;
+		left: 120px;
+		top: 12px;
+		width: 242px;
+		height: 264px;
+	}
+
+	.plaque text {
+		font-family: 'Star4000 Large';
+		fill: #0b2470;
+		text-anchor: middle;
+	}
+
+	.wish {
+		position: absolute;
+		left: 400px;
+		top: 0;
+		width: 424px;
+		height: 282px;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		white-space: nowrap;
+		@include u.text-shadow(3px, 1.5px);
+
+		.greeting {
+			font-family: 'Star4000 Large';
+			font-size: 30pt;
+			line-height: 44px;
+			color: av.$av-yellow;
+		}
+
+		.names {
+			margin-top: 8px;
+			font-family: 'Star4000 Large';
+			color: white;
+		}
+
+		.line {
+			margin-top: 14px;
+			font-family: 'Star4000 Large';
+			font-size: 17pt;
+			line-height: 26px;
+			color: av.$av-light-blue;
+		}
+	}
+}

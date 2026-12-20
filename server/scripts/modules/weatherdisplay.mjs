@@ -7,7 +7,7 @@ import {
 } from './navigation.mjs';
 import { parseQueryString } from './share.mjs';
 import settings from './settings.mjs';
-import { WORK_SCREENS, workMode } from './utils/work-mode.mjs';
+import { WORK_SCREENS, WORK_ONLY_SCREENS, workMode } from './utils/work-mode.mjs';
 
 import ConversionHelpers from './utils/conversionHelpers.mjs';
 
@@ -266,8 +266,8 @@ class WeatherDisplay {
 	}
 
 	get enabled() {
-		// work mode leaves out the screens that are not for a break room, whatever their checkbox says
-		return this.isEnabled && (!workMode() || WORK_SCREENS.includes(this.elemId));
+		// work mode leaves out the screens that are not for a break room, and the other mode the ones that are only for it, whatever their checkbox says
+		return this.isEnabled && (workMode() ? WORK_SCREENS.includes(this.elemId) : !WORK_ONLY_SCREENS.includes(this.elemId));
 	}
 
 	// navigation timings
