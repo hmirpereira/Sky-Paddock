@@ -425,4 +425,4 @@ class WorkSchedule extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub and skypaddock-horario)
-registerDisplay(new WorkSchedule('work-schedule', false));
+registerDisplay(new WorkSchedule('work-schedule', true));

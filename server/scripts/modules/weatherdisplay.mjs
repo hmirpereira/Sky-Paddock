@@ -6,8 +6,11 @@ import {
 	msg, displayNavMessage, isPlaying, updateStatus, timeZone,
 } from './navigation.mjs';
 import { parseQueryString } from './share.mjs';
+import { ignoresStored, screenFromUrl } from './utils/url-settings.mjs';
 import settings from './settings.mjs';
-import { WORK_SCREENS, WORK_ONLY_SCREENS, workMode } from './utils/work-mode.mjs';
+import {
+	WORK_SCREENS, WORK_ONLY_SCREENS, WORK_DEFAULT_ON, workMode, workModeAtLoad,
+} from './utils/work-mode.mjs';
 
 import ConversionHelpers from './utils/conversionHelpers.mjs';
 
@@ -59,24 +62,27 @@ class WeatherDisplay {
 		});
 	}
 
-	generateCheckbox(defaultEnabled = true) {
+	// what the browser keeps of the checkbox: one value for each mode, as the defaults of the two modes are not the same
+	get storageKey() {
+		return `display-enabled${workModeAtLoad() ? ' (work)' : ''}: ${this.elemId}`;
+	}
+
+	generateCheckbox(normalDefault = true) {
 		// no checkbox if progress
 		if (this.elemId === 'progress') return false;
+		const defaultEnabled = workModeAtLoad() ? WORK_DEFAULT_ON.includes(this.elemId) : normalDefault;
 
 		// get url provided state
-		const urlValue = parseQueryString()?.[`${this.elemId}-checkbox`];
-		let urlState;
-		if (urlValue !== undefined) {
-			urlState = urlValue === 'true';
-		}
+		const params = parseQueryString();
+		const urlState = screenFromUrl(params, this.elemId);
 
 		// get the saved status of the checkbox, but defer to a value set in the url
-		let savedStatus = urlState ?? window.localStorage.getItem(`display-enabled: ${this.elemId}`);
+		let savedStatus = urlState ?? (ignoresStored(params) ? null : window.localStorage.getItem(this.storageKey));
 		if (savedStatus === null) savedStatus = defaultEnabled;
 		this.isEnabled = !!((savedStatus === 'true' || savedStatus === true));
 
 		// refresh (or initially store the state of the checkbox)
-		window.localStorage.setItem(`display-enabled: ${this.elemId}`, this.isEnabled);
+		window.localStorage.setItem(this.storageKey, this.isEnabled);
 
 		// create a checkbox in the selected displays area
 		const label = document.createElement('label');
@@ -88,6 +94,7 @@ class WeatherDisplay {
 		checkbox.id = `${this.elemId}-checkbox`;
 		checkbox.name = `${this.elemId}-checkbox`;
 		checkbox.checked = this.isEnabled;
+		checkbox.dataset.default = defaultEnabled;
 		checkbox.addEventListener('change', (e) => this.checkboxChange(e));
 		const span = document.createElement('span');
 		span.innerHTML = this.name;
@@ -106,7 +113,7 @@ class WeatherDisplay {
 		// update the state
 		this.isEnabled = e.target.checked;
 		// store the value for the next load
-		window.localStorage.setItem(`display-enabled: ${this.elemId}`, this.isEnabled);
+		window.localStorage.setItem(this.storageKey, this.isEnabled);
 		// calling get data will update the status and actually get the data if we're set to enabled
 		this.getData();
 	}

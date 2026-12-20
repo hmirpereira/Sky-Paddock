@@ -535,4 +535,4 @@ class Overhead extends WeatherDisplay {
 }
 
 // register display
-registerDisplay(new Overhead('overhead', false));
+registerDisplay(new Overhead('overhead', true));

@@ -25,15 +25,15 @@ const settings = {
 	speed: { value: 1.0 },
 	kiosk: { value: false },
 	debugMode: { value: false },
-	scanLines: { value: false },
-	vignette: { value: false },
-	colorFringe: { value: false },
-	newsTicker: { value: false },
+	scanLines: { value: true },
+	vignette: { value: true },
+	colorFringe: { value: true },
+	newsTicker: { value: true },
 	personalSchedule: { value: ON },
 	personalGates: { value: ON },
 	workMode: { value: false },
 	musicStream: { value: false },
-	darkMode: { value: OFF },
+	darkMode: { value: AUTOMATIC },
 	christmas: { value: AUTOMATIC },
 	halloween: { value: AUTOMATIC },
 };
@@ -104,10 +104,10 @@ const init = () => {
 		wideScreenChange(settings.wide?.value);
 	}, true);
 	// the music of the Pi: the files (by default) or the RFM radio. The site does not play it: the Pi reads this setting in the TV address
-	// (skypaddock-musica-tocar); in work mode the radio always plays, whatever this says
+	// (skypaddock-musica-tocar); in work mode the radio never plays, whatever this says (only the files)
 	settings.musicStream = new Setting('musicStream', 'Music from the RFM radio (Pi)', 'checkbox', false, null, true);
 	// dark weather screens: Off, On, or Automatic (10 minutes after the sunset until 10 minutes after the sunrise)
-	settings.darkMode = new Setting('darkMode', 'Dark Mode', 'select', OFF, setDarkMode, true, [
+	settings.darkMode = new Setting('darkMode', 'Dark Mode', 'select', AUTOMATIC, setDarkMode, true, [
 		[OFF, 'Off'],
 		[ON, 'On'],
 		[AUTOMATIC, 'Auto'],
@@ -126,14 +126,14 @@ const init = () => {
 		[ON, 'On'],
 		[OFF, 'Off'],
 	]);
-	settings.scanLines = new Setting('scanLines', 'Enable Scan Lines', 'checkbox', false, scanLinesChange, true);
+	settings.scanLines = new Setting('scanLines', 'Enable Scan Lines', 'checkbox', true, scanLinesChange, true);
 	// analogue look (_scan-lines.scss): darker corners like a picture tube, red and blue fringe on the text like VHS
-	settings.vignette = new Setting('vignette', 'Enable Vignette', 'checkbox', false, (value) => document.body.classList.toggle('vignette', !!value), true);
-	settings.colorFringe = new Setting('colorFringe', 'Enable Colour Fringe on Text (VHS)', 'checkbox', false, (value) => document.body.classList.toggle('color-fringe', !!value), true);
+	settings.vignette = new Setting('vignette', 'Enable Vignette', 'checkbox', true, (value) => document.body.classList.toggle('vignette', !!value), true);
+	settings.colorFringe = new Setting('colorFringe', 'Enable Colour Fringe on Text (VHS)', 'checkbox', true, (value) => document.body.classList.toggle('color-fringe', !!value), true);
 
 	// Portuguese breaking news crawling in the bottom line, between the weather lines (Pi only, utils/news.mjs)
-	settings.newsTicker = new Setting('newsTicker', 'Show Breaking News in the Bottom Line', 'checkbox', false, null, true);
-	settings.wide = new Setting('wide', 'Widescreen', 'checkbox', false, wideScreenChange, true);
+	settings.newsTicker = new Setting('newsTicker', 'Show Breaking News in the Bottom Line', 'checkbox', true, null, true);
+	settings.wide = new Setting('wide', 'Widescreen', 'checkbox', true, wideScreenChange, true);
 	settings.kiosk = new Setting('kiosk', 'Kiosk', 'checkbox', false, kioskChange, false);
 	// last of the list, for the owner only: version, commit date and the track playing on the Pi in the bottom right corner
 	// (utils/music-name.mjs), and the Status screen with the last answer of every source of the Pi service
@@ -146,8 +146,10 @@ const init = () => {
 	const GROUPS = [
 		['Location', ['airportIcao', 'ipmaArea', 'travelCity']],
 		['Units', ['windUnits', 'temperatureUnits', 'distanceUnits', 'pressureUnits', 'hoursFormat']],
-		['Screens', ['speed', 'musicStream']],
-		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe', 'christmas', 'snow', 'halloween']],
+		['Rotation', ['speed']],
+		['Look', ['darkMode', 'wide', 'scanLines', 'vignette', 'colorFringe']],
+		['Seasons', ['christmas', 'snow', 'halloween']],
+		['Music (Pi)', ['musicStream']],
 		['Advanced', ['kiosk']],
 	];
 	const groupHtml = GROUPS.map(([title, keys]) => {

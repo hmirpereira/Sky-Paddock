@@ -190,4 +190,4 @@ const getDetail = async (city) => {
 const getTravelCitiesDayName = (cities) => DateTime.local().plus({ days: cities[0].today ? 0 : 1 }).toLocaleString({ weekday: 'long' });
 
 // register display, not active by default
-registerDisplay(new TravelForecast('travel', false));
+registerDisplay(new TravelForecast('travel', true));

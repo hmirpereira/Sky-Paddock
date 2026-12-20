@@ -402,4 +402,4 @@ class F1Telemetry extends WeatherDisplay {
 }
 
 // register display
-registerDisplay(new F1Telemetry('f1-telemetry', false));
+registerDisplay(new F1Telemetry('f1-telemetry', true));

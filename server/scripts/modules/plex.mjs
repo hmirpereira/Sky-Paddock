@@ -83,4 +83,4 @@ class Plex extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub)
-registerDisplay(new Plex('plex', false));
+registerDisplay(new Plex('plex', true));

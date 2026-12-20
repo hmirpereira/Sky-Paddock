@@ -120,4 +120,4 @@ class News extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub)
-registerDisplay(new News('news', false));
+registerDisplay(new News('news', true));

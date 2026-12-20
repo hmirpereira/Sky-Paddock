@@ -117,4 +117,4 @@ class PlexNow extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub)
-registerDisplay(new PlexNow('plex-now', false));
+registerDisplay(new PlexNow('plex-now', true));

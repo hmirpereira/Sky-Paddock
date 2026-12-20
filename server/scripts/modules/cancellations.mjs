@@ -110,4 +110,4 @@ class Cancellations extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub)
-registerDisplay(new Cancellations('cancellations', false));
+registerDisplay(new Cancellations('cancellations', true));

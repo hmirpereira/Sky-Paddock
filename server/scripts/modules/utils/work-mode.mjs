@@ -1,12 +1,25 @@
 // work mode (for a break room): only the aviation screens that make sense there, and of the Work Schedule only the Gates page, of everybody's gates
 import settings from '../settings.mjs';
+import { parseQueryString } from '../share.mjs';
+import { ignoresStored } from './url-settings.mjs';
 
-// the weather screens (when their setting is on) are allowed in work mode too, except the Hourly Forecast list (the graph stays)
-const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
+// the weather screens (when their setting is on) allowed in work mode too: not the Hourly Forecast list, the Regional and Extended Forecast, the Radar and the Air & Pollen
+const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'almanac'];
 // the screens that exist only in work mode (Birthday: on the day somebody of the roster has a birthday)
 const WORK_ONLY_SCREENS = ['birthday'];
 const WORK_SCREENS = ['birthday', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', ...WEATHER_SCREENS];
+// the ones that are on by default in work mode (the other allowed ones are there, switched off)
+const WORK_DEFAULT_ON = ['current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
 
 const workMode = () => !!settings.workMode?.value;
 
-export { WORK_SCREENS, WORK_ONLY_SCREENS, workMode };
+// work mode as the settings will have it, for the screens that are made before the settings are: the address, then what the browser kept
+const workModeAtLoad = () => {
+	const params = parseQueryString();
+	if (params['settings-workMode-checkbox'] !== undefined) return params['settings-workMode-checkbox'] === 'true';
+	try { return JSON.parse(localStorage.getItem('Settings') ?? '{}').workMode === true && !ignoresStored(params); } catch { return false; }
+};
+
+export {
+	WORK_SCREENS, WORK_ONLY_SCREENS, WORK_DEFAULT_ON, workMode, workModeAtLoad,
+};

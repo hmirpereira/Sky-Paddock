@@ -137,4 +137,4 @@ class Hazards extends ScrollWeatherDisplay {
 }
 
 // register display
-registerDisplay(new Hazards('hazards', false));
+registerDisplay(new Hazards('hazards', true));

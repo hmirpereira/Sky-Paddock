@@ -1,4 +1,5 @@
 import { parseQueryString } from '../share.mjs';
+import { ignoresStored } from './url-settings.mjs';
 
 const SETTINGS_KEY = 'Settings';
 
@@ -32,7 +33,7 @@ class Setting {
 		}
 
 		// get existing value if present
-		const storedValue = urlState ?? this.getFromLocalStorage();
+		const storedValue = urlState ?? (ignoresStored(parseQueryString()) ? null : this.getFromLocalStorage());
 		if (sticky && storedValue !== null) {
 			this.myValue = storedValue;
 		}
@@ -87,6 +88,7 @@ class Setting {
 
 		// set the initial value
 		this.selectHighlight(this.myValue);
+		select.dataset.default = this.defaultValue.toFixed(2);
 
 		return label;
 	}
@@ -102,6 +104,7 @@ class Setting {
 		checkbox.id = `settings-${this.shortName}-checkbox`;
 		checkbox.name = `settings-${this.shortName}-checkbox`;
 		checkbox.checked = this.myValue;
+		checkbox.dataset.default = this.defaultValue;
 		checkbox.addEventListener('change', (e) => this.checkboxChange(e));
 		const span = document.createElement('span');
 		span.textContent = this.name;
@@ -125,6 +128,7 @@ class Setting {
 		input.id = `settings-${this.shortName}-text`;
 		input.name = `settings-${this.shortName}-text`;
 		input.value = this.myValue ?? '';
+		input.dataset.default = this.defaultValue ?? '';
 		if (this.values?.placeholder) input.placeholder = this.values.placeholder;
 		if (this.values?.maxLength) input.maxLength = this.values.maxLength;
 		input.addEventListener('change', (e) => this.textChange(e));

@@ -1019,3 +1019,67 @@ test('Birthday: the confetti is new each time the screen is drawn', async ({ pag
 		}
 	});
 });
+
+// the address: short names, presets, the list of screens, clean=true and the compact permalink (docs-src/url-settings.md)
+test('address: short names, mode=work, screens= and clean=true; the permalink is short', async ({ page, context, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(240_000);
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await openRotation(page, piResponses(readMeta().time), ['metar'], WORK);
+	const place = `latLonQuery=${encodeURIComponent(LOCATION.query)}&latLon=${encodeURIComponent(JSON.stringify(LOCATION.latLon))}`;
+	// what the browser remembers (hourly on, by the first load) does not count with clean=true
+	await page.goto(`./?mode=work&screens=metar,departures&windUnits=3&airportIcao=LPPT&clean=true&${place}`, { waitUntil: 'domcontentloaded' });
+	await page.waitForFunction(() => document.querySelector('.weather-display.show'), null, { timeout: 90_000 });
+	const state = await page.evaluate(() => ({
+		on: [...document.querySelectorAll('#enabledDisplays input[type=checkbox]')].filter((box) => box.checked).map((box) => box.id.replace(/-checkbox$/, '')),
+		work: document.body.classList.contains('work-mode'),
+		wide: document.querySelector('#divTwc').classList.contains('wide'),
+		wind: document.documentElement.getAttribute('wind-units'),
+		airport: document.querySelector('#settings-airportIcao-text').value,
+	}));
+	expect({ ...state, on: state.on.sort() }).toEqual({
+		on: ['departures', 'metar'], work: true, wide: true, wind: '3', airport: 'LPPT',
+	});
+	// the permalink: only what is not the default, in the short names
+	await page.evaluate(() => document.querySelector('#share-link').click());
+	await page.waitForFunction(() => navigator.clipboard.readText().then((text) => text.includes('clean=true')));
+	const link = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+	const keys = [...link.searchParams.keys()].sort();
+	expect(link.searchParams.get('screens').split(',').sort()).toEqual(['departures', 'metar']);
+	expect(link.searchParams.get('windUnits')).toBe('3.00');
+	expect(link.searchParams.get('airportIcao')).toBe('LPPT');
+	expect(link.searchParams.get('clean')).toBe('true');
+	expect(keys.filter((key) => /^settings-|-checkbox$|-select$/.test(key))).toEqual([]);
+	expect(keys.length).toBeLessThan(10);
+});
+
+// the defaults of each mode (docs-src/url-settings.md): an empty address, nothing remembered
+[['normal', ''], ['work', 'mode=work']].forEach(([mode, query]) => {
+	test(`defaults (${mode} mode): the screens and settings that are on with an empty address`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(120_000);
+		await page.route('http://127.0.0.1:8095/**', (route) => route.fulfill({ status: 404, body: '' }));
+		await page.goto(`./?${query}&clean=true&latLonQuery=${encodeURIComponent(LOCATION.query)}&latLon=${encodeURIComponent(JSON.stringify(LOCATION.latLon))}`, { waitUntil: 'domcontentloaded' });
+		await page.waitForSelector('#enabledDisplays input[type=checkbox]');
+		const on = await page.evaluate(() => [...document.querySelectorAll('#enabledDisplays input[type=checkbox]:checked')].map((box) => box.id.replace(/-checkbox$/, '')).sort());
+		const look = await page.evaluate(() => ({
+			scan: document.querySelector('#settings-scanLines-checkbox').checked,
+			vignette: document.querySelector('#settings-vignette-checkbox').checked,
+			dark: document.querySelector('#settings-darkMode-select').value,
+			wide: document.querySelector('#settings-wide-checkbox').checked,
+			kiosk: document.querySelector('#settings-kiosk-checkbox').checked,
+		}));
+		expect(look).toEqual({
+			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
+		});
+		if (mode === 'work') {
+			expect(on).toEqual(['cancellations', 'current-weather', 'departures', 'metar', 'overhead', 'work-schedule']);
+		} else {
+			expect(on).toContain('hazards');
+			expect(on).toContain('plex');
+			expect(on).toContain('news');
+			expect(on).not.toContain('status');
+			expect(on).not.toContain('birthday');
+		}
+	});
+});

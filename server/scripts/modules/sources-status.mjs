@@ -143,4 +143,4 @@ class SourcesStatus extends WeatherDisplay {
 }
 
 // register display (on by default; it only shows with Debug mode and on the Pi running skypaddock-hub)
-registerDisplay(new SourcesStatus('status', true));
+registerDisplay(new SourcesStatus('status', false));

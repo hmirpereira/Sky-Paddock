@@ -252,4 +252,4 @@ class F1Jet extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub)
-registerDisplay(new F1Jet('f1-jet', false));
+registerDisplay(new F1Jet('f1-jet', true));

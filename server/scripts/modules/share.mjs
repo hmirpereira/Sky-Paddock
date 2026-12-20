@@ -1,9 +1,6 @@
-document.addEventListener('DOMContentLoaded', () => init());
+import { SETTING_KINDS, expandParams } from './utils/url-settings.mjs';
 
-// shorthand mappings for frequently used values
-const specialMappings = {
-	kiosk: 'settings-kiosk-checkbox',
-};
+document.addEventListener('DOMContentLoaded', () => init());
 
 const init = () => {
 	// add action to existing link
@@ -43,7 +40,7 @@ const createTvLink = async (e) => {
 const createLink = async (e) => {
 	// cancel default event (click on hyperlink)
 	e.preventDefault();
-	const url = buildUrl();
+	const url = buildCompactUrl();
 
 	// send to proper function based on availability of clipboard
 	if (navigator?.clipboard) {
@@ -92,6 +89,25 @@ const buildUrl = (overrides = {}) => {
 	return new URL(`?${queryString}`, document.location.href);
 };
 
+// the permalink: only what is not the default, in short names (docs-src/url-settings.md), and "clean=true" so that what the other
+// browser remembered does not mix with it. The screens that are on go in one list, only when they differ from the default ones.
+const buildCompactUrl = () => {
+	const params = new URLSearchParams();
+	const differs = (elem) => elem.dataset.default !== undefined && elem.dataset.default !== String(elem.type === 'checkbox' ? elem.checked : elem.value);
+	document.querySelectorAll('[id^="settings-"]').forEach((elem) => {
+		const [, name] = elem.id.split('-');
+		if (SETTING_KINDS[name] && differs(elem)) params.set(name, elem.type === 'checkbox' ? elem.checked : elem.value);
+	});
+	const screens = [...document.querySelectorAll('[id$="-checkbox"]:not([id^="settings-"])')];
+	if (screens.some(differs)) params.set('screens', screens.filter((elem) => elem.checked).map((elem) => elem.id.replace(/-checkbox$/, '')).join(','));
+	['latLonQuery', 'latLon'].forEach((key) => {
+		const value = localStorage.getItem(key) ?? parseQueryString()[key];
+		if (value) params.set(key, value);
+	});
+	params.set('clean', 'true');
+	return new URL(`?${params}`, document.location.href);
+};
+
 const copyToClipboard = async (url) => {
 	try {
 		// write to clipboard
@@ -126,19 +142,8 @@ const parseQueryString = () => {
 	if (parseQueryString.params) return parseQueryString.params;
 	const urlSearchParams = new URLSearchParams(window.location.search);
 
-	// turn into an array of key-value pairs
-	const paramsArray = [...urlSearchParams];
-
-	// add additional expanded keys
-	paramsArray.forEach((paramPair) => {
-		const expandedKey = specialMappings[paramPair[0]];
-		if (expandedKey) {
-			paramsArray.push([expandedKey, paramPair[1]]);
-		}
-	});
-
-	// memoize result
-	parseQueryString.params = Object.fromEntries(paramsArray);
+	// short names, presets and the long names, all in the long form (utils/url-settings.mjs)
+	parseQueryString.params = expandParams([...urlSearchParams]);
 
 	return parseQueryString.params;
 };

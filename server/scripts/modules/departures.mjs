@@ -117,4 +117,4 @@ class Departures extends WeatherDisplay {
 }
 
 // register display (off by default: it only works on the Pi running skypaddock-hub)
-registerDisplay(new Departures('departures', false));
+registerDisplay(new Departures('departures', true));
