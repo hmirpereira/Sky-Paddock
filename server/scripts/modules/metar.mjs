@@ -175,8 +175,8 @@ const COVER_SIZE = {
 const CLOUD_HEIGHT = 19;
 const CLOUD_GAP = 2.5;
 const CLOUD_CLOSE = 7;
-const PILL_HEIGHT = 13;
-const PILL_GAP = 15;
+const PILL_HEIGHT = 15;
+const PILL_GAP = 19;
 const drawSky = (elem, d) => {
 	const sky = elem.querySelector('.sky');
 	// the chart is drawn at the width the box has on this screen; drawn while the screen is hidden the box has no size yet, so it is

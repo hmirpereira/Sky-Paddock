@@ -369,6 +369,14 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 		// the captions of one cloud chart are in one style (all with the unit, or none)
 		const captions = [...root.querySelectorAll('.sky .pill text')].map((t) => t.textContent);
 		if (new Set(captions.map((c) => / m( |$)/.test(c))).size > 1) out.push(`cloud captions in two styles: ${captions.join(' | ')}`);
+		// the labels of the cloud chart have 5 screen px of air between them
+		const pills = [...root.querySelectorAll('.sky .pill rect')].map((r) => r.getBoundingClientRect());
+		pills.forEach((a, i) => {
+			pills.slice(i + 1).forEach((b) => {
+				const air = Math.max(a.top - b.bottom, b.top - a.bottom);
+				if (air < 5 && Math.min(a.right, b.right) > Math.max(a.left, b.left)) out.push(`two cloud labels are ${air.toFixed(1)} px apart`);
+			});
+		});
 		// the figures of the wind stay 10 screen px from the north mark
 		const north = [...root.querySelectorAll('.rwyview .north, .rwyview .north-line')].map((n) => n.getBoundingClientRect());
 		root.querySelectorAll('.rwyview .figure').forEach((f) => {
