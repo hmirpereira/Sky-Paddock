@@ -1090,3 +1090,18 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 		}
 	});
 });
+
+// the short names of the Pi (`nomes`, from its private file of equivalences): on the Gates page and in the supervisors of the bottom bar
+test('the Gates page shows the short names the Pi sends, and the roster name without one', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const pi = piResponses(readMeta().time);
+	pi['/schedule.json'].nomes = { 'ANA L': 'Ana', 'EVA S': 'Eva' };
+	await openRotation(page, pi, ['work-schedule'], { 'settings-wide-checkbox': 'true', 'settings-workMode-checkbox': 'true', kiosk: 'true' });
+	await expect(page.locator('#work-schedule-html .assign-gate').first()).toBeVisible();
+	const crew = (await page.locator('#work-schedule-html .crew').allTextContents()).join(' ');
+	expect(crew).toMatch(/\bAna\b/);
+	expect(crew).not.toMatch(/Ana L/);
+	expect(crew).toMatch(/Paulo R/); // no short name for him: the roster name
+	expect(await page.locator('#work-schedule-html .source-footer').textContent()).toContain('Eva (SM1)');
+});

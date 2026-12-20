@@ -109,8 +109,12 @@ const countdown = (from, to) => {
 	return h > 0 ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
 };
 
-// "SUELI B" -> "Sueli B" (the team file is in capitals)
-const niceName = (name) => name.toLowerCase().replace(/(^|[ .])([a-z])/g, (m, sep, letter) => sep + letter.toUpperCase());
+// the short names the Pi sends (`nomes`: roster name in capitals -> the name to show, from its private file of equivalences); empty without it
+let shortNames = {};
+
+// "SUELI B" -> "Sueli" (the Pi's short name) or, without one, "Sueli B" (the team file is in capitals)
+const niceName = (name) => shortNames[name.trim().toUpperCase()]
+	?? name.toLowerCase().replace(/(^|[ .])([a-z])/g, (m, sep, letter) => sep + letter.toUpperCase());
 
 // everybody's gates: with the setting Personal Gates off, or in work mode
 const wantsAllGates = () => workMode() || Number(settings.personalGates?.value) === OFF;
@@ -140,6 +144,7 @@ class WorkSchedule extends WeatherDisplay {
 		// from yesterday on, for a night shift still going on (the file on the Pi is refreshed every hour)
 		// the name of the owner as the roster writes it (the Pi sends it)
 		this.me = response.me ?? '';
+		shortNames = response.nomes ?? {};
 		// when the roster was last read on the Pi without error (hourly), for the footer
 		const checked = response.checked ?? response.generated;
 		this.lastUpdate = checked ? DateTime.fromISO(checked).setZone(LOCAL_TZ) : null;

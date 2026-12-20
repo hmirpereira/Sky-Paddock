@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.64.4** (2026-12-20, work version W0.64.4 beta): Work Schedule: the names on the Gates page (and the supervisors of the bottom bar) are the short names the Pi sends (`nomes` in `/schedule.json`, from its private file of equivalences); without one, the name of the roster as before.
 - **1.64.3** (2026-12-20, work version W0.64.3 beta): shorter place in the permalink: `place=Maia, Porto, Portugal&latLon=41.2382,-8.6481` instead of `latLonQuery=` and the JSON `latLon=`; the long form still works.
 - **1.64.2** (2026-12-20, work version W0.64.2 beta): shorter permalink: the screens that differ from the defaults go in `on=status,plex` and `off=news` (new, and `screens=` still works) instead of the whole list of screens.
 - **1.64.1** (2026-12-20, work version W0.64.1 beta): the work version follows the site version: W0.<middle>.<last> of 1.<middle>.<last> (1.64.1 is W0.64.1); nothing else changes.
