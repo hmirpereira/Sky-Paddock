@@ -5,6 +5,7 @@ import { getConditionText } from './utils/weather.mjs';
 import piProblems from './utils/pi-health.mjs';
 import { newsNow } from './utils/news.mjs';
 import { hazardLines } from './utils/hazard-lines.mjs';
+import nowPlaying from './utils/now-playing.mjs';
 // eslint-disable-next-line import/no-cycle
 import settings from './settings.mjs';
 import { plainText } from './utils/text.mjs';
@@ -158,7 +159,7 @@ const screens = [
 	},
 ];
 
-// the weather lines, then one line per IPMA warning (the most severe three), then one line per warning from the
+// the weather lines, then the track playing on the Pi (if any), then one line per IPMA warning (the most severe three), then one line per warning from the
 // Pi services (only when there is a problem), then this round's news headlines (if turned on)
 // work mode, only while the Gates list is on the screen: a line that it is only information
 // two lines: the first larger, the second smaller (see _text-wipe.scss)
@@ -172,7 +173,7 @@ const gatesNotice = () => {
 // while it is shown the bottom line has nothing else: the notice stays, whole and still, as long as the Gates page is on
 const allScreens = () => {
 	const notice = gatesNotice();
-	return notice.length ? notice : [...screens, ...hazardLines(), ...piProblems(), ...roundNews];
+	return notice.length ? notice : [...screens, ...nowPlaying(), ...hazardLines(), ...piProblems(), ...roundNews];
 };
 
 // a headline or an IPMA warning: its label, then the text, which crawls to the left until its end is shown.

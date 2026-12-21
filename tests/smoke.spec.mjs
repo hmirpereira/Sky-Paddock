@@ -549,6 +549,21 @@ test('work mode: the Gates notice is in the bottom line on the Gates page only',
 	await expect(notice).toHaveText('Information only. Changes may occur.Confirm with the duty supervisor.');
 });
 
+// the track playing on the Pi is one of the lines that go round in the bottom line, with the Now Playing: label
+test('the bottom line shows the track playing on the Pi', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['metar']);
+	const music = page.locator('.weather-display.show .scroll .fixed .text-layer.news:not(.exit)');
+	let shown = '';
+	for (let i = 0; i < 40 && !shown.includes('Departure Lounge'); i += 1) {
+		await page.clock.runFor(4000);
+		await page.waitForTimeout(100);
+		shown = (await music.allTextContents()).join('');
+	}
+	expect(shown).toBe('Now Playing: Departure Lounge, 89F');
+});
+
 // work mode: the METAR screen (a hero with the compass, the category and the wind, and tiles) stays inside the margins of the TV overscan
 [['work mode', { 'settings-workMode-checkbox': 'true' }], ['personal mode', { 'settings-wide-checkbox': 'true' }]].forEach(([mode, settings]) => test(`${mode}: the METAR hero and tiles are whole and 30 px in from the sides`, async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
