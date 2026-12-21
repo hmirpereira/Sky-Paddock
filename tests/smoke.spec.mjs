@@ -1161,3 +1161,20 @@ test('kiosk: the page reports how long a screen stayed to the Pi, with no addres
 	// nothing but the name and the number goes out
 	sent.forEach((url) => expect([...new URL(url).searchParams.keys()]).toEqual(['what', 'ms']));
 });
+
+// the 10-minute reload: the forecast is fetched a minute early, while the screens keep rotating (a weak connection used to hold a screen)
+test('the forecast of the next reload is fetched a minute before it', async ({ page }) => {
+	await page.routeFromHAR(HAR, { url: SITES, notFound: 'fallback' });
+	await page.clock.install({ time: readMeta().time });
+	let forecasts = 0;
+	page.on('request', (request) => { if (request.url().startsWith('https://api.open-meteo.com/v1/forecast?latitude=38.7223&longitude=-9.1393&daily=')) forecasts += 1; });
+	const params = new URLSearchParams({ latLonQuery: LOCATION.query, latLon: JSON.stringify(LOCATION.latLon) });
+	await page.goto(`./?${params}`, { waitUntil: 'domcontentloaded' });
+	await expect.poll(() => forecasts, { timeout: 60_000 }).toBeGreaterThan(0);
+	await page.waitForTimeout(1000);
+	const first = forecasts;
+	await page.clock.runFor(8 * 60_000);
+	expect(forecasts, 'nothing is fetched 2 minutes before the reload').toBe(first);
+	await page.clock.runFor(90_000);
+	await expect.poll(() => forecasts, { timeout: 30_000 }).toBe(first + 1);
+});

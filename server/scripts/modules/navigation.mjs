@@ -54,6 +54,7 @@ const weatherParameters = {};
 // auto refresh
 const AUTO_REFRESH_INTERVAL_MS = 500;
 const AUTO_REFRESH_TIME_MS = 600_000; // 10 min.
+const PREFETCH_LEAD_MS = 60_000; // the forecast is fetched this long before the refresh
 const CHK_AUTO_REFRESH_SELECTOR = '#chkAutoRefresh';
 let AutoRefreshIntervalId = null;
 let AutoRefreshCountMs = 0;
@@ -86,13 +87,10 @@ const message = (data) => {
 	return console.error(`Unknown event ${data.type}`);
 };
 
-const getWeather = async (latLon, haveDataCallback) => {
-	// get initial weather data
+// the two slow calls of a reload: the forecast and the place name. On a weak connection they held the screen for
+// seconds, so the refresh timer fetches them a minute early (prefetchWeather) while the rotation goes on
+const fetchPointAndLocality = async (latLon) => {
 	const point = await getPoint(latLon.lat, latLon.lon);
-
-	const aggregatedForecastData = aggregateWeatherForecastData(point);
-
-	if (typeof haveDataCallback === 'function') haveDataCallback(point);
 
 	// Get locality data from open-meteo and local storage
 	const localityName = localStorage.getItem('latLonQuery');
@@ -122,6 +120,29 @@ const getWeather = async (latLon, haveDataCallback) => {
 		// therefore we need to split on the "," to get the locality name for open-meteo
 		locality = await getGeocoding(localityName.split(',')[0]);
 	}
+	return { point, locality };
+};
+
+let prefetched = null;
+const prefetchWeather = (latLon) => {
+	if (prefetched || !latLon) return;
+	const promise = fetchPointAndLocality(latLon);
+	promise.catch(() => {}); // a failed early fetch is simply fetched again at the reload
+	prefetched = { lat: latLon.lat, lon: latLon.lon, promise };
+};
+
+const getWeather = async (latLon, haveDataCallback) => {
+	// use the early fetch when it is for this place and worked, else fetch now (the early one is used once)
+	const early = prefetched;
+	prefetched = null;
+	let fetched;
+	if (early && early.lat === latLon.lat && early.lon === latLon.lon) fetched = await early.promise.catch(() => null);
+	fetched ??= await fetchPointAndLocality(latLon);
+	const { point, locality } = fetched;
+
+	const aggregatedForecastData = aggregateWeatherForecastData(point);
+
+	if (typeof haveDataCallback === 'function') haveDataCallback(point);
 
 	// pick the geocoding result closest to the coordinates we have weather for. Several places
 	// share names (Naples, Lincoln, Springfield...), and a lookup can also return nothing at all
@@ -534,6 +555,8 @@ const startAutoRefreshTimer = () => {
 		const countdown = `${dt.getMinutes().toString().padStart(2, '0')}:${dt.getSeconds().toString().padStart(2, '0')}`;
 		const countdownElem = document.querySelector('#spanRefreshCountDown');
 		if (countdownElem.textContent !== countdown) countdownElem.textContent = countdown;
+
+		if (RemainingMs <= PREFETCH_LEAD_MS) prefetchWeather(weatherParameters.latitude === undefined ? null : { lat: weatherParameters.latitude, lon: weatherParameters.longitude });
 
 		// Time has elapsed.
 		if (AutoRefreshCountMs >= AUTO_REFRESH_TIME_MS && !isPlaying()) loadTwcData();
