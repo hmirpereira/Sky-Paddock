@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.65.3** (2026-12-21, work version W0.65.3 beta): the log of screen times (`pagina-tempos.log`) now also counts the screen the rotation starts on after a reload (Current weather): its 9 s were added to the screen before it (the News seemed to last 57 s instead of 48 s on every reload). Only the log changes; nothing changes on screen.
 - **1.65.2** (2026-12-21, work version W0.65.2 beta): the 10-minute reload no longer holds a screen: the forecast and the place name (the two slow calls on a weak connection, the Raspy3's) are fetched a minute early while the screens keep rotating, and the reload uses them (fetched again at the reload if the early fetch failed or the place changed). The log of 1.65.1 showed the news screen lasting 58 to 90 s instead of 48 s at every reload on the Raspy3.
 - **1.65.1** (2026-12-20, work version W0.65.1 beta): on the Pi (kiosk mode) the page tells the hub how long each screen stayed, how long each reload of the data took and which requests were slow (over 4 s): `pagina-tempos.log` in the hub's state folder, to find why a screen sometimes takes long to change (only a short name and a number are sent, never an address). Nothing changes on screen.
 - **1.65.0** (2026-12-20, work version W0.65.0 beta): the Birthday screen is on by default in work mode (still never in the other mode, and only shown on a day with a birthday); it is no longer pending.

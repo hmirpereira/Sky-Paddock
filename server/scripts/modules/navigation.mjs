@@ -245,6 +245,14 @@ const displayNavMessage = (myMessage) => {
 // is whichever comes first. The rotation waits for the ones before it, and starts on it once loaded
 const startDisplayIndex = () => displays.findIndex((display) => display.status === STATUS.loading || (display.enabled && display.timing.totalScreens > 0));
 
+// the rotation is alive (tell the kiosk watchdog on the Pi) and how long the screen before this one stayed (the Pi log of
+// timings). Also for the screen the rotation starts on after a reload: it used to be left out, and its 9 s were added to the log of the screen before
+const noteShown = (display) => {
+	piHeartbeat(display.elemId);
+	if (shownScreen.id) piTiming(`screen:${shownScreen.id}`, Date.now() - shownScreen.at);
+	shownScreen = { id: display.elemId, at: Date.now() };
+};
+
 // navigate to next or previous
 const navTo = (direction) => {
 	// test for a current display
@@ -257,6 +265,7 @@ const navTo = (direction) => {
 
 		firstDisplay.navNext(msg.command.firstFrame);
 		firstDisplay.showCanvas();
+		noteShown(firstDisplay);
 		return;
 	}
 	if (direction === msg.command.nextFrame) currentDisplay().navNext();
@@ -303,11 +312,7 @@ const loadDisplay = (direction) => {
 	// show the new display and navigate to an appropriate display
 	if (direction < 0) newDisplay.showCanvas(msg.command.lastFrame);
 	if (direction > 0) newDisplay.showCanvas(msg.command.firstFrame);
-	// the rotation is alive: tell the kiosk watchdog on the Pi
-	piHeartbeat(newDisplay.elemId);
-	// how long the screen before this one stayed (the Pi log of timings)
-	if (shownScreen.id) piTiming(`screen:${shownScreen.id}`, Date.now() - shownScreen.at);
-	shownScreen = { id: newDisplay.elemId, at: Date.now() };
+	noteShown(newDisplay);
 };
 
 // get the current display index or value
