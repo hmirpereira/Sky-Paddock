@@ -1138,3 +1138,26 @@ test('Overhead closest aircraft: a Volotea flight without an IATA code from the 
 	await expect(tail).toBeVisible();
 	expect(await tail.getAttribute('src')).toMatch(/airlines\/V7\.png$/);
 });
+
+// the page tells the Pi how long each screen stayed (the Pi log of timings), only a short name and a number, and only in kiosk mode
+test('kiosk: the page reports how long a screen stayed to the Pi, with no address in it', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const sent = [];
+	await openRotation(page, piResponses(readMeta().time), ['departures', 'cancellations'], WORK, (p) => p.route('http://127.0.0.1:8095/timing**', (route) => {
+		sent.push(route.request().url());
+		return route.fulfill({
+			status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: '{"ok":true}',
+		});
+	}));
+	// Next goes through the pages and then to the next screen: the first change only starts the count, the next one reports
+	for (let i = 0; i < 12; i += 1) await page.evaluate(() => document.querySelector('#NavigateNext').click());
+	const names = () => sent.map((url) => new URL(url).searchParams.get('what'));
+	await expect.poll(() => names().some((name) => name.startsWith('screen:')), { timeout: 10_000 }).toBe(true);
+	expect(names()).toContain('reload');
+	sent.forEach((url) => {
+		expect(new URL(url).searchParams.get('what')).toMatch(/^(screen:[a-z-]+|reload|reload-failed|slow:[a-z0-9.:-]+\/[a-z0-9._-]*)$/);
+		expect(new URL(url).searchParams.get('ms')).toMatch(/^\d+$/);
+	});
+	// nothing but the name and the number goes out
+	sent.forEach((url) => expect([...new URL(url).searchParams.keys()]).toEqual(['what', 'ms']));
+});

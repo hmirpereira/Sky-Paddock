@@ -8,6 +8,8 @@ const blob = (url, params) => fetchAsync(url, 'blob', params);
 const RETRY_DELAYS = [1000, 2000, 5000];
 const LOCAL_HOSTS = ['127.0.0.1', 'localhost'];
 
+const SLOW_FETCH_MS = 4000;
+
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 const fetchWithRetry = async (url, params) => {
@@ -47,7 +49,13 @@ const fetchAsync = async (_url, responseType, _params = {}) => {
 	}
 
 	// make the request
+	const started = performance.now();
 	const response = await fetchWithRetry(url, params);
+	// a slow one is told to the Pi log (pi-heartbeat.mjs): the host and the first part of the path, never the query
+	const took = performance.now() - started;
+	if (took > SLOW_FETCH_MS && typeof window !== 'undefined') {
+		window.dispatchEvent(new CustomEvent('sp-slow-fetch', { detail: { what: `${url.hostname}/${url.pathname.split('/')[1] ?? ''}`, ms: took } }));
+	}
 
 	// check for ok response
 	if (!response.ok) throw new Error(`Fetch error ${response.status} ${response.statusText} while fetching ${response.url}`);

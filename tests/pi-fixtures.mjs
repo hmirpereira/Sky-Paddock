@@ -298,6 +298,7 @@ const piResponses = (now) => ({
 		icao: 'LPPT', iata: 'LIS', city: 'Lisbon', lat: 38.774, lon: -9.134,
 	},
 	'/beat': { ok: true },
+	'/timing': { ok: true },
 });
 
 export default piResponses;

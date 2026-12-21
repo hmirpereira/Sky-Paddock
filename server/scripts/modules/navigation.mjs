@@ -12,7 +12,7 @@ import settings from './settings.mjs';
 
 import { parseQueryString } from './share.mjs';
 import ConversionHelpers from './utils/conversionHelpers.mjs';
-import piHeartbeat from './utils/pi-heartbeat.mjs';
+import piHeartbeat, { piTiming } from './utils/pi-heartbeat.mjs';
 import { LOCAL_TZ, shiftSoon } from './utils/shifts.mjs';
 import { workMode } from './utils/work-mode.mjs';
 
@@ -246,6 +246,7 @@ const navTo = (direction) => {
 const AVIATION = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
 const AVIATION_PASSES = 2;
 let aviationPass = 1;
+let shownScreen = { id: null, at: 0 };
 
 const isAviation = (index) => AVIATION.includes(displays[index]?.elemId);
 
@@ -283,6 +284,9 @@ const loadDisplay = (direction) => {
 	if (direction > 0) newDisplay.showCanvas(msg.command.firstFrame);
 	// the rotation is alive: tell the kiosk watchdog on the Pi
 	piHeartbeat(newDisplay.elemId);
+	// how long the screen before this one stayed (the Pi log of timings)
+	if (shownScreen.id) piTiming(`screen:${shownScreen.id}`, Date.now() - shownScreen.at);
+	shownScreen = { id: newDisplay.elemId, at: Date.now() };
 };
 
 // get the current display index or value
@@ -487,8 +491,10 @@ const latLonReceived = async (data, haveDataCallback) => {
 	clearTimeout(retryTimer);
 	// clear the timestamp before loading (it used to be cleared afterwards, wiping the new value)
 	AssignLastUpdate(null);
+	const reloadStart = Date.now();
 	try {
 		await getWeather(data, haveDataCallback);
+		piTiming('reload', Date.now() - reloadStart);
 
 		// We can immediately start playing (auto play),
 		// as all data has been retrieved
@@ -496,6 +502,7 @@ const latLonReceived = async (data, haveDataCallback) => {
 	} catch (error) {
 		// a network or API failure must not stop the auto refresh for good; and after a power cut the router can
 		// come back later than the Pi, so try again soon instead of waiting for the 10 minute refresh
+		piTiming('reload-failed', Date.now() - reloadStart);
 		console.error('latLonReceived: failed to get data, trying again in 2 minutes', error);
 		retryTimer = setTimeout(loadTwcData, RETRY_AFTER_FAILURE_MS);
 	} finally {
