@@ -402,7 +402,7 @@ Object.entries(METAR_CASES).forEach(([name, sky]) => ['work mode', 'personal mod
 // loads the built site with the recorded answers and the made-up answers of the Pi (`pi`), with only the screens in `on` turned on
 // (null: all of them); `extra`: other parameters of the address
 const { workVersion } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const openRotation = async (page, pi, on, extra = {}, routes = null) => {
+const openRotation = async (page, pi, on, extra = {}, routes = null, time = null) => {
 	const meta = readMeta();
 	await page.route('https://tile.openstreetmap.org/**', (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: TILE }));
 	await page.route('http://127.0.0.1:8095/**', (route) => {
@@ -415,7 +415,7 @@ const openRotation = async (page, pi, on, extra = {}, routes = null) => {
 	await page.routeFromHAR(HAR, { url: SITES, notFound: 'fallback' });
 	// routes of one test, after the recording so that they win over it
 	if (routes) await routes(page);
-	await page.clock.install({ time: meta.time });
+	await page.clock.install({ time: time ?? meta.time });
 	await page.goto('./', { waitUntil: 'domcontentloaded' });
 	const screens = await page.locator('#enabledDisplays input[type=checkbox]')
 		.evaluateAll((inputs) => inputs.map((input) => input.id.replace(/-checkbox$/, '')));
@@ -1095,13 +1095,59 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
 		});
 		if (mode === 'work') {
-			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'metar', 'overhead', 'work-schedule']);
+			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'merry-christmas', 'metar', 'overhead', 'work-schedule']);
 		} else {
 			expect(on).toContain('hazards');
 			expect(on).toContain('plex');
 			expect(on).toContain('news');
 			expect(on).not.toContain('status');
 			expect(on).not.toContain('birthday');
+			expect(on).not.toContain('merry-christmas');
+		}
+	});
+});
+
+// the Merry Christmas screen: work mode, on 24 and 25 December only
+[
+	['shown on 24 December in work mode', '2026-12-24T12:00:00Z', WORK, true],
+	['shown on 25 December in work mode', '2026-12-25T12:00:00Z', WORK, true],
+	['not shown on 23 December', '2026-12-23T12:00:00Z', WORK, false],
+	['not shown on 26 December', '2026-12-26T12:00:00Z', WORK, false],
+	['not shown in the other mode on 24 December', '2026-12-24T12:00:00Z', { 'settings-wide-checkbox': 'true', kiosk: 'true' }, false],
+].forEach(([name, date, extra, shown]) => {
+	test(`Merry Christmas: ${name}`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(120_000);
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		await openRotation(page, piResponses(Date.parse(date)), ['merry-christmas', 'news'], extra, null, Date.parse(date));
+		if (shown) {
+			expect(await shownScreen(page)).toBe('merry-christmas');
+			const title = await page.locator('#merry-christmas-html .title .top').evaluate((el) => el.offsetHeight / parseFloat(getComputedStyle(el).fontSize));
+			expect(title).toBeLessThan(2);
+			await page.clock.runFor(2000);
+			if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${date.slice(0, 10)}.png` });
+			const boxes = await page.evaluate(() => {
+				const screen = document.querySelector('#merry-christmas-html .main');
+				const box = screen.getBoundingClientRect();
+				const scale = box.width / 854;
+				return [...screen.querySelectorAll('.tree, .wish')].map((el) => {
+					const r = el.getBoundingClientRect();
+					return [(r.left - box.left) / scale, (box.right - r.right) / scale, el.complete ?? true];
+				});
+			});
+			expect(boxes).toHaveLength(2);
+			boxes.forEach(([left, right, loaded]) => {
+				expect(left).toBeGreaterThanOrEqual(30);
+				expect(right).toBeGreaterThanOrEqual(30);
+				expect(loaded).toBe(true);
+			});
+		} else {
+			for (let i = 0; i < 4; i += 1) {
+				// eslint-disable-next-line no-await-in-loop
+				expect(await shownScreen(page)).not.toBe('merry-christmas');
+				// eslint-disable-next-line no-await-in-loop
+				await page.clock.runFor(8000);
+			}
 		}
 	});
 });

@@ -5,11 +5,11 @@ import { ignoresStored } from './url-settings.mjs';
 
 // the weather screens (when their setting is on) allowed in work mode too: not the Hourly Forecast list, the Regional and Extended Forecast, the Radar and the Air & Pollen
 const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'almanac'];
-// the screens that exist only in work mode (Birthday: on the day somebody of the roster has a birthday)
-const WORK_ONLY_SCREENS = ['birthday'];
-const WORK_SCREENS = ['birthday', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', ...WEATHER_SCREENS];
+// the screens that exist only in work mode (Birthday: on the day somebody of the roster has a birthday; Merry Christmas: 24 and 25 December)
+const WORK_ONLY_SCREENS = ['birthday', 'merry-christmas'];
+const WORK_SCREENS = ['birthday', 'merry-christmas', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', ...WEATHER_SCREENS];
 // the ones that are on by default in work mode (the other allowed ones are there, switched off)
-const WORK_DEFAULT_ON = ['birthday', 'current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
+const WORK_DEFAULT_ON = ['birthday', 'merry-christmas', 'current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
 
 const workMode = () => !!settings.workMode?.value;
 

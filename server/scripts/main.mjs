@@ -18,6 +18,7 @@ import './modules/metar.mjs';
 import './modules/departures.mjs';
 import './modules/cancellations.mjs';
 import './modules/birthday.mjs';
+import './modules/merry-christmas.mjs';
 import './modules/overhead.mjs';
 import './modules/workschedule.mjs';
 import './modules/news.mjs';

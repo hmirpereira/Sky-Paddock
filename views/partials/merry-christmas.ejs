@@ -1,0 +1,14 @@
+<%- include('header.ejs', {titleDual:{ top: 'Merry Christmas' , bottom: 'Today' }, hasTime: true, noaaLogo: false}) %>
+	<div class="main has-scroll merry-christmas">
+		<div class="greeting-stage">
+			<!-- "FREE Pixel Art Christmas Trees Pack" by karsiori (karsiori.itch.io), CC0; 74 x 123 px, shown at 2x -->
+			<img class="tree" src="images/christmas/tree.gif" alt="" />
+			<div class="wish">
+				<div class="greeting">Feliz Natal</div>
+				<div class="sub">e Boas Festas!</div>
+				<div class="more">Merry Christmas - Joyeux Noël<br />Frohe Weihnachten - Buon Natale</div>
+			</div>
+		</div>
+		<%- include('footer.ejs') %>
+	</div>
+	<%- include('scroll.ejs') %>

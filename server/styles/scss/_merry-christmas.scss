@@ -1,0 +1,65 @@
+@use 'shared/_colors'as c;
+@use 'shared/_utils'as u;
+@use 'aviation-theme'as av;
+
+// Berkshire Swash (Astigmatic, SIL Open Font License: fonts/BerkshireSwash-OFL.txt), for "Feliz Natal" only
+@font-face {
+	font-family: 'Berkshire Swash';
+	src: url('/fonts/BerkshireSwash-Regular.ttf') format('truetype');
+}
+
+// Merry Christmas (work mode only, 24 and 25 December): the tree at the left and the wish at the right.
+// Page px (the 854 x 480 canvas of the work mode)
+.weather-display .main.merry-christmas.main {
+	overflow: hidden;
+	background-color: av.$av-row-2;
+
+	.greeting-stage {
+		@include av.av-rows-background;
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 48px;
+	}
+
+	.tree {
+		width: 148px;
+		height: 246px;
+		image-rendering: pixelated;
+	}
+
+	.wish {
+		text-align: center;
+		white-space: nowrap;
+		font-family: 'Star4000 Large';
+		@include u.text-shadow(3px, 1.5px);
+
+		.greeting {
+			font-family: 'Berkshire Swash';
+			font-size: 48pt;
+			line-height: 76px;
+			color: av.$av-yellow;
+		}
+
+		.sub {
+			margin-top: 6px;
+			font-size: 20pt;
+			line-height: 32px;
+			color: white;
+		}
+
+		.more {
+			margin-top: 22px;
+			font-size: 14pt;
+			line-height: 24px;
+			color: av.$av-light-blue;
+		}
+	}
+}
+
+// the title on one line (two words are wider than the box of the other titles)
+.weather-display#merry-christmas-html .header .title.dual .top {
+	white-space: nowrap;
+}
