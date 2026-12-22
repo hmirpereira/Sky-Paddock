@@ -370,10 +370,16 @@ class WorkSchedule extends WeatherDisplay {
 				crew.style.fontSize = '';
 				for (let pt = 17; crew.scrollWidth > crew.clientWidth && pt > 10; pt -= 1) crew.style.fontSize = `${pt - 1}pt`;
 			};
+			// (again when the font arrives and when the window changes: the box of the names keeps its size then, so the observer does not see it)
+			const again = () => list.querySelectorAll('.crew > div').forEach(fit);
 			list.querySelectorAll('.crew > div').forEach((crew) => {
 				fit(crew);
 				new ResizeObserver(() => fit(crew)).observe(crew);
 			});
+			document.fonts?.ready.then(again);
+			if (!this.refitListener) window.addEventListener('resize', () => this.refitNames());
+			this.refitListener = true;
+			this.refitNames = again;
 		}
 		// the bottom bar like the other screens: the supervisors of the day in order (morning, afternoon, night), "SPV: Tiago - Cristiano -
 		// Angela" (each name once), and the page counter (1/2) when the flights take more than one page

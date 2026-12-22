@@ -1193,3 +1193,17 @@ test('the forecast of the next reload is fetched a minute before it', async ({ p
 	await page.clock.runFor(90_000);
 	await expect.poll(() => forecasts, { timeout: 30_000 }).toBe(first + 1);
 });
+
+// work mode: the names of a gate are fitted again when the window changes (a name was cut to "Ri" after the screen was adjusted)
+test('work mode: the names of a gate are fitted again after a window resize', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule'], { 'settings-workMode-checkbox': 'true' });
+	const crew = page.locator('#work-schedule-html .assign-gate .crew > div').first();
+	await expect(crew).toBeVisible();
+	// longer than the column at the normal size, as the page left it when it measured before the font arrived
+	await crew.evaluate((e) => { e.textContent = 'Francisca|Patricia G.|Rita Coutinho Almeida|Cristiano Ronaldo|Shayure Almeida'; e.style.fontSize = ''; });
+	expect(await crew.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
+	await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+	expect(await crew.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
