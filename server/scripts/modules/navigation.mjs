@@ -27,7 +27,7 @@ const DEFAULT_ORDER = [
 	'birthday', 'merry-christmas', 'hazards', 'current-weather', 'hourly', 'hourly-graph',
 	'travel', 'regional-forecast', 'extended-forecast', 'almanac',
 	'radar', 'pollen', 'work-schedule',
-	'departures', 'cancellations', 'overhead', 'metar',
+	'departures', 'cancellations', 'overhead', 'metar', 'flyover',
 	'news', 'f1-last-race', 'f1-grid', 'f1-telemetry',
 	'f1-standings', 'f1-next-race', 'f1-jet', 'f1-photo',
 	'plex', 'plex-now', 'status',
@@ -273,7 +273,7 @@ const navTo = (direction) => {
 };
 
 // the aviation screens (together in DISPLAY_ORDER): within 3 hours of the start of a shift (always in work mode) they go round 2 times before the rotation moves on
-const AVIATION = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
+const AVIATION = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover'];
 const AVIATION_PASSES = 2;
 let aviationPass = 1;
 let shownScreen = { id: null, at: 0 };
@@ -433,7 +433,7 @@ const registerDisplay = (display) => {
 // screens grouped on the page (in rotation order inside each group); anything not listed is weather
 const DISPLAY_GROUPS = [
 	{ title: 'Weather', ids: null },
-	{ title: 'Aviation', ids: ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar'] },
+	{ title: 'Aviation', ids: ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover'] },
 	{ title: 'Work', ids: ['birthday', 'merry-christmas'] },
 	{ title: 'News', ids: ['news'] },
 	{ title: 'Media', ids: ['plex', 'plex-now'] },

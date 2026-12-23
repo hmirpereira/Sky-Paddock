@@ -1,0 +1,35 @@
+<%- include('header.ejs', {titleDual:{ top: 'Flyover' , bottom: '' }, hasTime: true, noaaLogo: false}) %>
+	<div class="main has-scroll flyover">
+		<div class="flyover-stage">
+			<!-- two fighters crossing behind the text; the shape is drawn here -->
+			<svg class="pair" viewBox="0 0 260 90" aria-hidden="true">
+				<defs>
+					<linearGradient id="flyover-trail"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset="1" stop-color="#fff" stop-opacity="0.7" /></linearGradient>
+					<path id="flyover-jet" d="M64 20L50 17H40L28 3H22L28 16L14 17L7 9H3L6 17L0 18V22L6 23L3 31H7L14 23L28 24L22 37H28L40 24H50Z" />
+				</defs>
+				<rect x="0" y="18" width="192" height="4" fill="url(#flyover-trail)" />
+				<use href="#flyover-jet" x="192" fill="#cfd8ea" />
+				<rect x="0" y="68" width="142" height="4" fill="url(#flyover-trail)" />
+				<use href="#flyover-jet" x="142" y="50" fill="#cfd8ea" />
+			</svg>
+			<div class="intro">
+				<img class="fap" src="images/fap/fap-white.png" alt="Força Aérea Portuguesa" />
+				<div>
+					<div class="headline">Passagem dos F-16M</div>
+					<div>A Forca Aerea Portuguesa<br />vai voltar a cumprir a tradicao</div>
+				</div>
+			</div>
+			<div class="announce">
+				<div>A passagem pelo Porto vai ser as</div>
+				<div class="when"></div>
+				<div><span class="day"></span> - <span class="left"></span></div>
+			</div>
+			<div class="route">
+				<div class="stops"></div>
+				<svg class="here" viewBox="0 0 64 40" aria-hidden="true"><!-- the aircraft, drawn here -->
+					<path fill="#fff" d="M64 20L50 17H40L28 3H22L28 16L14 17L7 9H3L6 17L0 18V22L6 23L3 31H7L14 23L28 24L22 37H28L40 24H50Z" /></svg>
+			</div>
+		</div>
+		<%- include('footer.ejs') %>
+	</div>
+	<%- include('scroll.ejs') %>

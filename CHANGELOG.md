@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.67.0** (2026-12-23, work version W0.67.0 beta): new screen **Flyover** in the Aviation group, on by default in both modes: from 2 days before until the time of the pass (11:17 Lisbon on 24 December) it shows when the Portuguese Air Force F-16M are expected over Porto, with a countdown and the route through the north. The times are typed in by hand from the press and may change with the weather
 - **1.66.0** (2026-12-22, work version W0.66.0 beta): new work mode screen **Merry Christmas**, on by default there and shown only on 24 and 25 December (Lisbon time): a Christmas tree (pixel art by karsiori, CC0) and "Feliz Natal" with the wishes in other languages.
 - **1.65.5** (2026-12-22, work version W0.65.5 beta): Gates page, work mode: a name at the end of a gate's line was cut ("Ri" for "Rita") when the screen was adjusted, because the names were fitted only when their box changed size; they are now fitted again when the font arrives and when the window changes.
 - **1.65.4** (2026-12-21, work version W0.65.4 beta): the track playing on the Pi goes round in the bottom line with the weather lines and the breaking news: `Now Playing: Artist - Name` (only the name when the file has no artist in its tags; the Pi sends it in `/musica.json`), in both modes; nothing when no music plays or off the Pi. The debug line (version, date, track) is off in the TV address of both Pis.

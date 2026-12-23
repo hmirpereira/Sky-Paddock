@@ -7,9 +7,9 @@ import { ignoresStored } from './url-settings.mjs';
 const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'almanac'];
 // the screens that exist only in work mode (Birthday: on the day somebody of the roster has a birthday; Merry Christmas: 24 and 25 December)
 const WORK_ONLY_SCREENS = ['birthday', 'merry-christmas'];
-const WORK_SCREENS = ['birthday', 'merry-christmas', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', ...WEATHER_SCREENS];
+const WORK_SCREENS = ['birthday', 'merry-christmas', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', ...WEATHER_SCREENS];
 // the ones that are on by default in work mode (the other allowed ones are there, switched off)
-const WORK_DEFAULT_ON = ['birthday', 'merry-christmas', 'current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar'];
+const WORK_DEFAULT_ON = ['birthday', 'merry-christmas', 'current-weather', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover'];
 
 const workMode = () => !!settings.workMode?.value;
 

@@ -57,6 +57,7 @@ In rotation order. "Pi" means the screen only works on the Raspberry Pi and is s
 | Departures (Pi) | The day's departures of a list of airlines from one airport, with the ETD and the status (departed, delayed, cancelled, boarding, boarded) | TAP's public FLIC page; [AeroDataBox](https://aerodatabox.com) only as a backup when the FLIC page is not answering |
 | Birthday (Pi, work mode; on by default there) | On a day somebody of the shift roster has a birthday: a cake with the names on its plaque and a wish, on confetti | The private roster read by the Pi service (`/schedule.json`) |
 | Merry Christmas (work mode; on by default there) | On 24 and 25 December only: a Christmas tree and the season's wishes | none |
+| Flyover | From 2 days before a Portuguese Air Force pass over Porto until its time: the Air Force logo and the estimated time in Porto, a countdown and the route through the north with the aircraft on it (times typed in by hand) | none |
 | Cancellations (Pi) | Cancelled departures from the same airport, all airlines but GN and VJT | TAP's public FLIC page; AeroDataBox only as a backup |
 | Overhead (Pi) | Closest aircraft, a 50 km radar and the airport plan with the aircraft on the ground | Own ADS-B receiver, [adsb.fi](https://adsb.fi), [adsb.lol](https://adsb.lol) (backup), [OpenSky](https://opensky-network.org), [adsbdb](https://www.adsbdb.com), [OpenStreetMap](https://www.openstreetmap.org) |
 | Airport METAR | METAR of one airport decoded into plain English | [metar.vatsim.net](https://metar.vatsim.net) |

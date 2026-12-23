@@ -491,7 +491,7 @@ test('work mode shows only the work screens, News and the weather screens that a
 		await page.waitForTimeout(100);
 	}
 	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
-	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'news', 'hazards', 'current-weather', 'hourly-graph',
+	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
 		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
 	expect(['cancellations', 'departures', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
 	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
@@ -1095,7 +1095,7 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
 		});
 		if (mode === 'work') {
-			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'merry-christmas', 'metar', 'overhead', 'work-schedule']);
+			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'flyover', 'merry-christmas', 'metar', 'overhead', 'work-schedule']);
 		} else {
 			expect(on).toContain('hazards');
 			expect(on).toContain('plex');
@@ -1252,4 +1252,56 @@ test('work mode: the names of a gate are fitted again after a window resize', as
 	expect(await crew.evaluate((e) => e.scrollWidth > e.clientWidth)).toBe(true);
 	await page.evaluate(() => window.dispatchEvent(new Event('resize')));
 	expect(await crew.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
+// the Flyover screen: from 2 days before the Air Force's pass over Porto until the pass, in both modes
+[
+	['announced on 23 December in work mode', '2026-12-23T20:00:00Z', WORK, true, 'de amanha'],
+	['shown on the morning of 24 December in the other mode', '2026-12-24T11:14:00Z', { 'settings-wide-checkbox': 'true', kiosk: 'true' }, true, 'de hoje'],
+	['gone after the pass', '2026-12-24T11:18:00Z', WORK, false],
+	['not yet 3 days before', '2026-12-21T12:00:00Z', WORK, false],
+].forEach(([name, date, extra, shown, day]) => {
+	test(`Flyover: ${name}`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(120_000);
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		await openRotation(page, piResponses(Date.parse(date)), ['flyover', 'news'], extra, null, Date.parse(date));
+		if (shown) {
+			expect(await shownScreen(page)).toBe('flyover');
+			await expect(page.locator('#flyover-html .announce .day')).toHaveText(day);
+			await page.clock.runFor(2000);
+			if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${date.slice(0, 10)}.png` });
+			const sides = await page.evaluate(() => {
+				const box = document.querySelector('#flyover-html .main').getBoundingClientRect();
+				return [...document.querySelectorAll('#flyover-html .intro, #flyover-html .announce, #flyover-html .route')].map((el) => {
+					const r = el.getBoundingClientRect();
+					return Math.min(r.left - box.left, box.right - r.right) / (box.width / 854);
+				});
+			});
+			expect(sides).toHaveLength(3);
+			sides.forEach((side) => expect(side).toBeGreaterThanOrEqual(30));
+		} else {
+			for (let i = 0; i < 4; i += 1) {
+				// eslint-disable-next-line no-await-in-loop
+				expect(await shownScreen(page)).not.toBe('flyover');
+				// eslint-disable-next-line no-await-in-loop
+				await page.clock.runFor(8000);
+			}
+		}
+	});
+});
+
+test('Flyover: leaves the rotation when the time of the pass is over', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	const start = Date.parse('2026-12-24T11:17:30Z');
+	await openRotation(page, piResponses(start), ['flyover', 'news'], WORK, null, start);
+	expect(await shownScreen(page)).toBe('flyover');
+	await page.clock.runFor(60_000);
+	for (let i = 0; i < 4; i += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		expect(await shownScreen(page)).not.toBe('flyover');
+		// eslint-disable-next-line no-await-in-loop
+		await page.clock.runFor(8000);
+	}
 });
