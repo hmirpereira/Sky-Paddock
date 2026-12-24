@@ -1305,3 +1305,36 @@ test('Flyover: leaves the rotation when the time of the pass is over', async ({ 
 		await page.clock.runFor(8000);
 	}
 });
+
+// the Gasoleo screen, with what the Pi service would answer
+test('Gasoleo: up next week and the pumps, inside the safe area', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	const fuel = {
+		forecast: {
+			week: '2026-12-28', direction: 'up', cents: 3, source: 'Uma Fonte com um Nome Muito Comprido', date: '2026-12-23',
+		},
+		stations: [{
+			name: 'Posto Um com Nome Comprido', simple: 1.969, special: 2.019, date: '2026-12-21',
+		}, {
+			name: 'Posto Dois', simple: 1.849, special: null, date: '2026-12-23',
+		}, {
+			name: 'Posto Tres', simple: 1.859, special: 1.889, date: '2026-12-14',
+		}],
+	};
+	const start = readMeta().time;
+	await openRotation(page, { ...piResponses(start), '/fuel.json': fuel }, ['fuel', 'f1-standings'], { 'settings-wide-checkbox': 'true', kiosk: 'true' });
+	expect(await shownScreen(page)).toBe('fuel');
+	await expect(page.locator('#fuel-html .change span')).toHaveText('SOBE 3 cent.');
+	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-fuel.png` });
+	const sides = await page.evaluate(() => {
+		const box = document.querySelector('#fuel-html .main').getBoundingClientRect();
+		return [...document.querySelectorAll('#fuel-html .week, #fuel-html .change, #fuel-html .source, #fuel-html .prices')].map((el) => {
+			const r = el.getBoundingClientRect();
+			return Math.min(r.left - box.left, box.right - r.right) / (box.width / 854);
+		});
+	});
+	expect(sides).toHaveLength(4);
+	sides.forEach((side) => expect(side).toBeGreaterThanOrEqual(30));
+});

@@ -1,0 +1,81 @@
+@use 'shared/_utils'as u;
+@use 'aviation-theme'as av;
+
+// Gasoleo: up or down next week in big letters, the pumps underneath. Page px (854 x 480 canvas of the wide page)
+.weather-display .main.fuel.main {
+	overflow: hidden;
+	background-color: av.$av-row-2;
+
+	.fuel-stage {
+		@include av.av-rows-background;
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		white-space: nowrap;
+		font-family: 'Star4000';
+		font-size: 15pt;
+		line-height: 26px;
+		color: white;
+		@include u.text-shadow(3px, 1.5px);
+	}
+
+	.change {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		font-family: 'Star4000 Large';
+		font-size: 44pt;
+		line-height: 76px;
+
+		svg {
+			width: 44px;
+			height: 40px;
+			fill: currentColor;
+			stroke: #000;
+			stroke-width: 3;
+		}
+
+		&.up {
+			color: #ff5a4d;
+		}
+
+		&.down {
+			color: #5ce05c;
+
+			svg {
+				transform: scaleY(-1);
+			}
+		}
+
+		&.same,
+		&.none {
+
+			svg {
+				display: none;
+			}
+		}
+	}
+
+	.prices {
+		margin-top: 12px;
+
+		.row {
+			display: grid;
+			grid-template-columns: 205px 90px 90px 110px 75px;
+			line-height: 34px;
+			text-align: right;
+
+			div:first-child {
+				text-align: left;
+			}
+		}
+
+		.head {
+			color: yellow;
+		}
+	}
+}
