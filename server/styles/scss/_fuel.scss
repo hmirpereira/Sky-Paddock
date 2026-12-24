@@ -1,81 +1,171 @@
 @use 'shared/_utils'as u;
-@use 'aviation-theme'as av;
+@use 'shared/_colors'as c;
 
-// Gasoleo: up or down next week in big letters, the pumps underneath. Page px (854 x 480 canvas of the wide page)
+// Fuel Cost: next week's news in a coloured band, then the pumps from the cheapest, one card each. Page px: the content is
+// 640 wide in the 854 x 480 canvas of the wide page
 .weather-display .main.fuel.main {
 	overflow: hidden;
-	background-color: av.$av-row-2;
+	// the look of the News screen, whose last page this follows in the rotation
+	height: 310px;
 
 	.fuel-stage {
-		@include av.av-rows-background;
+		background: linear-gradient(var(--rows-2, #{c.$gradient-main-background-2}), var(--rows-1, #{c.$gradient-main-background-1}) 50%,
+				var(--rows-2, #{c.$gradient-main-background-2}));
 		position: absolute;
 		inset: 0;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: center;
 		gap: 6px;
+		padding: 8px 14px 4px;
+		box-sizing: border-box;
 		white-space: nowrap;
 		font-family: 'Star4000';
 		font-size: 15pt;
-		line-height: 26px;
+		line-height: 22px;
 		color: white;
 		@include u.text-shadow(3px, 1.5px);
+	}
+
+	.verdict {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 80px;
+		flex: none;
+		padding: 0 16px;
+		border: 2px solid rgb(255 255 255 / 55%);
+		background: linear-gradient(#54628c, #2b355c);
+
+		&.up {
+			background: linear-gradient(#d23a2c, #7a140e);
+		}
+
+		&.down {
+			background: linear-gradient(#24973f, #0c5220);
+		}
 	}
 
 	.change {
 		display: flex;
 		align-items: center;
-		gap: 18px;
+		gap: 14px;
 		font-family: 'Star4000 Large';
-		font-size: 44pt;
-		line-height: 76px;
+		font-size: 30pt;
+		line-height: 56px;
 
 		svg {
-			width: 44px;
-			height: 40px;
-			fill: currentColor;
+			width: 46px;
+			height: 42px;
+			fill: #fff;
 			stroke: #000;
 			stroke-width: 3;
 		}
+	}
 
-		&.up {
-			color: #ff5a4d;
+	// no news is not the headline
+	.none .change {
+		font-family: 'Star4000';
+		font-size: 20pt;
+	}
+
+	.down .change svg {
+		transform: scaleY(-1);
+	}
+
+	.same .change svg,
+	.none .change svg {
+		display: none;
+	}
+
+	.when {
+		text-align: right;
+		line-height: 28px;
+	}
+
+	.advice {
+		color: yellow;
+	}
+
+	.prices {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-height: 0;
+	}
+
+	.row {
+		flex: 1;
+		min-height: 0;
+		max-height: 54px;
+		display: grid;
+		grid-template-columns: 1fr 150px 128px;
+		padding-left: 10px;
+		grid-template-rows: 20px 16px;
+		align-content: center;
+		align-items: center;
+		column-gap: 8px;
+		background: rgb(255 255 255 / 9%);
+		border-left: 6px solid rgb(255 255 255 / 30%);
+
+		.name {
+			grid-column: 1;
+			align-self: end;
+			font-size: 17pt;
+			line-height: 20px;
 		}
 
-		&.down {
-			color: #5ce05c;
+		.detail {
+			grid-column: 1;
+			align-self: start;
+			display: flex;
+			gap: 14px;
+			font-family: 'Star4000 Small';
+			font-size: 17pt;
+			line-height: 16px;
+			color: #b9c6ee;
 
-			svg {
-				transform: scaleY(-1);
+			:empty {
+				display: none;
+			}
+
+			.old {
+				color: #ffae42;
 			}
 		}
 
-		&.same,
-		&.none {
+		.diff {
+			grid-column: 2;
+			grid-row: 1 / 3;
+			text-align: right;
+			color: #ffc2b8;
+		}
 
-			svg {
-				display: none;
+		.simple {
+			grid-column: 3;
+			grid-row: 1 / 3;
+			text-align: right;
+			padding-right: 8px;
+			font-family: 'Star4000 Large';
+			font-size: 23pt;
+			color: yellow;
+		}
+
+		&.best {
+			border-left-color: #5ce05c;
+
+			.diff,
+			.simple {
+				color: #7df07d;
 			}
 		}
 	}
 
-	.prices {
-		margin-top: 12px;
-
-		.row {
-			display: grid;
-			grid-template-columns: 205px 90px 90px 110px 75px;
-			line-height: 34px;
-			text-align: right;
-
-			div:first-child {
-				text-align: left;
-			}
-		}
-
-		.head {
-			color: yellow;
-		}
+	.source {
+		text-align: center;
+		font-family: 'Star4000 Small';
+		font-size: 17pt;
+		line-height: 18px;
+		color: #b9c6ee;
 	}
 }

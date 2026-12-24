@@ -190,7 +190,8 @@
 	}
 }
 
-// "Latest News" and "F1 News" in one line, in the middle of the header band (news.mjs)
-#news-html .header .title.dual .top {
+// "Latest News", "F1 News" and "Fuel Cost" in one line, in the middle of the header band (news.mjs)
+#news-html .header .title.dual .top,
+#fuel-html .header .title.dual .top {
 	top: 11px;
 }

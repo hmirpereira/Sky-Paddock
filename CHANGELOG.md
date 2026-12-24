@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.68.1** (2026-12-24, work version W0.68.1 beta): the diesel screen is now **Fuel Cost**, with the News look: a red or green band with next week's change and what to do, a card per pump with the difference in cents, old prices marked
 - **1.68.0** (2026-12-24, work version W0.68.0 beta): new screen **Gasoleo** in the News group, for the Pi with stations configured (not a work mode screen): whether diesel goes up or down next week, by how much, and the price of diesel at the chosen pumps; the Pi service serves it (`/fuel.json`)
 - **1.67.0** (2026-12-23, work version W0.67.0 beta): new screen **Flyover** in the Aviation group, on by default in both modes: from 2 days before until the time of the pass (11:17 Lisbon on 24 December) it shows when the Portuguese Air Force F-16M are expected over Porto, with a countdown and the route through the north. The times are typed in by hand from the press and may change with the weather
 - **1.66.0** (2026-12-22, work version W0.66.0 beta): new work mode screen **Merry Christmas**, on by default there and shown only on 24 and 25 December (Lisbon time): a Christmas tree (pixel art by karsiori, CC0) and "Feliz Natal" with the wishes in other languages.

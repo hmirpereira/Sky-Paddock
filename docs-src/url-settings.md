@@ -53,7 +53,7 @@ What the page does with an empty address and nothing remembered. The browser kee
 | Never shown | Birthday | Hourly list, Regional, Extended, Local Radar, Air & Pollen, Plex, Plex Now, F1, Status |
 | Birthday | never | on (only shows on a day with a birthday) |
 | Merry Christmas | never | on (only shows on 24 and 25 December) |
-| Gasoleo | on (only shows on a Pi with stations) | off (not a work mode screen) |
+| Fuel Cost | on (only shows on a Pi with stations) | off (not a work mode screen) |
 | Flyover | on | on (only shows in the 2 days before a flyover) |
 | Units | km/h, C, km, hPa, 24-hour | the same |
 | Speed | Normal | the same |

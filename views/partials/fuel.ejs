@@ -1,13 +1,19 @@
-<%- include('header.ejs', {titleDual:{ top: 'Gasoleo' , bottom: '' }, hasTime: true, noaaLogo: false}) %>
+<%- include('header.ejs', {titleDual:{ top: 'Fuel Cost' , bottom: '' }, hasTime: true, noaaLogo: false}) %>
 	<div class="main has-scroll fuel">
 		<div class="fuel-stage">
-			<div class="week"></div>
-			<div class="change">
-				<svg viewBox="0 0 44 40" aria-hidden="true"><path d="M22 2 42 38H2Z" /></svg>
-				<span></span>
+			<!-- next week, in the colour of the news it brings -->
+			<div class="verdict">
+				<div class="change">
+					<svg viewBox="0 0 44 40" aria-hidden="true"><path d="M22 2 42 38H2Z" /></svg>
+					<span></span>
+				</div>
+				<div class="when">
+					<div class="week"></div>
+					<div class="advice"></div>
+				</div>
 			</div>
-			<div class="source"></div>
 			<div class="prices"></div>
+			<div class="source"></div>
 		</div>
 		<%- include('footer.ejs') %>
 	</div>
