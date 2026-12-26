@@ -493,7 +493,7 @@ test('work mode shows only the work screens, News and the weather screens that a
 	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
 	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
 		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
-	expect(['cancellations', 'departures', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
+	expect(['cancellations', 'departures', 'extended-forecast', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
 	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
 	expect([...titles].every((title) => title && !/^(All|Next)/.test(title))).toBe(true); // work mode: just the day ("Today"), not "All Gates Today"
 	// the logo of work mode (images/workmode-logo.png, which the build gives a new name) instead of the Sky Paddock logo

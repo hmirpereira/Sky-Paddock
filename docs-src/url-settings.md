@@ -49,8 +49,8 @@ What the page does with an empty address and nothing remembered. The browser kee
 | | Normal mode | Work mode |
 |---|---|---|
 | Screens on | all but Status and Birthday | Birthday, Current Conditions, Work Schedule (only its Gates page), Departures, Cancellations, Overhead, Airport METAR |
-| Allowed, off by default | | Hazards, Hourly Graph, Travel, Almanac, News |
-| Never shown | Birthday | Hourly list, Regional, Extended, Local Radar, Air & Pollen, Plex, Plex Now, F1, Status |
+| Allowed, off by default | | Hazards, Hourly Graph, Travel, Extended, Almanac, News |
+| Never shown | Birthday | Hourly list, Regional, Local Radar, Air & Pollen, Plex, Plex Now, F1, Status |
 | Birthday | never | on (only shows on a day with a birthday) |
 | Merry Christmas | never | on (only shows on 24 and 25 December) |
 | Fuel Cost | on (only shows on a Pi with stations) | off (not a work mode screen) |

@@ -37,3 +37,8 @@ import './modules/f1photo.mjs';
 import './modules/progress.mjs';
 import './modules/tabs.mjs';
 import './index.mjs';
+
+// pictures and fonts are kept on the device (server/sw.js); only on the built site, not while developing
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+	navigator.serviceWorker.register(`sw.js?v=${document.querySelector('#version').textContent.trim()}`);
+}

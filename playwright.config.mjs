@@ -16,6 +16,8 @@ export default defineConfig({
 		viewport: { width: 1280, height: 720 },
 		timezoneId: 'Europe/Lisbon',
 		locale: 'en-GB',
+		// the tests answer the requests themselves; the service worker has its own test
+		serviceWorkers: 'block',
 		trace: 'retain-on-failure',
 	},
 	projects: [

@@ -3,8 +3,8 @@ import settings from '../settings.mjs';
 import { parseQueryString } from '../share.mjs';
 import { ignoresStored } from './url-settings.mjs';
 
-// the weather screens (when their setting is on) allowed in work mode too: not the Hourly Forecast list, the Regional and Extended Forecast, the Radar and the Air & Pollen
-const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'almanac'];
+// the weather screens (when their setting is on) allowed in work mode too: not the Hourly Forecast list, the Regional Forecast, the Radar and the Air & Pollen
+const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'extended-forecast', 'almanac'];
 // the screens that exist only in work mode (Birthday: on the day somebody of the roster has a birthday; Merry Christmas: 24 and 25 December)
 const WORK_ONLY_SCREENS = ['birthday', 'merry-christmas'];
 const WORK_SCREENS = ['birthday', 'merry-christmas', 'work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', ...WEATHER_SCREENS];

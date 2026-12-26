@@ -80,8 +80,8 @@ Every screen can be switched on or off on the page. How often each source is ask
 | | Normal mode | Work mode (`mode=work`) |
 |---|---|---|
 | Screens on by default | all but Status and Birthday | Birthday, Current Conditions, Gates (Work Schedule), Departures, Cancellations, Overhead, Airport METAR |
-| Allowed, off by default | | Hazards, Hourly Graph, Travel, Almanac, News |
-| Never shown | Birthday | Hourly list, Regional, Extended, Radar, Air & Pollen, Plex, F1, Status |
+| Allowed, off by default | | Hazards, Hourly Graph, Travel, Extended, Almanac, News |
+| Never shown | Birthday | Hourly list, Regional, Radar, Air & Pollen, Plex, F1, Status |
 | Page | 16:9 by default (4:3 with `wide=false`) | always 16:9, text kept clear of the TV's edges |
 | Logo | Sky Paddock | work logo |
 | Music | the files of the Pi, or the RFM radio | the files of the Pi only |
@@ -110,6 +110,8 @@ Chromium on the Pi lets the public site read the local service through the `Loca
 
 **Pi warnings**: when something on the Pi stops updating (flight data refused or failing, flight quota low, schedule stale, ADS-B receiver, OpenSky or Plex down), its screen is skipped, so the bottom line adds a short red warning such as `Schedule stale since Tue 14:07` (`utils/pi-health.mjs`, checked every 5 minutes). Nothing is shown when all is well or off the Pi.
 
+
+**Pictures and fonts are kept on the device** (`server/sw.js`, built site only): after the first load they come from the device, without asking the site again. The cache is named after the version in `package.json`, so a changed picture or font only reaches the screens when the version goes up.
 
 ## Development
 
