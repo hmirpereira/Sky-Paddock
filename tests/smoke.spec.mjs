@@ -463,6 +463,25 @@ const openRotation = async (page, pi, on, extra = {}, routes = null, time = null
 	});
 });
 
+// Today's Team comes after the Gates, also with a saved order made before it existed
+test("Today's Team follows the Gates, also with an older saved order", async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule', 'team-today', 'metar'], {
+		'settings-workMode-checkbox': 'true', 'settings-screenOrder-text': 'work-schedule,metar',
+	});
+	const seen = [];
+	for (let steps = 0; steps < 40 && seen.at(-1) !== 'metar'; steps += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		const shown = await shownScreen(page);
+		if (shown !== seen.at(-1)) seen.push(shown);
+		// eslint-disable-next-line no-await-in-loop
+		if (shown !== 'metar') await page.evaluate(() => document.querySelector('#NavigateNext').click());
+		// eslint-disable-next-line no-await-in-loop
+		await page.waitForTimeout(150);
+	}
+	expect(seen).toEqual(['work-schedule', 'team-today', 'metar']);
+});
+
 // work mode (a break room): with every screen turned on, only the screens for it are shown, and of the Work Schedule only the Gates page, of everybody's gates
 test('work mode shows only the work screens, News and the weather screens that are on', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');

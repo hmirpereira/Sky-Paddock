@@ -35,7 +35,7 @@ const DEFAULT_ORDER = [
 
 // The owner can change the order with the setting screenOrder (settings-screenOrder-text in the address: ids with commas, for example
 // "radar,hourly"; kept in the browser like the other settings). Those come first in that order; the others follow in the default order,
-// so a screen left out or added later is never lost. Read here, at load, because the screens register before the settings are built.
+// so a screen left out or added later is never lost (Today's Team instead goes right after the Work Schedule, its Gates). Read here, at load, because the screens register before the settings are built.
 const savedOrder = () => {
 	let raw = parseQueryString()['settings-screenOrder-text'];
 	try {
@@ -43,7 +43,12 @@ const savedOrder = () => {
 		else localStorage.setItem('Settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('Settings') ?? '{}'), screenOrder: raw }));
 	} catch { /* storage unavailable: the address is enough */ }
 	const given = String(raw ?? '').split(',').map((id) => id.trim()).filter((id) => DEFAULT_ORDER.includes(id));
-	return [...new Set([...given, ...DEFAULT_ORDER])];
+	const order = [...new Set([...given, ...DEFAULT_ORDER])];
+	if (!given.includes('team-today')) {
+		order.splice(order.indexOf('team-today'), 1);
+		order.splice(order.indexOf('work-schedule') + 1, 0, 'team-today');
+	}
+	return order;
 };
 const DISPLAY_ORDER = savedOrder();
 const displays = [];
@@ -273,7 +278,7 @@ const navTo = (direction) => {
 };
 
 // the aviation screens (together in DISPLAY_ORDER): within 3 hours of the start of a shift (always in work mode) they go round 2 times before the rotation moves on
-const AVIATION = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover'];
+const AVIATION = ['work-schedule', 'team-today', 'departures', 'cancellations', 'overhead', 'metar', 'flyover'];
 const AVIATION_PASSES = 2;
 let aviationPass = 1;
 let shownScreen = { id: null, at: 0 };
