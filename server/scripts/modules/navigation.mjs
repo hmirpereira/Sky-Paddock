@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 const DEFAULT_ORDER = [
 	'birthday', 'merry-christmas', 'hazards', 'current-weather', 'hourly', 'hourly-graph',
 	'travel', 'regional-forecast', 'extended-forecast', 'almanac',
-	'radar', 'pollen', 'work-schedule',
+	'radar', 'pollen', 'work-schedule', 'team-today',
 	'departures', 'cancellations', 'overhead', 'metar', 'flyover',
 	'news', 'fuel', 'f1-last-race', 'f1-grid', 'f1-telemetry',
 	'f1-standings', 'f1-next-race', 'f1-jet', 'f1-photo',
@@ -434,7 +434,7 @@ const registerDisplay = (display) => {
 const DISPLAY_GROUPS = [
 	{ title: 'Weather', ids: null },
 	{ title: 'Aviation', ids: ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover'] },
-	{ title: 'Work', ids: ['birthday', 'merry-christmas'] },
+	{ title: 'Work', ids: ['birthday', 'merry-christmas', 'team-today'] },
 	{ title: 'News', ids: ['news', 'fuel'] },
 	{ title: 'Media', ids: ['plex', 'plex-now'] },
 	{ title: 'Formula 1', ids: ['f1-last-race', 'f1-photo', 'f1-grid', 'f1-telemetry', 'f1-standings', 'f1-next-race', 'f1-jet'] },

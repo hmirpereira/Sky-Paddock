@@ -154,6 +154,17 @@ gates.allGates = [
 	...gates.gates,
 ];
 
+// Today's Team (work mode): invented names; one own start, one supervisor
+const team = [
+	...['Amadeu', 'Baltasar', 'Carla', 'Duarte', 'Elsa', 'Fausto'].map((name) => ['03:30', '11:30', name]),
+	...['Quim', 'Rosa'].map((name) => ['04:30', '12:30', name]),
+	...['Gloria', 'Heitor'].map((name) => ['09:30', '17:30', name]),
+	...['Iris', 'Jaime', 'Katia', 'Lauro'].map((name) => ['11:00', '17:00', name]),
+	...['Marta', 'Nuno R.', 'Olga', 'Paulo'].map((name) => ['11:00', '19:00', name]),
+].map(([start, end, name]) => ({
+	name, start, end, own: name === 'Gloria' ? ['09:00', '17:00'] : null, spv: name === 'Baltasar',
+}));
+
 const schedule = (now) => ({
 	generated: iso(now - HOUR),
 	// the name of the owner in the roster (made up)
@@ -172,7 +183,7 @@ const schedule = (now) => ({
 		} : {
 			date, code: 'M', start: '07:00', end: '15:00', off: false, r,
 		};
-	}).map((day, i) => (i < 2 ? { ...day, ...gates } : day)),
+	}).map((day, i) => (i < 2 ? { ...day, ...gates, team } : day)),
 });
 
 const f1jet = (now) => ({

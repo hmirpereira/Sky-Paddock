@@ -1,0 +1,162 @@
+@use 'shared/_utils'as u;
+@use 'aviation-theme'as av;
+
+$own: #7ee8ff;
+// a finished shift: a neutral grey (the aviation grey-blue turns pink with the colour fringe of the page)
+$done: #98a0a8;
+
+// Today's Team (work mode only): a column per shift. Page px of the 854 x 310 main area; the text stays 30 px in from the sides (overscan)
+.weather-display .main.team-today.main {
+	overflow: hidden;
+	background-color: av.$av-row-2;
+	white-space: nowrap;
+	@include u.text-shadow();
+
+	.team-columns {
+		position: absolute;
+		// set widths, not "right": the names are measured when the screen is drawn, before the page has its size
+		left: 8px;
+		width: 624px; // the 640 px of the normal page
+		top: 4px;
+		height: 272px;
+		display: flex;
+	}
+
+	.team-column {
+		flex: 1;
+		min-width: 0;
+		border-left: 1px solid #25408f;
+
+		&.now { background-color: #12308a; }
+		&.crowded { flex: 2; }
+		&.done { color: $done; }
+	}
+
+	.head {
+		position: relative;
+		height: 48px;
+		background-color: av.$av-column-header;
+		text-align: center;
+		font-family: 'Star4000';
+
+		.start {
+			padding-top: 4px;
+			font-size: 22px;
+			line-height: 22px;
+			color: av.$av-yellow;
+		}
+
+		.end {
+			font-size: 18px;
+			line-height: 20px;
+		}
+	}
+
+	.done .head .start { color: $done; }
+
+	.people {
+		padding-top: 6px;
+		font-family: 'Star4000';
+		text-align: center;
+
+		// a crowded shift: two columns of names, read downwards
+		&.split {
+			columns: 2;
+			column-gap: 0;
+			font-size: 15px !important;
+		}
+	}
+
+	.person {
+		break-inside: avoid;
+
+		i {
+			display: block;
+			font-style: normal;
+			font-size: 0.85em;
+			color: $own;
+		}
+
+		&.own {
+			margin: 0 3px;
+			box-shadow: inset 0 0 0 2px $own;
+		}
+
+		&.spv span {
+			padding: 0 2px;
+			background-color: av.$av-yellow;
+			color: av.$av-row-2;
+			text-shadow: none;
+		}
+	}
+
+	// a finished shift: the marks keep their colour (the legend stays true) but fade
+	.done .person.own,
+	.done .person.spv span { opacity: 0.7; }
+
+	.team-summary {
+		position: absolute;
+		left: 34px;
+		right: 34px;
+		bottom: 6px;
+		display: flex;
+		justify-content: center;
+		gap: 34px;
+		font-family: 'Star4000';
+		font-size: 19px;
+		line-height: 24px;
+		text-transform: uppercase;
+
+		b { font-weight: normal; color: av.$av-yellow; }
+		.key-now { padding: 0 8px; background-color: #12308a; }
+		.key-own { padding: 0 8px; box-shadow: inset 0 0 0 2px $own; }
+		.key-spv { padding: 0 8px; background-color: av.$av-yellow; color: av.$av-row-2; text-shadow: none; }
+	}
+
+	// the other days are in the file and today is not: a fault of the roster, said as an alert
+	.team-message {
+		display: none;
+		position: absolute;
+		left: 90px;
+		right: 90px;
+		top: 80px;
+		padding: 26px 0;
+		border: 3px solid av.$av-yellow;
+		text-align: center;
+
+		b,
+		span { display: block; }
+
+		b {
+			font-family: 'Star4000 Large';
+			font-weight: normal;
+			font-size: 24pt;
+			line-height: 44px;
+			color: av.$av-yellow;
+		}
+
+		span {
+			font-family: 'Star4000';
+			font-size: 22px;
+			line-height: 36px;
+		}
+	}
+
+	&.empty {
+		.team-columns,
+		.team-summary { display: none; }
+		.team-message { display: block; }
+	}
+}
+
+// many shifts on the 640 px of the normal page: smaller hours in the headings
+body:not(.work-mode) .weather-display .main.team-today.main .team-columns.many .head {
+	.start { font-size: 17px; }
+	.end { font-size: 13px; }
+}
+
+// work mode uses the whole 854 px (_work-wide.scss)
+body.work-mode #divTwc.wide .weather-display .main.team-today.main .team-columns {
+	left: 34px;
+	width: 786px;
+}

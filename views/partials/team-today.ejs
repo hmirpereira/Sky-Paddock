@@ -1,0 +1,13 @@
+<%- include('header.ejs', {titleDual:{ top: "Today's Team" , bottom: 'Work' }, hasTime: true, noaaLogo: false}) %>
+	<div class="main has-scroll team-today">
+		<div class="team-columns"></div>
+		<div class="team-summary">
+			<span><b class="in"></b> in today</span>
+			<span class="key-now"><b class="on"></b> on shift now</span>
+			<span class="key-own">own hours</span>
+			<span><span class="key-spv">name</span> SPV</span>
+		</div>
+		<div class="team-message"><b>Today's roster is missing</b><span>Today is not in the roster file - tell your SPV</span></div>
+		<%- include('footer.ejs') %>
+	</div>
+	<%- include('scroll.ejs') %>

@@ -26,7 +26,7 @@ The **long names** keep working and win over the short ones: `settings-windUnits
 | `pressureUnits` | 1 hPa, 2 inHG, 3 mmHG | on the page: Units |
 | `hoursFormat` | 1 12-hour, 2 24-hour | on the page: Units |
 | `speed` | 0.5 Very Fast, 0.75 Fast, 1 Normal, 1.25 Slow, 1.5 Very Slow | on the page: Rotation |
-| `musicStream` | true: music from the RFM radio (read by the Pi) | on the page: Music (Pi) |
+| `musicStream` | true: music from the Smooth FM radio (read by the Pi) | on the page: Music (Pi) |
 | `darkMode` | 1 Off, 2 On, 3 Auto (default) | on the page: Look |
 | `wide` | true (default): widescreen, 16:9 | on the page: Look |
 | `scanLines`, `vignette`, `colorFringe` | true (default) or false: the old picture tube look | on the page: Look |
@@ -48,9 +48,10 @@ What the page does with an empty address and nothing remembered. The browser kee
 
 | | Normal mode | Work mode |
 |---|---|---|
-| Screens on | all but Status and Birthday | Birthday, Current Conditions, Work Schedule (only its Gates page), Departures, Cancellations, Overhead, Airport METAR |
+| Screens on | all but Status, Birthday and Today's Team | Birthday, Today's Team, Current Conditions, Work Schedule (only its Gates page), Departures, Cancellations, Overhead, Airport METAR |
 | Allowed, off by default | | Hazards, Hourly Graph, Travel, Extended, Almanac, News |
 | Never shown | Birthday | Hourly list, Regional, Local Radar, Air & Pollen, Plex, Plex Now, F1, Status |
+| Today's Team (`team-today`) | off | on |
 | Birthday | never | on (only shows on a day with a birthday) |
 | Merry Christmas | never | on (only shows on 24 and 25 December) |
 | Fuel Cost | on (only shows on a Pi with stations) | off (not a work mode screen) |

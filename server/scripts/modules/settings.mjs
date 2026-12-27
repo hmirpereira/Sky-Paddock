@@ -103,9 +103,9 @@ const init = () => {
 		// the work screen is always widescreen (16:9 only)
 		wideScreenChange(settings.wide?.value);
 	}, true);
-	// the music of the Pi: the files (by default) or the RFM radio. The site does not play it: the Pi reads this setting in the TV address
+	// the music of the Pi: the files (by default) or the Smooth FM radio. The site does not play it: the Pi reads this setting in the TV address
 	// (skypaddock-musica-tocar); in work mode the radio never plays, whatever this says (only the files)
-	settings.musicStream = new Setting('musicStream', 'Music from the RFM radio (Pi)', 'checkbox', false, null, true);
+	settings.musicStream = new Setting('musicStream', 'Music from the Smooth FM radio (Pi)', 'checkbox', false, null, true);
 	// dark weather screens: Off, On, or Automatic (10 minutes after the sunset until 10 minutes after the sunrise)
 	settings.darkMode = new Setting('darkMode', 'Dark Mode', 'select', AUTOMATIC, setDarkMode, true, [
 		[OFF, 'Off'],

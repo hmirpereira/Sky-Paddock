@@ -491,7 +491,7 @@ test('work mode shows only the work screens, News and the weather screens that a
 		await page.waitForTimeout(100);
 	}
 	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
-	const allowed = ['work-schedule', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
+	const allowed = ['work-schedule', 'team-today', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
 		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
 	expect(['cancellations', 'departures', 'extended-forecast', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
 	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
@@ -682,7 +682,7 @@ test('the star of a gate is drawn on the Gates page outside work mode', async ({
 });
 
 // the owner's settings are not on the settings page (only the TV address sets them), but the address still reaches them:
-// the Pi's music service looks for Music from the RFM radio there (that one is on the page, off by default)
+// the Pi's music service looks for Music from the Smooth FM radio there (that one is on the page, off by default)
 test('the owner settings are not shown but are read from the address', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	await page.goto('./?settings-musicStream-checkbox=true', { waitUntil: 'domcontentloaded' });
@@ -884,7 +884,7 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 
 // nothing on top of anything, on every aviation screen and the News, in both modes, on every page: the boxes of the letters (the line box less the room the font
 // keeps above and below the letters) and of the pictures of a screen do not overlap; the header (the clock, the two lines of the title) is a design of its own
-['work', 'personal'].forEach((mode) => ['work-schedule', 'departures', 'cancellations', 'overhead', 'news', 'birthday'].filter((id) => mode === 'work' || id !== 'birthday').forEach((id) => {
+['work', 'personal'].forEach((mode) => ['work-schedule', 'team-today', 'departures', 'cancellations', 'overhead', 'news', 'birthday'].filter((id) => mode === 'work' || id !== 'birthday').forEach((id) => {
 	test(`${id} (${mode}): no text or picture is on top of another, on any page`, async ({ page, record }) => {
 		test.skip(record, 'it does not ask the sites');
 		test.setTimeout(180_000);
@@ -952,6 +952,46 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 		}
 		expect([...new Set(found)]).toEqual([]);
 	});
+}));
+
+// Today's Team (work mode only): the team of the day from the Pi (invented names)
+// both widths: 854 px in work mode, 640 px outside it
+['work', 'normal'].forEach((mode) => test(`Today's Team (${mode} mode): a column per shift, own hours and the supervisor, nothing cut`, async ({ page }) => {
+	const pi = piResponses(readMeta().time);
+	// the biggest day in two years: 27 people, one shift with 14 (split in two)
+	const usual = pi['/schedule.json'].days[0].team;
+	const crowd = Array.from({ length: 9 }, (_, i) => ({
+		name: `Extra ${i}`, start: '03:30', end: '11:30', own: null, spv: false,
+	}));
+	const long = [['10:00', '16:00', 'Guilherme'], ['12:00', '20:00', 'B. Quental'], ['12:15', '20:15', 'Conceicao']].map(([start, end, name]) => ({
+		name, start, end, own: null, spv: true,
+	}));
+	pi['/schedule.json'].days[0].team = [...usual, ...crowd, ...long];
+	await openRotation(page, pi, ['team-today'], mode === 'work' ? WORK : undefined);
+	expect(await shownScreen(page)).toBe('team-today');
+	const shown = await page.evaluate(() => {
+		const screen = document.querySelector('#team-today-html');
+		const main = screen.querySelector('.main').getBoundingClientRect();
+		const summary = screen.querySelector('.team-summary').getBoundingClientRect();
+		return {
+			heads: [...screen.querySelectorAll('.head .start')].map((e) => e.textContent),
+			people: screen.querySelectorAll('.person').length,
+			total: screen.querySelector('.in').textContent,
+			own: screen.querySelector('.person.own i').textContent,
+			spv: screen.querySelector('.person.spv span').textContent,
+			sizes: new Set([...screen.querySelectorAll('.people:not(.split) .person span')].map((e) => e.style.fontSize)).size,
+			// the hours of one heading do not run into the next column
+			wideHeads: [...screen.querySelectorAll('.head > div')].filter((e) => e.scrollWidth > e.clientWidth).length,
+			cut: [...screen.querySelectorAll('.person')].filter((e) => {
+				const box = e.getBoundingClientRect();
+				return box.bottom > summary.top || box.left < main.left || box.right > main.right || e.firstChild.scrollWidth > e.clientWidth;
+			}).length,
+		};
+	});
+	expect(shown).toEqual({
+		heads: ['03:30', '04:30', '09:30', '10:00', '11:00', '11:00', '12:00', '12:15'], people: 30, total: '30', own: '9-17h', spv: 'Baltasar', sizes: 1, wideHeads: 0, cut: 0,
+	});
+	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
 }));
 
 // the Birthday screen (work mode only): a day with a birthday in the roster of the Pi (the names are made up)
@@ -1095,7 +1135,7 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
 		});
 		if (mode === 'work') {
-			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'flyover', 'merry-christmas', 'metar', 'overhead', 'work-schedule']);
+			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'flyover', 'merry-christmas', 'metar', 'overhead', 'team-today', 'work-schedule']);
 		} else {
 			expect(on).toContain('hazards');
 			expect(on).toContain('plex');

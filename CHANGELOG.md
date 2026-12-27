@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.69.0** (2026-12-27, work version W0.69.0 beta): new screen **Today's Team** (Work group), on by default in work mode, off outside it: everybody on the roster today, one column per shift with its hours, who is on now, supervisors and own start times. Needs the new `skypaddock-horario` on the Pi. The radio of the Pi is now Smooth FM (was RFM).
 - **1.68.2** (2026-12-26, work version W0.68.2 beta): work mode now allows the **Extended Forecast** (off by default; turn it on in the TV address). Pictures and fonts are now kept on the device by a service worker and served without asking the site again, renewed with each version.
 - **1.68.1** (2026-12-24, work version W0.68.1 beta): the diesel screen is now **Fuel Cost**, with the News look: a red or green band with next week's change and what to do, a card per pump with the difference in cents, old prices marked
 - **1.68.0** (2026-12-24, work version W0.68.0 beta): new screen **Gasoleo** in the News group, for the Pi with stations configured (not a work mode screen): whether diesel goes up or down next week, by how much, and the price of diesel at the chosen pumps; the Pi service serves it (`/fuel.json`)
