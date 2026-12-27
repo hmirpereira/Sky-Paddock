@@ -978,15 +978,15 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 ['work', 'normal'].forEach((mode) => test(`Today's Team (${mode} mode): a column per shift, own hours and the supervisor, nothing cut`, async ({ page }) => {
 	const pi = piResponses(readMeta().time);
 	// the biggest day in two years: 27 people, one shift with 14 (split in two)
-	const usual = pi['/schedule.json'].days[0].team;
+	const usual = pi['/schedule.json'].days[0].team.map((p) => ({ ...p, code: p.start === '03:30' ? 'CM8' : 'CV8' }));
 	const crowd = Array.from({ length: 9 }, (_, i) => ({
-		name: `Extra ${i}`, start: '03:30', end: '11:30', own: null, spv: false,
+		name: `Extra ${i}`, code: i ? 'CM8' : 'OM8', start: '03:30', end: '11:30', own: null, spv: false,
 	}));
 	const long = [['10:00', '16:00', 'Guilherme'], ['12:00', '20:00', 'B. Quental'], ['12:15', '20:15', 'Conceicao']].map(([start, end, name]) => ({
-		name, start, end, own: null, spv: true,
+		name, code: 'CN8', start, end, own: null, spv: true,
 	}));
 	pi['/schedule.json'].days[0].team = [...usual, ...crowd, ...long];
-	await openRotation(page, pi, ['team-today'], mode === 'work' ? WORK : undefined);
+	await openRotation(page, pi, ['team-today'], mode === 'work' ? WORK : PERSONAL_TV);
 	expect(await shownScreen(page)).toBe('team-today');
 	const shown = await page.evaluate(() => {
 		const screen = document.querySelector('#team-today-html');
@@ -998,7 +998,7 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 			total: screen.querySelector('.in').textContent,
 			own: screen.querySelector('.person.own i').textContent,
 			spv: screen.querySelector('.person.spv span').textContent,
-			sizes: new Set([...screen.querySelectorAll('.people:not(.split) .person span')].map((e) => e.style.fontSize)).size,
+			sizes: new Set([...screen.querySelectorAll('.people:not(.split)')].map((e) => e.style.fontSize)).size,
 			// the hours of one heading do not run into the next column
 			wideHeads: [...screen.querySelectorAll('.head > div')].filter((e) => e.scrollWidth > e.clientWidth).length,
 			cut: [...screen.querySelectorAll('.person')].filter((e) => {
@@ -1008,9 +1008,36 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 		};
 	});
 	expect(shown).toEqual({
-		heads: ['03:30', '04:30', '09:30', '10:00', '11:00', '11:00', '12:00', '12:15'], people: 30, total: '30', own: '9-17h', spv: 'Baltasar', sizes: 1, wideHeads: 0, cut: 0,
+		heads: ['CM8/OM8', 'CV8', 'CV8', 'CN8', 'CV8', 'CV8', 'CN8', 'CN8'], people: 30, total: '30', own: '9-17h', spv: 'Baltasar', sizes: 1, wideHeads: 0, cut: 0,
 	});
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
+}));
+
+// once the last flight of the day has left: tomorrow's team, with nobody marked as on shift
+// a usual big shift (9 more) and one bigger than any day so far (25 more): all above the legend
+[['work', 9], ['work', 25], ['normal', 9]].forEach(([mode, more]) => test(`Today's Team shows tomorrow's team after the last flight (${mode} mode, ${more} more in one shift)`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const pi = piResponses(readMeta().time);
+	const [today, tomorrow] = pi['/schedule.json'].days;
+	today.allGates = [{ dests: ['MUC'], with: [], flights: [{ time: '00:00' }] }];
+	const big = Array.from({ length: more }, (_, i) => ({
+		name: `Extra ${i}`, code: 'CM8', start: '03:30', end: '11:30', own: null, spv: false,
+	}));
+	tomorrow.team = [...big, ...today.team.map((p) => ({ ...p, code: p.start === '03:30' ? 'CM8' : 'CV8' }))];
+	await openRotation(page, pi, ['team-today'], mode === 'work' ? WORK : PERSONAL_TV);
+	const screen = page.locator('#team-today-html');
+	await expect(screen.locator('.header .title.dual .top')).toHaveText("Tomorrow's Team");
+	// on one line
+	expect((await screen.locator('.header .title.dual .top').boundingBox()).height).toBeLessThan(80);
+	await expect(screen.locator('.team-summary')).toContainText(`${tomorrow.team.length} people - Thu 12 Nov`);
+	await expect(screen.locator('.team-summary .key-now')).toBeHidden();
+	await expect(screen.locator('.person')).toHaveCount(tomorrow.team.length);
+	const summaryTop = (await screen.locator('.team-summary').boundingBox()).y;
+	const bottoms = await screen.locator('.person').evaluateAll((people) => people.map((p) => p.getBoundingClientRect().bottom));
+	expect(Math.max(...bottoms)).toBeLessThanOrEqual(summaryTop);
+	await expect(screen.locator('.head .start').first()).toHaveText('CM8');
+	await expect(screen.locator('.team-column.now, .team-column.done')).toHaveCount(0);
+	if (process.env.SHOT && more === 9) await page.screenshot({ path: `${process.env.SHOT}-tomorrow-${mode}.png` });
 }));
 
 // the Birthday screen (work mode only): a day with a birthday in the roster of the Pi (the names are made up)
@@ -1024,6 +1051,8 @@ const birthdayPi = (people) => {
 	if (people) pi['/schedule.json'].days[0].birthdays = people;
 	return pi;
 };
+// the TV outside work mode: the same frame, with the 640 px page in the middle
+const PERSONAL_TV = { 'settings-wide-checkbox': 'true', kiosk: 'true' };
 const WORK = { 'settings-wide-checkbox': 'true', 'settings-workMode-checkbox': 'true', kiosk: 'true' };
 
 [['one', 'Wish her a happy birthday today!'], ['two', 'Wish them a happy birthday today!'], ['many', 'Wish them a happy birthday today!']].forEach(([count, wanted]) => {

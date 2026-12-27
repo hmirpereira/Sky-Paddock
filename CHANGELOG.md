@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.70.0** (2026-12-27, work version W0.70.0 beta): **Today's Team** shows **Tomorrow's Team** once the last flight of the day has left; each column heads with the shift code and the hours small under it (needs the new `skypaddock-horario` on the Pi); bigger names, fits both modes.
 - **1.69.1** (2026-12-27, work version W0.69.1 beta): **Today's Team** comes right after the Gates: the aviation loop skipped it, and a saved screen order made before the screen existed put it at the end.
 - **1.69.0** (2026-12-27, work version W0.69.0 beta): new screen **Today's Team** (Work group), on by default in work mode, off outside it: everybody on the roster today, one column per shift with its hours, who is on now, supervisors and own start times. Needs the new `skypaddock-horario` on the Pi. The radio of the Pi is now Smooth FM (was RFM).
 - **1.68.2** (2026-12-26, work version W0.68.2 beta): work mode now allows the **Extended Forecast** (off by default; turn it on in the TV address). Pictures and fonts are now kept on the device by a service worker and served without asking the site again, renewed with each version.

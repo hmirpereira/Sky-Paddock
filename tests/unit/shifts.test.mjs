@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DateTime } from 'luxon';
 import {
-	keepDays, stillShown, shiftTimes, gatesDay, flightsToCome, gatesLabel, shiftSoon, gateStaff,
+	keepDays, stillShown, shiftTimes, gatesDay, teamDay, flightsToCome, gatesLabel, shiftSoon, gateStaff,
 } from '../../server/scripts/modules/utils/shifts.mjs';
 
 const at = (iso) => DateTime.fromISO(iso, { zone: 'Europe/Lisbon' });
@@ -121,4 +121,16 @@ test('gateStaff: the partner comes after the owner, also in capitals', () => {
 	assert.deepEqual(gateStaff(['ANA M', 'SARA S', 'NUNO P'], 'NUNO P', nice, 'Sara S'), ['NUNO P', 'SARA S', 'Ana M']);
 	assert.deepEqual(gateStaff(['ANA M', 'SARA S'], 'NUNO P', nice, 'SARA S'), ['SARA S', 'Ana M']);
 	assert.deepEqual(gateStaff(['ANA M', 'SARA S'], 'NUNO P', nice, ''), ['Ana M', 'Sara S']);
+});
+
+test("Today's Team turns to tomorrow once the last flight of anybody has left", () => {
+	const flight = (time) => ({ flights: [{ time }] });
+	const today = { date: '2026-11-08', gates: [flight('09:00')], allGates: [flight('09:00'), flight('19:05')] };
+	const tomorrow = { date: '2026-11-09', team: [{ name: 'A' }] };
+	const pick = (time, days = [today, tomorrow]) => teamDay(days, at(`2026-11-08T${time}`));
+	assert.equal(pick('19:00').later, false);
+	assert.deepEqual(pick('19:06'), { day: tomorrow, later: true });
+	// no team for tomorrow yet, or no flights known today: today's team stays
+	assert.equal(pick('23:00', [today, { ...tomorrow, team: [] }]).later, false);
+	assert.equal(pick('23:00', [{ date: today.date }, tomorrow]).later, false);
 });

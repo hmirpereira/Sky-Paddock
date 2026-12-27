@@ -23,6 +23,7 @@ const columns = (team, now) => {
 		.sort(([a], [b]) => (a === 'none') - (b === 'none') || a.localeCompare(b))
 		.map(([, column]) => ({
 			...column,
+			codes: [...new Set(column.people.map((p) => p.code).filter(Boolean))].sort(),
 			people: [...column.people].sort((a, b) => b.spv - a.spv || a.name.localeCompare(b.name)),
 			state: state(column.start, column.end, now),
 		}));

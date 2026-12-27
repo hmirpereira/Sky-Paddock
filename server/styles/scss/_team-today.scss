@@ -3,7 +3,7 @@
 
 $own: #7ee8ff;
 // a finished shift: a neutral grey (the aviation grey-blue turns pink with the colour fringe of the page)
-$done: #98a0a8;
+$done: #b8c0c8;
 
 // Today's Team (work mode only): a column per shift. Page px of the 854 x 310 main area; the text stays 30 px in from the sides (overscan)
 .weather-display .main.team-today.main {
@@ -20,15 +20,23 @@ $done: #98a0a8;
 		top: 4px;
 		height: 272px;
 		display: flex;
+		justify-content: center;
 	}
 
 	.team-column {
 		flex: 1;
+		// one or two shifts only: not stretched over the whole screen
+		max-width: 260px;
 		min-width: 0;
 		border-left: 1px solid #25408f;
 
 		&.now { background-color: #12308a; }
-		&.crowded { flex: 2; }
+		&:last-child { border-right: 1px solid #25408f; }
+
+		&.crowded {
+			flex: 2;
+			max-width: 420px;
+		}
 		&.done { color: $done; }
 	}
 
@@ -46,8 +54,9 @@ $done: #98a0a8;
 			color: av.$av-yellow;
 		}
 
+
 		.end {
-			font-size: 18px;
+			font-size: 15px;
 			line-height: 20px;
 		}
 	}
@@ -63,7 +72,6 @@ $done: #98a0a8;
 		&.split {
 			columns: 2;
 			column-gap: 0;
-			font-size: 15px !important;
 		}
 	}
 
@@ -90,6 +98,9 @@ $done: #98a0a8;
 		}
 	}
 
+	// grey names without the red and blue fringe, which turns them pink
+	.done .people { text-shadow: 1px 1px 0 #000; }
+
 	// a finished shift: the marks keep their colour (the legend stays true) but fade
 	.done .person.own,
 	.done .person.spv span { opacity: 0.7; }
@@ -108,10 +119,18 @@ $done: #98a0a8;
 		text-transform: uppercase;
 
 		b { font-weight: normal; color: av.$av-yellow; }
+		i { font-style: normal; }
 		.key-now { padding: 0 8px; background-color: #12308a; }
 		.key-own { padding: 0 8px; box-shadow: inset 0 0 0 2px $own; }
 		.key-spv { padding: 0 8px; background-color: av.$av-yellow; color: av.$av-row-2; text-shadow: none; }
 	}
+
+	// a legend with nothing on the screen to explain is left out
+	&:not(:has(.person.own)) .key-own,
+	&:not(:has(.person.spv)) .team-summary > span:last-child { display: none; }
+
+	// tomorrow: nobody is on shift yet
+	&.later .team-summary .key-now { display: none; }
 
 	// the other days are in the file and today is not: a fault of the roster, said as an alert
 	.team-message {
@@ -149,14 +168,29 @@ $done: #98a0a8;
 	}
 }
 
+.weather-display .main.team-today.main .head .end span:first-child::after { content: '-'; }
+
+// two codes over a narrow column
+.weather-display .main.team-today.main .team-column:not(.crowded) .head .start.two { font-size: 17px; }
+
+// "Tomorrow's Team" on one line
+#team-today-html .header .title.dual .top { white-space: nowrap; }
+
 // many shifts on the 640 px of the normal page: smaller hours in the headings
 body:not(.work-mode) .weather-display .main.team-today.main .team-columns.many .head {
-	.start { font-size: 17px; }
-	.end { font-size: 13px; }
+	.start { padding-top: 2px; font-size: 17px; line-height: 17px; }
+	// the hours one above the other, without the dash
+	.end { font-size: 15px; line-height: 14px; }
+	.end span { display: block; }
+	.end span:first-child::after { content: none; }
 }
 
 // work mode uses the whole 854 px (_work-wide.scss)
 body.work-mode #divTwc.wide .weather-display .main.team-today.main .team-columns {
 	left: 34px;
 	width: 786px;
+
+	&:not(.many) .head .end { font-size: 17px; }
+	// wide enough for "03:30-11:30", however short its names
+	.team-column { min-width: min(89px, 12%); }
 }

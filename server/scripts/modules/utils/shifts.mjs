@@ -27,16 +27,29 @@ const stillShown = (day, now) => {
 	return true;
 };
 
+// has the last flight of the day ("19:05") left; false when no flight times are known
+const departed = (day, now) => {
+	const last = (day?.gates ?? []).flatMap((gate) => gate.flights ?? []).map((f) => f.etd ?? f.time ?? '').sort().at(-1);
+	return !!last && DateTime.fromISO(`${day.date}T${last}`, { zone: LOCAL_TZ }) < now;
+};
+
+// Today's Team: today's, and once the last flight of the day (anybody's) has left, tomorrow's (later), when the roster has it
+const teamDay = (days, now) => {
+	const on = (date) => days.find((day) => day.date === date);
+	const today = on(now.toISODate());
+	const tomorrow = on(now.plus({ days: 1 }).toISODate());
+	const later = !!tomorrow?.team?.length && departed(today && { ...today, gates: today.allGates ?? today.gates }, now);
+	return { day: later ? tomorrow : today, later };
+};
+
 // the day of the Gates page: today while one of its flights has yet to leave; otherwise the next day with gates, however far
 // ahead (within the days given). With no gates to show, a message instead: "Day off" (the next day, when it is off) or "No gates assigned".
 // later: the day is not today. all: every gate of the day (day.allGates, mine or not) instead of mine only
 const gatesDay = (allDays, now, all = false) => {
 	const days = all ? allDays.map((day) => ({ ...day, gates: day.allGates ?? day.gates })) : allDays;
 	const today = days.find((day) => day.date === now.toISODate());
-	// the last departure of today ("19:05"); gates with no flight times known stay the whole day
-	const last = (today?.gates ?? []).flatMap((gate) => gate.flights ?? []).map((f) => f.etd ?? f.time ?? '').sort().at(-1);
-	const left = !!last && DateTime.fromISO(`${today.date}T${last}`, { zone: LOCAL_TZ }) < now;
-	if (today?.gates?.length && !left) return { day: today, later: false, message: '' };
+	// gates with no flight times known stay the whole day
+	if (today?.gates?.length && !departed(today, now)) return { day: today, later: false, message: '' };
 	const ahead = days.filter((d) => d.date > now.toISODate() && d.gates?.length);
 	if (ahead.length) return { day: ahead[0], later: true, message: '' };
 	const next = days.find((d) => d.date === now.plus({ days: 1 }).toISODate());
@@ -77,5 +90,5 @@ const gateStaff = (names, me, nice, partner) => {
 };
 
 export {
-	LOCAL_TZ, shiftTimes, keepDays, stillShown, gatesDay, flightsToCome, gatesLabel, shiftSoon, gateStaff,
+	LOCAL_TZ, shiftTimes, keepDays, stillShown, gatesDay, teamDay, flightsToCome, gatesLabel, shiftSoon, gateStaff,
 };
