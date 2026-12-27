@@ -998,6 +998,8 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 			total: screen.querySelector('.in').textContent,
 			own: screen.querySelector('.person.own i').textContent,
 			spv: screen.querySelector('.person.spv span').textContent,
+			// every column as wide as the others (the split one twice)
+			widths: (() => { const all = [...screen.querySelectorAll('.team-column')].map((e) => e.getBoundingClientRect().width / (e.classList.contains('crowded') ? 2 : 1)); return Math.max(...all) - Math.min(...all) < 4; })(),
 			sizes: new Set([...screen.querySelectorAll('.people:not(.split)')].map((e) => e.style.fontSize)).size,
 			// the hours of one heading do not run into the next column
 			wideHeads: [...screen.querySelectorAll('.head > div')].filter((e) => e.scrollWidth > e.clientWidth).length,
@@ -1008,7 +1010,7 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 		};
 	});
 	expect(shown).toEqual({
-		heads: ['CM8/OM8', 'CV8', 'CV8', 'CN8', 'CV8', 'CV8', 'CN8', 'CN8'], people: 30, total: '30', own: '9-17h', spv: 'Baltasar', sizes: 1, wideHeads: 0, cut: 0,
+		heads: ['CM8/OM8', 'CV8', 'CV8', 'CN8', 'CV8', 'CV8', 'CN8', 'CN8'], people: 30, total: '30', own: '9-17h', spv: 'Baltasar', widths: true, sizes: 1, wideHeads: 0, cut: 0,
 	});
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
 }));

@@ -24,7 +24,8 @@ $done: #b8c0c8;
 	}
 
 	.team-column {
-		flex: 1;
+		// all columns the same width (a split one exactly twice)
+		flex: 1 1 0;
 		// one or two shifts only: not stretched over the whole screen
 		max-width: 260px;
 		min-width: 0;
@@ -34,8 +35,8 @@ $done: #b8c0c8;
 		&:last-child { border-right: 1px solid #25408f; }
 
 		&.crowded {
-			flex: 2;
-			max-width: 420px;
+			flex: 2 1 0;
+			max-width: 520px;
 		}
 		&.done { color: $done; }
 	}
@@ -191,6 +192,4 @@ body.work-mode #divTwc.wide .weather-display .main.team-today.main .team-columns
 	width: 786px;
 
 	&:not(.many) .head .end { font-size: 17px; }
-	// wide enough for "03:30-11:30", however short its names
-	.team-column { min-width: min(89px, 12%); }
 }

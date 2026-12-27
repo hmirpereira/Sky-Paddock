@@ -192,6 +192,7 @@
 
 // "Latest News", "F1 News" and "Fuel Cost" in one line, in the middle of the header band (news.mjs)
 #news-html .header .title.dual .top,
-#fuel-html .header .title.dual .top {
+#fuel-html .header .title.dual .top,
+#team-today-html .header .title.dual .top {
 	top: 11px;
 }

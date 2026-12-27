@@ -90,9 +90,6 @@ class TeamToday extends WeatherDisplay {
 			// a crowded shift gets the width of two columns, for its two columns of names
 			const crowded = lines(column) > 10;
 			const box = el('div', `team-column ${column.state}${crowded ? ' crowded' : ''}`);
-			// a column with long names is wider, so that one long name does not make all the names small
-			const longest = Math.max(7, ...column.people.map((p) => (this.shortNames[p.name] ?? p.name).length));
-			box.style.flexGrow = longest * (crowded ? 2 : 1);
 			const head = el('div', 'head');
 			// the shift code big and the hours small; a Pi that sends no codes yet shows the hours as before
 			const { codes, start, end } = column;

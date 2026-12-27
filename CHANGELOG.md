@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.71.1** (2026-12-27, work version W0.71.1 beta): **Today's Team**: every column the same width (a shift of more than 10 lines takes exactly two), and the title is just Today's Team or Tomorrow's Team, without "Work".
 - **1.71.0** (2026-12-27, work version W0.71.0 beta): **Cancellations** redesigned: the city with its airport code, the flight without the space, alternate rows, flights whose time has passed dimmed, `unconfirmed` (a `?` in the personal mode) for a doubtful one, the day in white when not today's, and the time of the last update.
 - **1.70.0** (2026-12-27, work version W0.70.0 beta): **Today's Team** shows **Tomorrow's Team** once the last flight of the day has left; each column heads with the shift code and the hours small under it (needs the new `skypaddock-horario` on the Pi); bigger names, fits both modes.
 - **1.69.1** (2026-12-27, work version W0.69.1 beta): **Today's Team** comes right after the Gates: the aviation loop skipped it, and a saved screen order made before the screen existed put it at the end.
