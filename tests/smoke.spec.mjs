@@ -1040,6 +1040,39 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	if (process.env.SHOT && more === 9) await page.screenshot({ path: `${process.env.SHOT}-tomorrow-${mode}.png` });
 }));
 
+// Cancellations with what the Pi really sends: city names (accents, long ones), an airline with no tail picture, a flight not sure, tomorrow's
+['work', 'normal'].forEach((mode) => test(`Cancellations (${mode} mode): every flight whole, inside the page`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const pi = piResponses(readMeta().time);
+	const day = new Date(readMeta().time).toISOString().slice(0, 10);
+	pi['/cancelled.json'] = {
+		...pi['/cancelled.json'],
+		flights: [['UA 145', 'EWR', 'Newark', 'T12:35'], ['FR 5047', 'AGP', 'Málaga', 'T14:50'], ['EC 9044', 'BSL', 'Bâle / Mulhouse', 'T16:05'],
+			['LH 1179', 'FRA', 'Frankfurt-am-Main', 'T17:20'], ['TP 1934', 'FNC', 'Funchal', 'T19:00'], ['LX 2067', 'BSL', 'Bâle / Mulhouse', 'T31:00']]
+			.map(([number, destination, destinationName, time], i) => ({
+				number, airline: null, destination, destinationName, scheduled: new Date(Date.parse(`${day}T00:00:00Z`) + time.slice(1, 3) * 3600_000 + time.slice(4) * 60_000).toISOString(), uncertain: i >= 4,
+			})),
+	};
+	await openRotation(page, pi, ['cancellations'], mode === 'work' ? WORK : PERSONAL_TV);
+	const rows = page.locator('#cancellations-html .cancellations-row:not(.template)');
+	await expect(rows).toHaveCount(6);
+	await expect(rows.first().locator('.flight')).toHaveText('UA145');
+	await expect(rows.first().locator('.city')).toHaveText('Newark');
+	await expect(rows.locator('.check')).toHaveCount(2);
+	await expect(page.locator('#cancellations-html .cancellations-row.gone')).toHaveCount(1);
+	const cut = await rows.evaluateAll((list) => list.filter((row) => {
+		const main = row.closest('.main').getBoundingClientRect();
+		// the city is whole, and nothing reaches the day and time
+		const time = row.querySelector('.time').getBoundingClientRect();
+		const city = row.querySelector('.city');
+		if (city.scrollWidth > city.clientWidth || [...row.querySelectorAll('.destination span')].some((e) => e.getBoundingClientRect().right > time.left)) return true;
+		return [...row.children].some((e) => e.getBoundingClientRect().right > main.right || e.scrollWidth > e.clientWidth + 1)
+			|| row.getBoundingClientRect().bottom > main.bottom;
+	}).length);
+	expect(cut).toBe(0);
+	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
+}));
+
 // the Birthday screen (work mode only): a day with a birthday in the roster of the Pi (the names are made up)
 const BIRTHDAYS = {
 	one: [{ name: 'Ana Mar', pronoun: 'her' }],

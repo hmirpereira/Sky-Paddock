@@ -108,7 +108,8 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 		.cancellations-lines .cancellations-row {
 			.tail { left: 34px; }
 			.flight { left: 92px; }
-			.destination { left: 250px; width: 440px; text-overflow: ellipsis; }
+			.destination { left: 250px; width: 440px; }
+			&.later .destination { width: 410px; }
 			.time { right: 40px; }
 		}
 	}

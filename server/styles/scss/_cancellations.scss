@@ -26,7 +26,7 @@
 			}
 
 			.destination {
-				left: 230px;
+				left: 210px;
 			}
 
 			.time {
@@ -37,11 +37,7 @@
 		// 310px in total: headers 30 + rows 280 (6 x 41, the bottom bar of the sources is on the lower part)
 		.cancellations-lines {
 			height: 280px;
-			background: repeating-linear-gradient(0deg, c.$gradient-main-background-2 0px,
-					c.$gradient-main-background-1 136px,
-					c.$gradient-main-background-1 202px,
-					c.$gradient-main-background-2 338px,
-				);
+			background: av.$av-row-2;
 
 			.cancellations-row {
 				position: relative;
@@ -73,18 +69,65 @@
 					color: av.$av-yellow;
 				}
 
-				// long city names are cut so they never reach the time
+				// the city, its code and the doubt, on one line up to the time; a long name is cut so it never reaches it
 				.destination {
-					left: 230px;
-					width: 205px;
-					overflow: hidden;
+					left: 210px;
+					// a set width, not "right": the city is measured when the screen is drawn, before the page has its size
+					width: 290px;
+					display: flex;
+					align-items: baseline;
+					gap: 10px;
+
+					.city {
+						min-width: 0;
+						overflow: hidden;
+						text-overflow: ellipsis;
+					}
+
+					.code,
+					.check {
+						flex: none;
+						font-family: 'Star4000 Small';
+						font-size: 20pt;
+						text-transform: uppercase;
+					}
+
+					.code { color: av.$av-light-blue; }
+					.check { color: av.$av-yellow; }
 				}
+
+				&.later .destination { width: 265px; }
 
 				.time {
 					right: 20px;
 					color: #ff4040;
+
+					.day {
+						margin-right: 8px;
+						font-family: 'Star4000 Small';
+						font-size: 22pt;
+						color: white;
+						text-transform: uppercase;
+					}
 				}
+
+				// every other row on the lighter band, as on the Departures screen
+				&:nth-child(even) { background-color: rgba(av.$av-row-1, 0.85); }
+
+				&.gone >* { opacity: 0.65; }
 			}
 		}
+	}
+}
+
+// the narrower page of the personal mode has no room for the word: a question mark says it
+body:not(.work-mode) .weather-display .main.cancellations.main .cancellations-row .destination .check {
+	font-size: 0;
+
+	&::after {
+		// the city's font and size: the same baseline, so the row does not move
+		content: '?';
+		font-family: 'Star4000 Large';
+		font-size: 24pt;
 	}
 }

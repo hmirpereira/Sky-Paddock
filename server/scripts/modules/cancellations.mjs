@@ -17,7 +17,6 @@ import AIRLINE_TAILS from './utils/airline-tails.mjs';
 const SERVICE_URL = 'http://127.0.0.1:8095/cancelled.json';
 const AIRPORT_TZ = 'Europe/Lisbon';
 const ROWS_PER_PAGE = 6;
-// the Star4000 fonts draw accented letters blank (São Paulo -> S o Paulo), so accents are removed
 
 class Cancellations extends WeatherDisplay {
 	constructor(elemId, defaultActive) {
@@ -54,6 +53,8 @@ class Cancellations extends WeatherDisplay {
 			return;
 		}
 
+		this.lastUpdate = response.lastUpdate ? DateTime.fromISO(response.lastUpdate).setZone(AIRPORT_TZ) : null;
+
 		this.pages = [];
 		const pageCount = Math.ceil(this.flights.length / ROWS_PER_PAGE);
 		const perPage = Math.ceil(this.flights.length / pageCount);
@@ -73,14 +74,22 @@ class Cancellations extends WeatherDisplay {
 
 		const lines = this.pages[pageIndex].map((flight) => {
 			const time = DateTime.fromISO(flight.scheduled).setZone(AIRPORT_TZ);
-			// flights after midnight show the day
-			const timeText = time.hasSame(today, 'day') ? ConversionHelpers.formatTime(time) : `${time.toFormat('ccc')} ${ConversionHelpers.formatTime(time)}`;
+			const city = plainText(flight.destinationName || flight.destination || '');
 			const row = this.fillTemplate('cancellations-row', {
-				flight: flight.number,
-				destination: plainText(flight.destination ?? flight.destinationName ?? ''),
-				// "?" when AeroDataBox is not sure about the cancellation
-				time: `${timeText}${flight.uncertain ? '?' : ''}`,
+				// as on the Gates page: LH1175, without the space
+				flight: flight.number.replace(' ', ''),
+				city,
+				code: flight.destinationName ? plainText(flight.destination ?? '') : '',
+				// flights after midnight show the day
+				day: time.hasSame(today, 'day') ? '' : time.toFormat('ccc'),
+				clock: ConversionHelpers.formatTime(time),
 			});
+			// its hour has passed: still cancelled, but no longer the news
+			row.classList.toggle('gone', time < today);
+			// tomorrow's: the day takes room from the city
+			row.classList.toggle('later', !time.hasSame(today, 'day'));
+			// AeroDataBox is not sure about the cancellation: the doubt takes the place of the airport code (the city says where)
+			row.querySelector(flight.uncertain ? '.code' : '.check').remove();
 			const airline = flight.number.slice(0, 2);
 			const tail = row.querySelector('.tail');
 			if (AIRLINE_TAILS.includes(airline)) tail.src = `images/airlines/${airline}.png`;
@@ -91,18 +100,17 @@ class Cancellations extends WeatherDisplay {
 		const list = this.elem.querySelector('.cancellations-lines');
 		list.innerHTML = '';
 		list.append(...lines);
-		// a destination wider than its column gets a smaller font until it fits whole (work mode: the column is wide, but a name may still be longer)
-		// (work mode only; down to 18 pt, with the name lowered to stay on the line of its neighbours: 4 px at 24 pt)
-		if (workMode()) {
-			list.querySelectorAll('.destination').forEach((dest) => {
-				for (let size = 24; dest.scrollWidth > dest.clientWidth && size > 18; size -= 1) {
-					dest.style.fontSize = `${size - 1}pt`;
-					dest.style.top = `${4 + (25 - size) * 0.67}px`;
-				}
-			});
-		}
+		// a city wider than the room left to it gets a smaller font, down to 16 pt, before it is cut with an ellipsis
+		// (measured when the page has a size, and again when the font arrives: the fallback font is wider)
+		const fit = () => list.querySelectorAll('.city').forEach((city) => {
+			if (!city.clientWidth) return;
+			city.style.fontSize = '';
+			for (let size = 24; city.scrollWidth > city.clientWidth && size > 16; size -= 1) city.style.fontSize = `${size - 1}pt`;
+		});
+		fit();
+		document.fonts?.ready.then(fit);
 
-		fillFooter(this.elem, [], pageIndex, this.pages.length);
+		fillFooter(this.elem, [], pageIndex, this.pages.length, this.lastUpdate);
 
 		this.finishDraw();
 	}
