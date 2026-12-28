@@ -1,4 +1,4 @@
-// Raises the version in package.json and in the two places of package-lock.json, and prints it.
+// Raises the version (and workVersion) in package.json and the version in the two places of package-lock.json, and prints it.
 //   node .claude/skills/publicar/bump.mjs patch|minor|<x.y.z>
 // Run from the project root. patch: last number (fixes); minor: middle number, last back to 0 (features).
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -24,6 +24,8 @@ if (lock.version !== pkg.version || lock.packages?.[''].version !== pkg.version)
 	process.exit(1);
 }
 pkg.version = next;
+// the work version follows: 1.X.Y is W0.X.Y (design-rules §8)
+pkg.workVersion = next.replace(/^\d+/, '0');
 lock.version = next;
 lock.packages[''].version = next;
 write('package.json', pkg);

@@ -128,7 +128,7 @@ Open http://localhost:8080/ (Vite: changes to the code and the styles show at on
 - `npm run lint`, `npm run build` and `npm run test:unit` (about 130 unit tests) before every change goes up; `npm test` runs the Playwright smoke tests after a build (about 80: every screen in both layouts, work mode, the defaults of each mode, the address and the permalink, and that no text or picture is on top of another on any aviation page).
 - The Airport METAR has a smoke test at 1920 x 1080 in both modes over seventeen made-up skies (close layers, high layers, a storm forecast, a wind along the runway, long weather): it measures that no label, cloud, arrow or text overlaps, that no value is cut and that every layer has its cloud on its base line. It measures element boxes in Chromium at 1920 x 1080; it does not measure how sharp the text is on a real TV.
 - To publish, push to `main`: GitHub Actions lints, builds, tests and deploys to GitHub Pages, and publishes nothing if a step fails.
-- Sky Paddock has its own version number in `package.json` (the last number for fixes, the middle one for new screens or features), and the work version follows it (`workVersion`: 1.64.1 is W0.64.1); change both and add the version to the [CHANGELOG](CHANGELOG.md).
+- Sky Paddock has its own version number in `package.json` (the last number for fixes, the middle one for new screens or features), and the work version follows it (`workVersion`: 1.64.1 is W0.64.1); `bump.mjs` raises both; add the version to the [CHANGELOG](CHANGELOG.md).
 
 The whole story (requests and retries, the tests, text from other sites, layout, versions) is in [Development](docs-src/development.md).
 
