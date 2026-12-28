@@ -1,145 +1,192 @@
-@use 'shared/_colors'as c;
 @use 'shared/_utils'as u;
 @use 'aviation-theme'as av;
 
+// Cancellations: the group's flights as yellow cards, the others in small rows. Page px of the 310 px main area; set widths, not
+// "right", because the city names are measured when the screen is drawn, before the page has its size
 .weather-display .main.cancellations {
 	&.main {
 		overflow: hidden;
+		font-family: 'Star4000 Large';
+		color: white;
+		@include u.text-shadow();
 
-		.column-headers {
-			background-color: c.$column-header;
-			// same layout as the Departures screen
-			height: 30px;
+		.cancellations-board {
+			position: absolute;
+			left: 12px;
+			width: 616px;
+			top: 8px;
+		}
+
+		.tail {
+			object-fit: contain;
+			filter: url(#tail-outline); // a thin white outline (index.ejs)
+		}
+
+		.check,
+		.day {
+			font-family: 'Star4000 Small';
+			text-transform: uppercase;
+		}
+
+		.cancellations-cards {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 8px 10px;
+
+			&.single { grid-template-columns: 1fr; }
+			&:not(:empty) { margin-bottom: 10px; }
+		}
+
+		.cancellations-row.card {
 			position: relative;
+			height: 112px;
+			min-width: 0;
+			background-color: av.$av-yellow;
+			color: av.$av-row-2;
+			text-shadow: none;
 
-			div {
+			.tail {
 				position: absolute;
-				top: -4px;
-				font-family: 'Star4000 Small';
-				font-size: 24pt;
-				color: av.$av-yellow;
-				@include u.text-shadow();
+				left: 12px;
+				top: 12px;
+				width: 56px;
+				height: 39px;
 			}
 
 			.flight {
-				left: 60px;
-			}
-
-			.destination {
-				left: 210px;
+				position: absolute;
+				left: 80px;
+				top: 8px;
+				font-size: 34px;
+				line-height: 48px;
 			}
 
 			.time {
-				right: 20px;
+				position: absolute;
+				right: 12px;
+				top: 8px;
+				font-size: 34px;
+				line-height: 48px;
+				color: #a00000;
+			}
+
+			.bottom {
+				position: absolute;
+				left: 12px;
+				right: 12px;
+				bottom: 6px;
+				display: flex;
+				align-items: baseline;
+				gap: 10px;
+
+				.city {
+					flex: 1;
+					font-size: 32px;
+					line-height: 44px;
+				}
+
+				.check,
+				.day { font-size: 19px; }
+
+				.day:empty { display: none; }
 			}
 		}
 
-		// 310px in total: headers 30 + rows 280 (6 x 41, the bottom bar of the sources is on the lower part)
-		.cancellations-lines {
-			height: 280px;
-			background: av.$av-row-2;
+		// two rows of cards: a little lower
+		.cancellations-cards.double .cancellations-row.card {
+			height: 86px;
 
-			.cancellations-row {
-				position: relative;
-				height: 41px;
+			.tail { top: 7px; }
+			.flight,
+			.time { top: 2px; line-height: 44px; }
+			.bottom { bottom: 1px; }
+			.bottom .city { line-height: 38px; }
+		}
+
+		.cancellations-rows {
+			display: grid;
+			grid-auto-flow: column;
+			grid-template-columns: 616px;
+			column-gap: 10px;
+		}
+
+		.cancellations-rows .cancellations-row {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			height: 34px;
+			margin-bottom: 2px;
+			padding: 0 8px;
+			box-sizing: border-box;
+			min-width: 0;
+			background-color: av.$av-row-1;
+			font-size: 24px;
+
+			.tail {
+				flex: none;
+				width: 32px;
+				height: 23px;
+			}
+
+			.time {
+				flex: none;
+				width: 68px;
+				color: #ff6b6b;
+			}
+
+			.city {
+				flex: 0 1 auto;
+				font-size: 24px;
+				line-height: 34px;
+			}
+
+			.check {
+				flex: none;
 				font-family: 'Star4000 Large';
-				font-size: 24pt;
+				color: av.$av-yellow;
+			}
+
+			.day {
+				flex: none;
+				margin-left: auto;
+				font-size: 17px;
 				color: white;
-				@include u.text-shadow();
+			}
 
-				>div {
-					position: absolute;
-					top: 4px;
-					white-space: pre;
-				}
+			.flight {
+				flex: none;
+				font-family: 'Star4000 Small';
+				font-size: 19px;
+				color: av.$av-light-blue;
+				// the usual 3 px shadow smudges text this small
+				@include u.text-shadow(1px, 0.5px);
+				--fringe-left: 0 0 0 transparent;
+				--fringe-right: 0 0 0 transparent;
+			}
 
-				// airline tail icon (363 x 256): 75% of the height of the row, 31 x 44 px, ending before where the flight numbers start (60 px)
-				.tail {
-					position: absolute;
-					left: 8px;
-					top: 5px;
-					width: 44px;
-					height: 31px;
-					object-fit: contain;
-					filter: url(#tail-outline); // a thin white outline (index.ejs)
-				}
+			// too many of the group for cards: their rows are yellow
+			&.ours {
+				background-color: av.$av-yellow;
+				color: av.$av-row-2;
+				text-shadow: none;
 
-				.flight { left: 60px; }
-
-				// the city, its code and the doubt, on one line up to the time; a long name is cut so it never reaches it
-				.destination {
-					left: 210px;
-					// a set width, not "right": the city is measured when the screen is drawn, before the page has its size
-					width: 290px;
-					display: flex;
-					align-items: baseline;
-					gap: 10px;
-
-					.city {
-						min-width: 0;
-						overflow: hidden;
-						text-overflow: ellipsis;
-					}
-
-					.code,
-					.check {
-						flex: none;
-						font-family: 'Star4000 Small';
-						font-size: 20pt;
-						text-transform: uppercase;
-					}
-
-					.code { color: av.$av-light-blue; }
-					.check { color: av.$av-yellow; }
-				}
-
-				&.later .destination { width: 265px; }
-
-				.time {
-					right: 20px;
-					color: #ff4040;
-
-					.day {
-						margin-right: 8px;
-						font-family: 'Star4000 Small';
-						font-size: 22pt;
-						color: white;
-						text-transform: uppercase;
-					}
-				}
-
-				// every other row on the lighter band, as on the Departures screen
-				&:nth-child(even) { background-color: rgba(av.$av-row-1, 0.85); }
-
-				// the group's flights: a solid yellow band with dark letters, seen from across the room
-				&.ours {
-					background-color: av.$av-yellow;
-					box-shadow: inset 0 -2px 0 av.$av-row-2;
-					color: av.$av-row-2;
-					text-shadow: none;
-
-					.flight,
-					.destination .code,
-					.destination .check,
-					.time .day { color: av.$av-row-2; }
-
-					.time { color: #a00000; }
-				}
-
-				&.gone >* { opacity: 0.65; }
+				.time { color: #a00000; }
+				.check,
+				.day,
+				.flight { color: av.$av-row-2; }
 			}
 		}
-	}
-}
 
-// the narrower page of the personal mode has no room for the word: a question mark says it
-body:not(.work-mode) .weather-display .main.cancellations.main .cancellations-row .destination .check {
-	font-size: 0;
+		.cancellations-row.gone >* { opacity: 0.65; }
 
-	&::after {
-		// the city's font and size: the same baseline, so the row does not move
-		content: '?';
-		font-family: 'Star4000 Large';
-		font-size: 24pt;
+		.cancellations-total {
+			position: absolute;
+			left: 12px;
+			bottom: 4px;
+			font-family: 'Star4000 Small';
+			font-size: 17px;
+			text-transform: uppercase;
+			color: av.$av-light-blue;
+		}
 	}
 }

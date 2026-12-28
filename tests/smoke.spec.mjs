@@ -1107,21 +1107,21 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 			})),
 	};
 	await openRotation(page, pi, ['cancellations'], mode === 'work' ? WORK : PERSONAL_TV);
-	const rows = page.locator('#cancellations-html .cancellations-row:not(.template)');
-	await expect(rows).toHaveCount(6);
-	// the group's two on top, highlighted, then the others by time
-	await expect(rows.locator('.flight')).toHaveText(['LH1179', 'LX2067', 'UA145', 'FR5047', 'EC9044', 'TP1934']);
-	await expect(page.locator('#cancellations-html .cancellations-row.ours')).toHaveCount(2);
-	await expect(rows.locator('.check')).toHaveCount(2);
-	await expect(page.locator('#cancellations-html .cancellations-row.gone')).toHaveCount(1);
-	const cut = await rows.evaluateAll((list) => list.filter((row) => {
+	const screen = page.locator('#cancellations-html');
+	const boxes = screen.locator('.cancellations-row');
+	// the group's two as cards, then the others by time
+	await expect(screen.locator('.cancellations-row.card .flight')).toHaveText(['LH1179', 'LX2067']);
+	await expect(screen.locator('.cancellations-rows .flight')).toHaveText(['UA145', 'FR5047', 'EC9044', 'TP1934']);
+	await expect(screen.locator('.cancellations-rows .city').first()).toHaveText('EWR');
+	await expect(screen.locator('.check')).toHaveCount(2);
+	await expect(screen.locator('.cancellations-row.gone')).toHaveCount(1);
+	await expect(screen.locator('.cancellations-total')).toHaveText('6 cancelled');
+	const cut = await boxes.evaluateAll((list) => list.filter((row) => {
 		const main = row.closest('.main').getBoundingClientRect();
-		// the city is whole, and nothing reaches the day and time
-		const time = row.querySelector('.time').getBoundingClientRect();
-		const city = row.querySelector('.city');
-		if (city.scrollWidth > city.clientWidth || [...row.querySelectorAll('.destination span')].some((e) => e.getBoundingClientRect().right > time.left)) return true;
-		return [...row.children].some((e) => e.getBoundingClientRect().right > main.right || e.scrollWidth > e.clientWidth + 1)
-			|| row.getBoundingClientRect().bottom > main.bottom;
+		const box = row.getBoundingClientRect();
+		// nothing leaves its card or row, or the page
+		return box.right > main.right || box.bottom > main.bottom
+			|| [...row.querySelectorAll('*')].some((e) => e.getBoundingClientRect().right > box.right + 1);
 	}).length);
 	expect(cut).toBe(0);
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });

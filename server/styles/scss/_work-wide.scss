@@ -97,21 +97,11 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 		}
 	}
 
-	// Cancellations: the destination gets all the room to the time, which stays at the right edge
+	// Cancellations: two columns of rows, inside the safe area
 	#cancellations-html .main.cancellations {
-		.column-headers {
-			.flight { left: 92px; }
-			.destination { left: 250px; }
-			.time { right: 40px; }
-		}
-
-		.cancellations-lines .cancellations-row {
-			.tail { left: 34px; }
-			.flight { left: 92px; }
-			.destination { left: 250px; width: 440px; }
-			&.later .destination { width: 410px; }
-			.time { right: 40px; }
-		}
+		.cancellations-board { left: 34px; width: 786px; }
+		.cancellations-rows { grid-template-columns: repeat(2, 388px); }
+		.cancellations-total { left: 34px; }
 	}
 
 	// METAR: the cards, the charts and the sentence inside the safe area

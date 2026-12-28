@@ -18,6 +18,50 @@ import { isOurs, pages } from './utils/cancel-pages.mjs';
 const SERVICE_URL = 'http://127.0.0.1:8095/cancelled.json';
 const AIRPORT_TZ = 'Europe/Lisbon';
 
+const el = (className, text = '') => {
+	const node = document.createElement('div');
+	node.className = className;
+	node.textContent = text;
+	return node;
+};
+
+const tailImage = (number) => {
+	const airline = number.slice(0, 2);
+	const img = document.createElement('img');
+	img.className = 'tail';
+	img.alt = '';
+	if (AIRLINE_TAILS.includes(airline)) img.src = `images/airlines/${airline}.png`;
+	else img.style.visibility = 'hidden';
+	return img;
+};
+
+// a card (the group's flights) or a small row (the others)
+const flightBox = (flight, today, card) => {
+	const time = DateTime.fromISO(flight.scheduled).setZone(AIRPORT_TZ);
+	const later = !time.hasSame(today, 'day');
+	const day = later && time.hasSame(today.plus({ days: 1 }), 'day') && card ? 'tomorrow' : (later && time.toFormat('ccc')) || '';
+	const box = el(`cancellations-row${card ? ' card' : ''}${isOurs(flight) ? ' ours' : ''}${time < today ? ' gone' : ''}`);
+	// as on the Gates page: LH1175, without the space
+	const number = el('flight', flight.number.replace(' ', ''));
+	const clock = el('time', ConversionHelpers.formatTime(time));
+	// the airport by its short code (FRA); the city only when there is none
+	const city = el('city', plainText(flight.destination || flight.destinationName || ''));
+	if (card) {
+		const bottom = el('bottom');
+		bottom.append(city);
+		// AeroDataBox is not sure about the cancellation
+		if (flight.uncertain) bottom.append(el('check', 'unconfirmed'));
+		bottom.append(el('day', day));
+		box.append(tailImage(flight.number), number, clock, bottom);
+	} else {
+		box.append(tailImage(flight.number), clock, city);
+		// no room for the word in a row: a question mark
+		if (flight.uncertain) box.append(el('check', '?'));
+		box.append(el('day', day), number);
+	}
+	return box;
+};
+
 class Cancellations extends WeatherDisplay {
 	constructor(elemId, defaultActive) {
 		super(elemId, 'Cancellations', defaultActive);
@@ -55,7 +99,7 @@ class Cancellations extends WeatherDisplay {
 
 		this.lastUpdate = response.lastUpdate ? DateTime.fromISO(response.lastUpdate).setZone(AIRPORT_TZ) : null;
 
-		this.pages = pages(this.flights);
+		this.pages = pages(this.flights, workMode() ? 2 : 1);
 		this.timing.totalScreens = this.pages.length;
 
 		this.calcNavTiming();
@@ -68,46 +112,17 @@ class Cancellations extends WeatherDisplay {
 
 		const pageIndex = Math.min(Math.max(this.screenIndex, 0), this.pages.length - 1);
 		const today = DateTime.now().setZone(AIRPORT_TZ);
+		const { cards, rows } = this.pages[pageIndex];
 
-		const lines = this.pages[pageIndex].map((flight) => {
-			const time = DateTime.fromISO(flight.scheduled).setZone(AIRPORT_TZ);
-			const city = plainText(flight.destinationName || flight.destination || '');
-			const row = this.fillTemplate('cancellations-row', {
-				// as on the Gates page: LH1175, without the space
-				flight: flight.number.replace(' ', ''),
-				city,
-				code: flight.destinationName ? plainText(flight.destination ?? '') : '',
-				// flights after midnight show the day
-				day: time.hasSame(today, 'day') ? '' : time.toFormat('ccc'),
-				clock: ConversionHelpers.formatTime(time),
-			});
-			// the group's own: a yellow band, on every page (utils/cancel-pages.mjs)
-			row.classList.toggle('ours', isOurs(flight));
-			// its hour has passed: still cancelled, but no longer the news
-			row.classList.toggle('gone', time < today);
-			// tomorrow's: the day takes room from the city
-			row.classList.toggle('later', !time.hasSame(today, 'day'));
-			// AeroDataBox is not sure about the cancellation: the doubt takes the place of the airport code (the city says where)
-			row.querySelector(flight.uncertain ? '.code' : '.check').remove();
-			const airline = flight.number.slice(0, 2);
-			const tail = row.querySelector('.tail');
-			if (AIRLINE_TAILS.includes(airline)) tail.src = `images/airlines/${airline}.png`;
-			else tail.style.visibility = 'hidden';
-			return row;
-		});
-
-		const list = this.elem.querySelector('.cancellations-lines');
-		list.innerHTML = '';
-		list.append(...lines);
-		// a city wider than the room left to it gets a smaller font, down to 16 pt, before it is cut with an ellipsis
-		// (measured when the page has a size, and again when the font arrives: the fallback font is wider)
-		const fit = () => list.querySelectorAll('.city').forEach((city) => {
-			if (!city.clientWidth) return;
-			city.style.fontSize = '';
-			for (let size = 24; city.scrollWidth > city.clientWidth && size > 16; size -= 1) city.style.fontSize = `${size - 1}pt`;
-		});
-		fit();
-		document.fonts?.ready.then(fit);
+		const cardList = this.elem.querySelector('.cancellations-cards');
+		cardList.classList.toggle('single', cards.length === 1);
+		cardList.classList.toggle('double', cards.length > 2);
+		cardList.replaceChildren(...cards.map((flight) => flightBox(flight, today, true)));
+		const rowList = this.elem.querySelector('.cancellations-rows');
+		// read down the first column, then the second
+		rowList.style.gridTemplateRows = `repeat(${Math.ceil(rows.length / (workMode() ? 2 : 1))}, 36px)`;
+		rowList.replaceChildren(...rows.map((flight) => flightBox(flight, today, false)));
+		this.elem.querySelector('.cancellations-total').textContent = `${this.flights.length} cancelled`;
 
 		fillFooter(this.elem, [], pageIndex, this.pages.length, this.lastUpdate);
 

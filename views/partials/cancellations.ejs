@@ -1,22 +1,10 @@
 <%- include('header.ejs', {titleDual:{ top: 'Departures' , bottom: 'Cancelled' }, hasTime: true, noaaLogo: false}) %>
 	<div class="main has-scroll cancellations">
-		<div class="column-headers">
-			<div class="flight">FLIGHT</div>
-			<div class="destination">TO</div>
-			<div class="time">SCHED</div>
+		<div class="cancellations-board">
+			<div class="cancellations-cards"></div>
+			<div class="cancellations-rows"></div>
 		</div>
-		<div class="cancellations-lines">
-			<div class="cancellations-row template">
-				<img class="tail" alt="" />
-				<div class="flight"></div>
-				<div class="destination">
-					<span class="city"></span>
-					<span class="code"></span>
-					<span class="check">unconfirmed</span>
-				</div>
-				<div class="time"><span class="day"></span><span class="clock"></span></div>
-			</div>
-		</div>
+		<div class="cancellations-total"></div>
 		<%- include('footer.ejs') %>
 	</div>
 	<%- include('scroll.ejs') %>

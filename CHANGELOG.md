@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.73.0** (2026-12-28, work version W0.73.0 beta): **Cancellations** redesigned: the group's flights (LH, LX, OS) are yellow cards on every page, the others small rows (two columns in work mode), airports by their 3-letter code.
 - **1.72.2** (2026-12-28, work version W0.72.2 beta): **Overhead Ground**: a little less room inside the flight boxes, and one without a stand is as tall as the others.
 - **1.72.1** (2026-12-28, work version W0.72.1 beta): **Overhead Ground**: more room inside the flight boxes.
 - **1.72.0** (2026-12-28, work version W0.72.0 beta): **Today's Team**: Ops shifts join the check-in column most like theirs, in a green box; one column per start time, only start times shown. **Cancellations**: the group's flights (LH, LX, OS) on a yellow band that stays on every page. **Overhead Ground**: each aircraft has a box with the airline tail, flight and stand, moved off and joined by a line when there is no room.

@@ -2,20 +2,25 @@
 const GROUP = ['LH', 'LX', 'OS'];
 const isOurs = (flight) => GROUP.includes(flight.number.slice(0, 2));
 
+// lines of small rows that fit under no card, one row of cards and two rows of cards
+const LINES = [7, 4, 2];
+// cards are two across, so more than this many of the group cannot all stay (a strike)
+const MAX_CARDS = 4;
+
 // pages of even size, none longer than `size`
 const chunk = (list, size) => {
 	const per = Math.ceil(list.length / Math.ceil(list.length / size));
 	return Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, (i + 1) * per));
 };
 
-// The group's flights stay at the top of every page and the others take turns under them. With more than `rows - 2` of them
-// (a strike) they cannot all stay and still leave room: they come first and are paged like the rest
-const pages = (flights, rows = 6) => {
+// [{ cards, rows }]: the group's flights are cards that stay on every page and the others take turns in the rows under them,
+// `columns` across. With too many of the group for cards, they come first in the rows and are paged like the rest
+const pages = (flights, columns = 2) => {
 	const ours = flights.filter(isOurs);
 	const others = flights.filter((f) => !isOurs(f));
-	if (ours.length > rows - 2) return chunk([...ours, ...others], rows);
-	if (!others.length) return ours.length ? [ours] : [];
-	return chunk(others, rows - ours.length).map((page) => [...ours, ...page]);
+	if (ours.length > MAX_CARDS) return chunk([...ours, ...others], LINES[0] * columns).map((rows) => ({ cards: [], rows }));
+	if (!others.length) return ours.length ? [{ cards: ours, rows: [] }] : [];
+	return chunk(others, LINES[Math.ceil(ours.length / 2)] * columns).map((rows) => ({ cards: ours, rows }));
 };
 
 export { isOurs, pages };
