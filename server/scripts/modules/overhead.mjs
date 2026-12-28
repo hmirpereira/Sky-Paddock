@@ -346,8 +346,8 @@ class Overhead extends WeatherDisplay {
 			else if (ac.ground) where = whereOnGround(this.airport, ac);
 			const flight = flightText(ac) ?? '';
 			const tail = tailCode(ac.iataAirline, ac.callsign ?? '') ?? tailCode(ac.flight?.slice(0, 2));
-			const w = (tail ? 42 : 14) + Math.max(flight.length, where.length) * 8 + 16;
-			const spot = place({ x: p.x, y: p.y, r: isGroup(ac) ? 17 : 10 }, w, where ? 42 : 28);
+			const w = (tail ? 37 : 10) + Math.max(flight.length, where.length) * 8 + 11;
+			const spot = place({ x: p.x, y: p.y, r: isGroup(ac) ? 17 : 10 }, w, 36);
 			const kind = `${ac.parked ? ' parked' : ''}${isGroup(ac) ? ' group' : ''}`;
 			if (spot?.line) {
 				const [x1, y1, x2, y2] = spot.line.map((v) => v.toFixed(1));

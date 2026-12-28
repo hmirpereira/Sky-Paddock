@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.72.2** (2026-12-28, work version W0.72.2 beta): **Overhead Ground**: a little less room inside the flight boxes, and one without a stand is as tall as the others.
 - **1.72.1** (2026-12-28, work version W0.72.1 beta): **Overhead Ground**: more room inside the flight boxes.
 - **1.72.0** (2026-12-28, work version W0.72.0 beta): **Today's Team**: Ops shifts join the check-in column most like theirs, in a green box; one column per start time, only start times shown. **Cancellations**: the group's flights (LH, LX, OS) on a yellow band that stays on every page. **Overhead Ground**: each aircraft has a box with the airline tail, flight and stand, moved off and joined by a line when there is no room.
 - **1.71.2** (2026-12-28, work version W0.71.2 beta): the work version had stayed at W0.69.0 since 1.69.0; the version script now raises it together with the site version.
