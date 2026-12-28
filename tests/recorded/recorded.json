@@ -17,6 +17,7 @@
 		"departures": "loaded",
 		"cancellations": "loaded",
 		"birthday": "disabled",
+		"disruptions": "loaded",
 		"team-today": "loaded",
 		"merry-christmas": "disabled",
 		"flyover": "no data",

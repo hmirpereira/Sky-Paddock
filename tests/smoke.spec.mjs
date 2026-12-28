@@ -101,6 +101,10 @@ const shownScreen = (page) => page.evaluate(() => document.querySelector('.weath
 			await page.routeFromHAR(HAR, { url: SITES, notFound: 'fallback' });
 			await page.clock.install({ time: meta.time });
 		}
+		// the weather of the Disruptions airports is made up (not recorded)
+		await page.route(/^https:\/\/metar\.vatsim\.net\/(EDDF|EDDM|LSZH|LSGG)$/, (route) => route.fulfill({
+			status: 200, contentType: 'text/plain', headers: { 'Access-Control-Allow-Origin': '*' }, body: `${route.request().url().slice(-4)} 281300Z 24008KT 9999 FEW030 05/01 Q1018`,
+		}));
 		// Jolpica F1 is made up too (registered after the recording, so it wins over it) (tests/f1-fixtures.mjs), so the F1 screens do not depend on the day the sites were recorded
 		const jolpica = jolpicaResponses(meta.time);
 		await page.route('https://api.jolpi.ca/**', (route) => {
@@ -510,7 +514,7 @@ test('work mode shows only the work screens, News and the weather screens that a
 		await page.waitForTimeout(100);
 	}
 	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
-	const allowed = ['work-schedule', 'team-today', 'departures', 'cancellations', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
+	const allowed = ['work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
 		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
 	expect(['cancellations', 'departures', 'extended-forecast', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
 	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
@@ -1270,7 +1274,7 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
 		});
 		if (mode === 'work') {
-			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'flyover', 'merry-christmas', 'metar', 'overhead', 'team-today', 'work-schedule']);
+			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'disruptions', 'flyover', 'merry-christmas', 'metar', 'overhead', 'team-today', 'work-schedule']);
 		} else {
 			expect(on).toContain('hazards');
 			expect(on).toContain('plex');
@@ -1281,6 +1285,52 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 		}
 	});
 });
+
+// the Disruptions screen: made-up weather of the four airports, flights and a strike headline from the Pi
+['work', 'personal'].forEach((mode) => test(`Disruptions (${mode} mode): four airports, the strike band, nothing cut`, async ({ page }) => {
+	const reports = {
+		EDDF: '24008KT 3000 -SN BKN015 M02/M03', EDDM: '00000KT 0200 FG VV001 00/00', LSZH: '25006KT 9999 FEW030 03/01', LSGG: '23022G34KT 9999 SCT040 05/00',
+	};
+	await page.route('https://metar.vatsim.net/**', (route) => {
+		const icao = route.request().url().slice(-4);
+		route.fulfill({ status: 200, contentType: 'text/plain', body: `${icao} ${String(new Date(readMeta().time).getUTCDate()).padStart(2, '0')}${new Date(readMeta().time).toISOString().slice(11, 16).replace(':', '')}Z ${reports[icao]} Q1012` });
+	});
+	const at = new Date(readMeta().time + 3 * 3600000).toISOString();
+	const pi = piResponses(readMeta().time);
+	pi['/flights.json'] = {
+		flights: ['FRA', 'MUC', 'ZRH', 'GVA'].map((destination, i) => ({
+			number: `LH 117${i}`, destination, scheduled: at, estimated: i ? at : new Date(Date.parse(at) + 55 * 60000).toISOString(), status: 'ON TIME',
+		})),
+	};
+	pi['/taf.json'] = { destinations: {} };
+	pi['/news.json'] = { items: [], atcStrike: { title: 'Greve dos controladores aéreos em França cancela centenas de voos na Europa esta terça-feira', source: 'RTP', time: at } };
+	await openRotation(page, pi, ['disruptions'], mode === 'work' ? WORK : PERSONAL_TV);
+	const screen = page.locator('#disruptions-html');
+	await expect(screen.locator('.airport .iata')).toHaveText(['FRA', 'MUC', 'ZRH', 'GVA']);
+	await expect(screen.locator('.airport .level')).toHaveText(['Watch', 'Severe', 'Unsure', 'Watch']);
+	await expect(screen.locator('.strike')).toBeVisible();
+	await expect(screen.locator('.airport').first().locator('.next .small')).toContainText('+55 min');
+	// no line of text on another, or out of its own row (the boxes of the lines, not of the letters)
+	const clashes = await page.evaluate(() => {
+		const lines = [...document.querySelectorAll('#disruptions-html .board *')]
+			.filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
+			.map((e) => ({ text: e.textContent, box: e.getBoundingClientRect(), own: e.closest('.airport, .strike, .columns').getBoundingClientRect() }));
+		const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+		const out = lines.filter((l) => l.box.top < l.own.top - 1 || l.box.bottom > l.own.bottom + 1).map((l) => `outside: ${l.text}`);
+		const main = document.querySelector('#disruptions-html .main').getBoundingClientRect();
+		lines.filter((l) => l.box.bottom > main.bottom + 1).forEach((l) => out.push(`cut off: ${l.text}`));
+		lines.forEach((a, n) => lines.slice(n + 1).forEach((b) => { if (hit(a.box, b.box)) out.push(`${a.text} / ${b.text}`); }));
+		return out;
+	});
+	expect(clashes, 'text on text').toEqual([]);
+	const cut = await screen.locator('.airport').evaluateAll((list) => list.filter((box) => {
+		const main = box.closest('.main').getBoundingClientRect();
+		const edge = box.getBoundingClientRect();
+		return edge.bottom > main.bottom || [...box.querySelectorAll('.big, .level, .small, .iata')].some((e) => e.getBoundingClientRect().right > edge.right + 1);
+	}).length);
+	expect(cut).toBe(0);
+	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
+}));
 
 // the Merry Christmas screen: work mode, on 24 and 25 December only
 [

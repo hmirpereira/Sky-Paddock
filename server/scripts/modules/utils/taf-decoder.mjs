@@ -55,8 +55,9 @@ const decodeTaf = (raw, now = new Date()) => {
 			if (range) {
 				i += 1;
 				const from = resolve(Number(range[1]), Number(range[2]), validFrom);
+				const to = resolve(Number(range[3]), Number(range[4]), from);
 				periods.push({
-					kind, prob: probability, from, to: resolve(Number(range[3]), Number(range[4]), from), body: [],
+					kind, prob: probability, from, to, becomes: to, body: [],
 				});
 			} else {
 				periods.push({
@@ -68,19 +69,28 @@ const decodeTaf = (raw, now = new Date()) => {
 
 	// the base forecast and the changes that stay end where the next one that stays begins; the temporary ones keep their own end
 	const stays = periods.filter((period) => !['TEMPO', 'PROB'].includes(period.kind));
-	stays.forEach((period, i) => { period.to = stays[i + 1] ? stays[i + 1].from : validTo; });
+	// a gradual change (BECMG) says until when it takes: up to then the old conditions may still be there (`until`)
+	stays.forEach((period, i) => {
+		const next = stays[i + 1];
+		period.to = next ? next.from : validTo;
+		period.until = next?.kind === 'BECMG' ? next.becomes : period.to;
+	});
 	// a change that says nothing about the wind, the visibility or the clouds leaves them as they were: it takes them from the forecast in force
 	// (the base or the last change that stays); a temporary change does not become the one in force
 	let current = null;
 	periods.forEach((period) => {
+		period.raw = period.body;
 		const report = decodeMetar(`${station} 010000Z ${period.body.join(' ')}`, new Date(Date.UTC(2000, 0, 1)));
 		if (current && period.kind !== 'FM') {
 			if (report.windSpeedKt === null) Object.assign(report, { windDirection: current.windDirection, windSpeedKt: current.windSpeedKt, windGustKt: current.windGustKt });
 			if (report.visibilityMetres === null) Object.assign(report, { visibility: current.visibility, visibilityMetres: current.visibilityMetres });
 			if (!report.clouds.length) Object.assign(report, { clouds: current.clouds, cloudLayers: current.cloudLayers, cavok: current.cavok });
+			// weather that goes on is not written again; NSW says it ended, CAVOK too
+			if (!report.weather.length && !report.cavok && !period.raw.includes('NSW')) report.weather = current.weather;
 		}
 		Object.assign(period, { report, category: flightCategory(report) });
 		delete period.body;
+		delete period.raw;
 		if (!['TEMPO', 'PROB'].includes(period.kind)) current = report;
 	});
 	return {

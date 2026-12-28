@@ -1,0 +1,169 @@
+@use 'shared/_utils'as u;
+@use 'aviation-theme'as av;
+
+// Disruptions: a board with one row per airport, the strike band over it when there is one. Page px of the 310 px main area.
+// Laid out like the Gates page: column names on a dark strip, rows on alternating bands with no boxes or lines between columns, and the small
+// line right under the big one, the pair centred in its row. Two fonts: the big condensed one for what matters (airport, badge, weather, flight, strike) and, as on the Gates page, the small one for the
+// secondary lines.
+$columns: 24% 25% 25% 26%;
+$normal: #4fd07a;
+$severe: #ff6b5f;
+$quiet: #8d9bbd;
+
+.weather-display .main.disruptions {
+	&.main {
+		overflow: hidden;
+		background-color: av.$av-row-2;
+		font-family: 'Star4000 Large';
+		color: white;
+		white-space: nowrap;
+
+		.board {
+			position: absolute;
+			left: 12px;
+			width: 616px;
+			top: 4px;
+		}
+
+		// the usual 3 px shadow and colour fringe make two lines look written on top of each other
+		.board,
+		.board * {
+			@include u.text-shadow(1px, 0.5px);
+			--fringe-left: 0 0 0 transparent;
+			--fringe-right: 0 0 0 transparent;
+		}
+
+		.strike {
+			display: none;
+			height: 30px;
+			margin-bottom: 6px;
+			padding: 0 14px;
+			line-height: 30px;
+			background-color: #c62828;
+
+			b,
+			i { font-style: normal; font-weight: normal; }
+			b { float: left; font-size: 20px; }
+			i { float: right; }
+		}
+
+		&.striking .strike { display: block; }
+
+		.columns,
+		.airport {
+			display: grid;
+			grid-template-columns: $columns;
+		}
+
+		.columns {
+			height: 24px;
+			margin-bottom: 2px;
+			line-height: 24px;
+			background-color: rgba(0, 0, 0, 0.35);
+			color: av.$av-light-blue;
+
+			span { padding-left: 14px; }
+		}
+
+		.strike i,
+		.columns,
+		.small {
+			font-family: 'Star4000 Small';
+			font-size: 17px;
+		}
+
+		.airport {
+			height: 66px;
+
+			&:nth-child(odd) { background-color: rgba(255, 255, 255, 0.07); }
+		}
+
+		// the big line and the small one under it, together in the middle of the row
+		.cell {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			min-width: 0;
+			padding-left: 14px;
+			overflow: hidden;
+		}
+
+		// what is fine is quiet; white, yellow and red are for what matters
+		.big {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			font-size: 24px;
+			line-height: 28px;
+
+			&.normal { color: av.$av-light-blue; }
+			&.watch { color: av.$av-yellow; }
+			&.severe { color: $severe; }
+		}
+
+		// the weather words have 14 letters at most (utils/disruptions.mjs) to fit their column
+		.now .big,
+		.later .big { font-size: 22px; }
+
+		.next .big { color: white; }
+
+		.done .big { color: $quiet; }
+
+		.small {
+			overflow: hidden;
+			margin-top: 2px;
+			line-height: 18px;
+			color: av.$av-light-blue;
+		}
+
+		.next .small {
+			&.watch { color: av.$av-yellow; }
+			&.severe { color: $severe; }
+		}
+
+		.place {
+			.iata {
+				position: absolute;
+				left: 14px;
+				top: 13px;
+				font-size: 34px;
+				line-height: 40px;
+			}
+
+			.level {
+				position: absolute;
+				left: 84px;
+				right: 10px;
+				top: 19px;
+				text-align: center;
+				font-size: 19px;
+				line-height: 28px;
+				background-color: $normal;
+				color: av.$av-row-2;
+				text-shadow: none;
+			}
+		}
+
+		.watch .level { background-color: av.$av-yellow; }
+		.severe .level { background-color: $severe; }
+		.partial .level,
+		.done .level { background-color: $quiet; }
+
+		// with the band the rows are lower
+		&.striking {
+			.airport { height: 60px; }
+			.place .iata { top: 10px; }
+			.place .level { top: 16px; }
+		}
+	}
+}
+
+// the narrower columns of the personal mode
+body:not(.work-mode) .weather-display .main.disruptions.main {
+	.big,
+	.now .big,
+	.later .big { font-size: 17px; }
+	.small { font-size: 13px; }
+	.place .iata { font-size: 28px; }
+	.place .level { left: 66px; right: 3px; font-size: 15px; }
+}

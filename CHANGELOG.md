@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.74.0** (28/12/2026, work version W0.74.0 beta): new Disruptions screen (Aviation group, on by default in work mode): weather now and forecast for FRA, MUC, ZRH and GVA, the next flight from Porto, and a band when a French ATC strike is in the news.
 - **1.73.2** (2026-12-28, work version W0.73.2 beta): **Today's Team**: the Ops people go to the end of their column.
 - **1.73.1** (2026-12-28, work version W0.73.1 beta): fonts are taken from the device when installed there, and pictures and fonts that fail to arrive are asked for again (slow network after a restart).
 - **1.73.0** (2026-12-28, work version W0.73.0 beta): **Cancellations** redesigned: the group's flights (LH, LX, OS) are yellow cards on every page, the others small rows (two columns in work mode), airports by their 3-letter code.

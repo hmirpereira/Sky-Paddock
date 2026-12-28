@@ -104,6 +104,12 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 		.cancellations-total { left: 34px; }
 	}
 
+	// Disruptions: the whole width, inside the safe area
+	#disruptions-html .main.disruptions .board {
+		left: 34px;
+		width: 786px;
+	}
+
 	// METAR: the cards, the charts and the sentence inside the safe area
 	#metar-html .main.metar {
 		// the box of the 4:3 background (64 px of margin on each side) is not there: the background is the one of the work mode
@@ -156,6 +162,7 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 	#departures-html,
 	#birthday-html,
 	#team-today-html,
+	#disruptions-html,
 	#flyover-html,
 	#fuel-html,
 	#merry-christmas-html,
