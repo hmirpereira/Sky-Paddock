@@ -4,7 +4,7 @@
 
 @font-face {
 	font-family: "Star4000";
-	src: url('/fonts/Star4000.woff') format('woff');
+	src: local('STAR 4'), url('/fonts/Star4000.woff') format('woff');
 }
 
 body {
@@ -246,37 +246,37 @@ body {
 
 @font-face {
 	font-family: "Star4000";
-	src: url('/fonts/Star4000.woff') format('woff');
+	src: local('STAR 4'), url('/fonts/Star4000.woff') format('woff');
 }
 
 @font-face {
 	font-family: "Star 4 Radar";
-	src: url('/fonts/Star 4 Radar.woff') format('woff');
+	src: local('Star 4 Radar'), url('/fonts/Star 4 Radar.woff') format('woff');
 }
 
 @font-face {
 	font-family: 'Star4000 Extended';
-	src: url('/fonts/Star4000 Extended.woff') format('woff');
+	src: local('STAR 4 Extended'), url('/fonts/Star4000 Extended.woff') format('woff');
 }
 
 @font-face {
 	font-family: 'Star4000LCN';
-	src: url('/fonts/Star4000LCN.woff') format('woff');
+	src: local('STAR 4 Large Compressed Numbers'), url('/fonts/Star4000LCN.woff') format('woff');
 }
 
 @font-face {
 	font-family: 'Star4000 Large Compressed';
-	src: url('/fonts/Star4000 Large Compressed.woff') format('woff');
+	src: local('STAR 4 Large Compressed'), url('/fonts/Star4000 Large Compressed.woff') format('woff');
 }
 
 @font-face {
 	font-family: 'Star4000 Large';
-	src: url('/fonts/Star4000 Large.woff2') format('woff2');
+	src: local('4000 Tall'), url('/fonts/Star4000 Large.woff2') format('woff2');
 }
 
 @font-face {
 	font-family: 'Star4000 Small';
-	src: url('/fonts/Star4000 Small.woff') format('woff');
+	src: local('STAR 4 Small'), url('/fonts/Star4000 Small.woff') format('woff');
 }
 
 #display {

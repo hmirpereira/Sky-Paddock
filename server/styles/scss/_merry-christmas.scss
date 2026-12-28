@@ -5,7 +5,7 @@
 // Berkshire Swash (Astigmatic, SIL Open Font License: fonts/BerkshireSwash-OFL.txt), for "Feliz Natal" only
 @font-face {
 	font-family: 'Berkshire Swash';
-	src: url('/fonts/BerkshireSwash-Regular.ttf') format('truetype');
+	src: local('Berkshire Swash Regular'), url('/fonts/BerkshireSwash-Regular.ttf') format('truetype');
 }
 
 // Merry Christmas (work mode only, 24 and 25 December): the tree at the left and the wish at the right.

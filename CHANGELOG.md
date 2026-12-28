@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.73.1** (2026-12-28, work version W0.73.1 beta): fonts are taken from the device when installed there, and pictures and fonts that fail to arrive are asked for again (slow network after a restart).
 - **1.73.0** (2026-12-28, work version W0.73.0 beta): **Cancellations** redesigned: the group's flights (LH, LX, OS) are yellow cards on every page, the others small rows (two columns in work mode), airports by their 3-letter code.
 - **1.72.2** (2026-12-28, work version W0.72.2 beta): **Overhead Ground**: a little less room inside the flight boxes, and one without a stand is as tall as the others.
 - **1.72.1** (2026-12-28, work version W0.72.1 beta): **Overhead Ground**: more room inside the flight boxes.
