@@ -16,6 +16,7 @@ import { KM_PER_NM } from './utils/units.mjs';
 import { airportPoint, loadAirportCity } from './utils/local-place.mjs';
 import { workMode } from './utils/work-mode.mjs';
 import { tailCode } from './utils/airline-tails.mjs';
+import { placer } from './utils/label-place.mjs';
 
 const SERVICE_URL = 'http://127.0.0.1:8095/overhead.json';
 // everything on screen is metric; ADS-B gives feet and knots
@@ -324,29 +325,38 @@ class Overhead extends WeatherDisplay {
 			return true;
 		};
 
-		// aircraft: arrow in the direction it points; flight number, and under it the stand or taxiway it is on
-		const LABEL_W = 70;
-		// the group's aircraft first, so their labels get the free spots
+		// aircraft: arrow in the direction it points, and a box with the airline tail, the flight number and the stand or taxiway.
+		// Every box is shown: one that finds no room beside its aircraft goes further off, joined by a line (utils/label-place.mjs)
+		taken.push([edge + (workMode() ? 4 : 14), 10, 30, 50], [planWidth() - edge - 250, PLAN_H - 18, 250, 18]);
+		// the group's aircraft first, so their boxes get the nearest places
 		const onAirport = [...this.onAirport].sort((a, b) => isGroup(b) - isGroup(a));
-		// every arrow is kept clear first, so no label covers another aircraft (the group's have a ring around them)
+		// every arrow is kept clear first, so no box covers an aircraft (the group's have a ring around them)
 		onAirport.forEach((ac) => {
 			const p = project(ac.lat, ac.lon);
 			taken.push(isGroup(ac) ? [p.x - 17, p.y - 17, 34, 34] : [p.x - 8, p.y - 10, 16, 20]);
 		});
+		const place = placer({
+			left: edge, right: planWidth() - edge, top: 0, bottom: PLAN_H,
+		}, taken);
+		const leaders = [];
 		const targets = onAirport.map((ac) => {
 			const p = project(ac.lat, ac.lon);
-			const gap = isGroup(ac) ? 18 : 9;
 			let where = '';
 			if (ac.parked) where = ac.stand ?? '';
 			else if (ac.ground) where = whereOnGround(this.airport, ac);
-			const h = where ? 30 : 16;
-			const spot = [[gap, -8], [-gap - LABEL_W, -8], [gap, -h], [-gap - LABEL_W, -h], [gap, 2], [-gap - LABEL_W, 2]]
-				.map(([dx, dy]) => [p.x + dx, p.y + dy]).find(([x, y]) => free(x, y, LABEL_W, h));
-			if (spot) taken.push([...spot, LABEL_W, h]);
-			const side = spot && spot[0] < p.x ? 'left' : 'right';
-			const label = spot ? `<div class="label ${side}" style="left:${spot[0] - p.x}px; top:${spot[1] - p.y}px">`
-				+ `${escapeHtml(flightText(ac))}${where ? `<div class="where">${escapeHtml(where)}</div>` : ''}</div>` : '';
-			return `<div class="target${ac.ground ? '' : ' moving'}${ac.parked ? ' parked' : ''}${ac.scheduled ? ' scheduled' : ''}${isGroup(ac) ? ' group' : ''}" style="left:${p.x}px; top:${p.y}px">
+			const flight = flightText(ac) ?? '';
+			const tail = tailCode(ac.iataAirline, ac.callsign ?? '') ?? tailCode(ac.flight?.slice(0, 2));
+			const w = (tail ? 32 : 8) + Math.max(flight.length, where.length) * 8 + 8;
+			const spot = place({ x: p.x, y: p.y, r: isGroup(ac) ? 17 : 10 }, w, where ? 32 : 20);
+			const kind = `${ac.parked ? ' parked' : ''}${isGroup(ac) ? ' group' : ''}`;
+			if (spot?.line) {
+				const [x1, y1, x2, y2] = spot.line.map((v) => v.toFixed(1));
+				leaders.push(`<line class="leader${kind}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+			}
+			const label = spot ? `<div class="label${tail ? '' : ' plain'}" style="left:${spot.box[0] - p.x}px; top:${spot.box[1] - p.y}px; width:${w}px; height:${spot.box[3]}px">`
+				+ `${tail ? `<img class="tail" src="images/airlines/${tail}.png" alt="">` : ''}<div class="flight">${escapeHtml(flight)}</div>`
+				+ `${where ? `<div class="where">${escapeHtml(where)}</div>` : ''}</div>` : '';
+			return `<div class="target${ac.ground ? '' : ' moving'}${ac.scheduled ? ' scheduled' : ''}${kind}" style="left:${p.x}px; top:${p.y}px">
 				<div class="plane${isLufthansa(ac) ? ' lh' : ''}" style="transform: rotate(${(Number(ac.track) || 0) + turn}deg)"></div>${label}</div>`;
 		});
 
@@ -368,7 +378,7 @@ class Overhead extends WeatherDisplay {
 				marks.push(`<div class="stand-ref" style="left:${spot[0]}px; top:${spot[1]}px">${escapeHtml(ref)}</div>`);
 			}
 		});
-		page.querySelector('.plan-targets').innerHTML = marks.join('') + targets.join('');
+		page.querySelector('.plan-targets').innerHTML = `${marks.join('')}<svg class="leaders" viewBox="0 0 ${planWidth()} ${PLAN_H}">${leaders.join('')}</svg>${targets.join('')}`;
 		page.querySelector('.north .arrow').style.transform = `rotate(${turn}deg)`;
 	}
 

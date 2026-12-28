@@ -458,6 +458,7 @@
 
 			.target {
 				position: absolute;
+				z-index: 2;
 
 				.plane {
 					position: absolute;
@@ -499,25 +500,43 @@
 					}
 				}
 
+				// the box: airline tail, flight number, stand or taxiway (placed by utils/label-place.mjs)
 				.label {
 					position: absolute;
-					top: -8px;
-					left: 9px;
-					width: 70px;
+					box-sizing: border-box;
+					border: 1px solid #8fa6cc;
+					background: rgba(1, 6, 24, 0.88);
 					font-size: 11pt;
-					line-height: 16px;
+					line-height: 15px;
 					white-space: nowrap;
+					overflow: hidden;
+
+					.tail {
+						position: absolute;
+						left: 3px;
+						top: 50%;
+						width: 24px;
+						height: 17px;
+						margin-top: -8px;
+						object-fit: contain;
+						filter: url(#tail-outline); // a thin white outline (index.ejs)
+					}
+
+					.flight,
+					.where {
+						margin-left: 30px;
+					}
+
+					.flight { margin-top: 1px; }
 
 					.where {
 						font-size: 10pt;
-						line-height: 14px;
+						line-height: 13px;
 						color: av.$av-yellow;
 					}
 
-					&.left {
-						left: -79px;
-						text-align: right;
-					}
+					&.plain .flight,
+					&.plain .where { margin-left: 5px; }
 				}
 
 				// the other aircraft step back a little, so the group's stand out
@@ -534,7 +553,7 @@
 				// the group's aircraft: bigger, on a dark disc with an orange ring, the label on a dark box
 				// (transponder off: the ring dashed, the plane and the text grey)
 				&.group {
-					z-index: 2;
+					z-index: 3;
 
 					&::before {
 						content: '';
@@ -562,9 +581,7 @@
 					}
 
 					.label {
-						box-sizing: border-box;
-						padding: 0 3px;
-						background: rgba(0, 0, 0, 0.7);
+						border: 2px solid av.$av-yellow;
 						color: av.$av-yellow;
 
 						.where {
@@ -585,11 +602,31 @@
 							background-color: #8a93a6;
 						}
 
+						.label {
+							border-style: dashed;
+						}
+
 						.label,
 						.label .where {
 							color: #b8c4d9;
 						}
 					}
+				}
+			}
+
+			// the line from an aircraft to its box, when the box could not sit beside it
+			.leaders {
+				position: absolute;
+				left: 0;
+				top: 0;
+				z-index: 1;
+
+				.leader {
+					stroke: #c8d4f0;
+					stroke-width: 1.5;
+
+					&.group { stroke: av.$av-yellow; }
+					&.parked { stroke-dasharray: 4 3; }
 				}
 			}
 

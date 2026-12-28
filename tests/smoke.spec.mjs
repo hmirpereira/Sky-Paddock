@@ -681,6 +681,51 @@ test('Overhead Ground: a flight put on its stand by the schedule is drawn dimmer
 	expect(await page.locator('#overhead-html .group-list .row').allTextContents()).toEqual(expect.arrayContaining([expect.stringContaining('LH1785')]));
 });
 
+// a full apron: every aircraft has its box, none over another or over an aircraft, the far ones joined by a line
+['work', 'normal'].forEach((mode) => test(`Overhead Ground (${mode} mode): aircraft side by side, no box covers another`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const pi = piResponses(readMeta().time);
+	const data = pi['/overhead.json'];
+	const stands = data.airport.stands.slice(0, 3);
+	const near = ['DLH1AB', 'CLH2CD', 'SWR3EF', 'AUA4GH', 'TAP5IJ', 'RYR6KL', 'EZY7MN', 'VLG8OP', 'BAW9QR'].map((callsign, i) => ({
+		callsign,
+		flight: `${['LH', 'LH', 'LX', 'OS', 'TP', 'FR', 'U2', 'VY', 'BA'][i]}${1000 + i}`,
+		ground: true,
+		gs: 0,
+		track: 90,
+		lat: stands[i % stands.length][1] + Math.floor(i / 3) * 0.0003,
+		lon: stands[i % stands.length][2] + (i % 2) * 0.0003,
+	}));
+	data.aircraft = [...data.aircraft, ...near];
+	await openRotation(page, pi, ['overhead'], mode === 'work' ? WORK : PERSONAL_TV);
+	for (let steps = 0; steps < 12; steps += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		if ((await page.locator('#overhead-html .header .title.dual .bottom').textContent()).includes('Ground')) break;
+		// eslint-disable-next-line no-await-in-loop
+		await page.evaluate(() => document.querySelector('#NavigateNext').click());
+		// eslint-disable-next-line no-await-in-loop
+		await page.waitForTimeout(200);
+	}
+	const found = await page.evaluate(() => {
+		const plan = document.querySelector('#overhead-html .overhead-page.ground');
+		const boxes = [...plan.querySelectorAll('.target .label')].map((e) => e.getBoundingClientRect());
+		const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+		const list = plan.querySelector('.group-list').getBoundingClientRect();
+		return {
+			boxes: boxes.length,
+			targets: plan.querySelectorAll('.target').length,
+			over: boxes.filter((a, i) => boxes.some((b, j) => i !== j && hit(a, b)) || (list.width && hit(a, list))).length,
+			lines: plan.querySelectorAll('.leader').length > 0,
+			cut: [...plan.querySelectorAll('.label > div')].filter((e) => e.scrollWidth > e.clientWidth).length,
+		};
+	});
+	expect(found).toEqual({
+		boxes: found.targets, targets: found.targets, over: 0, lines: true, cut: 0,
+	});
+	expect(found.targets).toBeGreaterThanOrEqual(9);
+	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-ground-${mode}.png` });
+}));
+
 test('the star of a gate is drawn on the Gates page outside work mode', async ({ page, record }) => {
 	test.skip(record, 'it does not ask the sites');
 	test.setTimeout(120_000);
@@ -985,7 +1030,11 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	const long = [['10:00', '16:00', 'Guilherme'], ['12:00', '20:00', 'B. Quental'], ['12:15', '20:15', 'Conceicao']].map(([start, end, name]) => ({
 		name, code: 'CN8', start, end, own: null, spv: true,
 	}));
-	pi['/schedule.json'].days[0].team = [...usual, ...crowd, ...long];
+	// Ops with other hours than the check-in column they join
+	const ops = {
+		name: 'Valdemar', code: 'OM8', start: '04:30', end: '12:30', own: null, spv: false,
+	};
+	pi['/schedule.json'].days[0].team = [...usual, ...crowd, ...long, ops];
 	await openRotation(page, pi, ['team-today'], mode === 'work' ? WORK : PERSONAL_TV);
 	expect(await shownScreen(page)).toBe('team-today');
 	const shown = await page.evaluate(() => {
@@ -996,8 +1045,10 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 			heads: [...screen.querySelectorAll('.head .start')].map((e) => e.textContent),
 			people: screen.querySelectorAll('.person').length,
 			total: screen.querySelector('.in').textContent,
-			own: screen.querySelector('.person.own i').textContent,
+			own: screen.querySelector('.person.own:not(.ops) i').textContent,
+			ops: [...screen.querySelectorAll('.person.ops')].map((e) => e.textContent).sort(),
 			spv: screen.querySelector('.person.spv span').textContent,
+			key: [...screen.querySelectorAll('.team-summary > span')].filter((e) => e.offsetParent && e.getBoundingClientRect().right <= main.right && e.getBoundingClientRect().left >= main.left).length,
 			// every column as wide as the others (the split one twice)
 			widths: (() => { const all = [...screen.querySelectorAll('.team-column')].map((e) => e.getBoundingClientRect().width / (e.classList.contains('crowded') ? 2 : 1)); return Math.max(...all) - Math.min(...all) < 4; })(),
 			sizes: new Set([...screen.querySelectorAll('.people:not(.split)')].map((e) => e.style.fontSize)).size,
@@ -1010,7 +1061,7 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 		};
 	});
 	expect(shown).toEqual({
-		heads: ['CM8/OM8', 'CV8', 'CV8', 'CN8', 'CV8', 'CV8', 'CN8', 'CN8'], people: 30, total: '30', own: '9-17h', spv: 'Baltasar', widths: true, sizes: 1, wideHeads: 0, cut: 0,
+		key: 5, ops: ['Extra 0', 'Valdemar4:30'], heads: ['CM8', 'CV8', 'CV8', 'CN8', 'CV8', 'CN8', 'CN8'], people: 31, total: '31', own: '9h', spv: 'Baltasar', widths: true, sizes: 1, wideHeads: 0, cut: 0,
 	});
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
 }));
@@ -1058,8 +1109,9 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	await openRotation(page, pi, ['cancellations'], mode === 'work' ? WORK : PERSONAL_TV);
 	const rows = page.locator('#cancellations-html .cancellations-row:not(.template)');
 	await expect(rows).toHaveCount(6);
-	await expect(rows.first().locator('.flight')).toHaveText('UA145');
-	await expect(rows.first().locator('.city')).toHaveText('Newark');
+	// the group's two on top, highlighted, then the others by time
+	await expect(rows.locator('.flight')).toHaveText(['LH1179', 'LX2067', 'UA145', 'FR5047', 'EC9044', 'TP1934']);
+	await expect(page.locator('#cancellations-html .cancellations-row.ours')).toHaveCount(2);
 	await expect(rows.locator('.check')).toHaveCount(2);
 	await expect(page.locator('#cancellations-html .cancellations-row.gone')).toHaveCount(1);
 	const cut = await rows.evaluateAll((list) => list.filter((row) => {

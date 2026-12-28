@@ -28,12 +28,26 @@ test('who is on now counts their own hours', () => {
 	assert.equal(onNow(team, at(17, 15)), 1);
 });
 
-test('own hours label', () => {
-	assert.equal(ownLabel(['09:00', '17:00']), '9-17h');
-	assert.equal(ownLabel(['08:30', '16:30']), '8:30-16:30');
-});
-
 test('in a column the supervisor first, then A to Z', () => {
 	const team = [person('Rui', '03:30', '11:30'), person('Eva', '03:30', '11:30'), { ...person('Tom', '03:30', '11:30'), spv: true }];
 	assert.deepEqual(columns(team, 0)[0].people.map((p) => p.name), ['Tom', 'Eva', 'Rui']);
+});
+
+test('somebody from Ops joins the check-in column most like their shift', () => {
+	const p = (name, code, start, end) => ({ ...person(name, start, end), code });
+	const team = [p('A', 'CM8', '03:30', '11:30'), p('B', 'CM8', '04:00', '12:00'), p('C', 'CV6', '08:00', '14:00'),
+		p('D', 'OM8', '04:30', '12:30'), p('E', 'OM8', '04:00', '12:00'), p('F', 'ON8', '12:15', '20:15')];
+	const list = columns(team, 0);
+	const find = (name) => list.flatMap((c) => c.people.map((x) => ({ ...x, column: c.start, codes: c.codes }))).find((x) => x.name === name);
+	assert.deepEqual([find('D').column, find('D').own, find('D').ops, find('D').codes], ['04:00', ['04:30', '12:30'], true, ['CM8']]);
+	assert.equal(find('E').own, null);
+	// no check-in shift of that kind today: a column of their own, still marked
+	assert.deepEqual([find('F').column, find('F').ops, find('F').codes], ['12:15', true, ['ON8']]);
+});
+
+test('one column per start time, done when the last of them ends; only the start is told', () => {
+	const team = [person('A', '11:00', '17:00'), person('B', '11:00', '19:00'), person('C', '11:00', '19:00', ['11:00', '15:00'])];
+	const [column, ...others] = columns(team, at(18));
+	assert.deepEqual([others.length, column.end, column.state, column.people.map((p) => p.own ?? null)], [0, '19:00', 'now', [null, null, null]]);
+	assert.deepEqual([ownLabel(['09:00', '17:00']), ownLabel(['09:30', '17:30'])], ['9h', '9:30']);
 });

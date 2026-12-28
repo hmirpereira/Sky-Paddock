@@ -1,5 +1,6 @@
-// Today's Team (work mode only): everybody on the team roster today, one column per shift with its hours; the column of who is working now is
-// bright, a finished one grey. A name on orange is a supervisor; a light blue box holds somebody's own hours ("CV8-9H": 9 to 17).
+// Today's Team (work mode only): everybody on the team roster today, one column per start time; the column of who is working now is
+// bright, a finished one grey. A name on orange is a supervisor; a light blue box holds somebody's own start time ("CV8-9H": starts at 9); a green box is somebody
+// from Ops, shown with the check-in shift most like theirs.
 // The names and hours come from the skypaddock-hub service on the Raspberry Pi (/schedule.json, day.team); the site has no names in it.
 // Anywhere else, in the other mode, or on a day without a team, the screen is skipped.
 import { DateTime } from 'luxon';
@@ -84,28 +85,24 @@ class TeamToday extends WeatherDisplay {
 		const rows = (column) => (lines(column) > 10 ? Math.ceil(lines(column) / 2) + (column.people.some((p) => p.own) ? 1 : 0) : lines(column));
 		const height = Math.min(36, Math.floor(220 / Math.max(1, ...list.map(rows))));
 		const container = this.elem.querySelector('.team-columns');
-		// from 7 columns the hours of the headings get smaller: on the normal page they would touch each other
+		// from 7 columns the headings get smaller: on the normal page they would touch each other
 		container.classList.toggle('many', list.reduce((n, column) => n + (lines(column) > 10 ? 2 : 1), 0) > 6);
 		container.replaceChildren(...list.map((column) => {
 			// a crowded shift gets the width of two columns, for its two columns of names
 			const crowded = lines(column) > 10;
 			const box = el('div', `team-column ${column.state}${crowded ? ' crowded' : ''}`);
 			const head = el('div', 'head');
-			// the shift code big and the hours small; a Pi that sends no codes yet shows the hours as before
-			const { codes, start, end } = column;
-			const hours = start ? `${start}-${end}` : 'no hours';
+			// the shift code big and the start time small; a Pi that sends no codes yet shows the start alone
+			const { codes, start } = column;
 			if (codes.length) {
-				const small = el('div', 'end');
-				// two spans: on the normal page with many columns they go one above the other (_team-today.scss)
-				if (start) small.append(el('span', '', start), el('span', '', end));
-				else small.textContent = hours;
-				head.append(el('div', `start${codes.length > 1 ? ' two' : ''}`, codes.join('/')), small);
-			} else head.append(el('div', 'start', start ?? '--:--'), el('div', 'end', end ? `to ${end}` : hours));
+				const many = ['', ' two', ' three'][Math.min(codes.length, 3) - 1];
+				head.append(el('div', `start${many}`, codes.join('/')), el('div', 'time', start ?? 'no hours'));
+			} else head.append(el('div', 'start', start ?? '--:--'));
 			const people = el('div', `people${crowded ? ' split' : ''}`);
 			people.style.lineHeight = `${height}px`;
 			people.style.fontSize = `${Math.min(26, height - 4)}px`;
 			people.append(...column.people.map((p) => {
-				const person = el('div', `person${p.own ? ' own' : ''}${p.spv ? ' spv' : ''}`);
+				const person = el('div', `person${p.own ? ' own' : ''}${p.spv ? ' spv' : ''}${p.ops ? ' ops' : ''}`);
 				person.append(el('span', '', plainText(this.shortNames[p.name] ?? p.name)));
 				if (p.own) person.append(el('i', '', ownLabel(p.own)));
 				return person;

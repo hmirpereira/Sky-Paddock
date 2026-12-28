@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.72.0** (2026-12-28, work version W0.72.0 beta): **Today's Team**: Ops shifts join the check-in column most like theirs, in a green box; one column per start time, only start times shown. **Cancellations**: the group's flights (LH, LX, OS) on a yellow band that stays on every page. **Overhead Ground**: each aircraft has a box with the airline tail, flight and stand, moved off and joined by a line when there is no room.
 - **1.71.2** (2026-12-28, work version W0.71.2 beta): the work version had stayed at W0.69.0 since 1.69.0; the version script now raises it together with the site version.
 - **1.71.1** (2026-12-27, work version W0.71.1 beta): **Today's Team**: every column the same width (a shift of more than 10 lines takes exactly two), and the title is just Today's Team or Tomorrow's Team, without "Work".
 - **1.71.0** (2026-12-27, work version W0.71.0 beta): **Cancellations** redesigned: the city with its airport code, the flight without the space, alternate rows, flights whose time has passed dimmed, `unconfirmed` (a `?` in the personal mode) for a doubtful one, the day in white when not today's, and the time of the last update.

@@ -13,10 +13,10 @@ import ConversionHelpers from './utils/conversionHelpers.mjs';
 import fillFooter from './utils/footer.mjs';
 import { plainText } from './utils/text.mjs';
 import AIRLINE_TAILS from './utils/airline-tails.mjs';
+import { isOurs, pages } from './utils/cancel-pages.mjs';
 
 const SERVICE_URL = 'http://127.0.0.1:8095/cancelled.json';
 const AIRPORT_TZ = 'Europe/Lisbon';
-const ROWS_PER_PAGE = 6;
 
 class Cancellations extends WeatherDisplay {
 	constructor(elemId, defaultActive) {
@@ -55,10 +55,7 @@ class Cancellations extends WeatherDisplay {
 
 		this.lastUpdate = response.lastUpdate ? DateTime.fromISO(response.lastUpdate).setZone(AIRPORT_TZ) : null;
 
-		this.pages = [];
-		const pageCount = Math.ceil(this.flights.length / ROWS_PER_PAGE);
-		const perPage = Math.ceil(this.flights.length / pageCount);
-		for (let i = 0; i < this.flights.length; i += perPage) this.pages.push(this.flights.slice(i, i + perPage));
+		this.pages = pages(this.flights);
 		this.timing.totalScreens = this.pages.length;
 
 		this.calcNavTiming();
@@ -84,6 +81,8 @@ class Cancellations extends WeatherDisplay {
 				day: time.hasSame(today, 'day') ? '' : time.toFormat('ccc'),
 				clock: ConversionHelpers.formatTime(time),
 			});
+			// the group's own: a yellow band, on every page (utils/cancel-pages.mjs)
+			row.classList.toggle('ours', isOurs(flight));
 			// its hour has passed: still cancelled, but no longer the news
 			row.classList.toggle('gone', time < today);
 			// tomorrow's: the day takes room from the city

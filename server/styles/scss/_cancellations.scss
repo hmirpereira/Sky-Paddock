@@ -64,10 +64,7 @@
 					filter: url(#tail-outline); // a thin white outline (index.ejs)
 				}
 
-				.flight {
-					left: 60px;
-					color: av.$av-yellow;
-				}
+				.flight { left: 60px; }
 
 				// the city, its code and the doubt, on one line up to the time; a long name is cut so it never reaches it
 				.destination {
@@ -113,6 +110,21 @@
 
 				// every other row on the lighter band, as on the Departures screen
 				&:nth-child(even) { background-color: rgba(av.$av-row-1, 0.85); }
+
+				// the group's flights: a solid yellow band with dark letters, seen from across the room
+				&.ours {
+					background-color: av.$av-yellow;
+					box-shadow: inset 0 -2px 0 av.$av-row-2;
+					color: av.$av-row-2;
+					text-shadow: none;
+
+					.flight,
+					.destination .code,
+					.destination .check,
+					.time .day { color: av.$av-row-2; }
+
+					.time { color: #a00000; }
+				}
 
 				&.gone >* { opacity: 0.65; }
 			}
