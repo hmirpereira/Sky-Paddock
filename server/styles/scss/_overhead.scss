@@ -513,7 +513,7 @@
 
 					.tail {
 						position: absolute;
-						left: 3px;
+						left: 9px;
 						top: 50%;
 						width: 24px;
 						height: 17px;
@@ -524,19 +524,20 @@
 
 					.flight,
 					.where {
-						margin-left: 30px;
+						margin-left: 42px;
 					}
 
-					.flight { margin-top: 1px; }
+					// air around the text: the box is 42 px high with a stand, 28 without
+					.flight { margin-top: 5px; }
 
 					.where {
 						font-size: 10pt;
-						line-height: 13px;
+						line-height: 15px;
 						color: av.$av-yellow;
 					}
 
 					&.plain .flight,
-					&.plain .where { margin-left: 5px; }
+					&.plain .where { margin-left: 11px; }
 				}
 
 				// the other aircraft step back a little, so the group's stand out
