@@ -51,3 +51,10 @@ test('one column per start time, done when the last of them ends; only the start
 	assert.deepEqual([others.length, column.end, column.state, column.people.map((p) => p.own ?? null)], [0, '19:00', 'now', [null, null, null]]);
 	assert.deepEqual([ownLabel(['09:00', '17:00']), ownLabel(['09:30', '17:30'])], ['9h', '9:30']);
 });
+
+test('the Ops people go to the end of their column', () => {
+	const team = [person('A', '04:00', '12:00'), { ...person('B', '04:00', '12:00'), code: 'OM8' }, person('C', '04:00', '12:00')];
+	team[0].code = 'CM8';
+	team[2].code = 'CM8';
+	assert.deepEqual(columns(team, 0)[0].people.map((p) => p.name), ['A', 'C', 'B']);
+});

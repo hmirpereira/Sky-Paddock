@@ -28,7 +28,7 @@ const withOps = (team) => {
 };
 
 // one column per start time (only the start is shown), in the order of the day (those without hours last); in a column the
-// supervisors first, then A to Z (to find a name). The column is done when the last of its shifts has ended
+// supervisors first, then A to Z (to find a name), the Ops people always last. The column is done when the last of its shifts has ended
 const columns = (team, now) => {
 	const found = new Map();
 	withOps(team).forEach((person) => {
@@ -47,7 +47,7 @@ const columns = (team, now) => {
 				...column,
 				end,
 				codes: [...new Set(column.people.map((p) => p.code).filter(Boolean))].sort(),
-				people: [...column.people].sort((a, b) => b.spv - a.spv || a.name.localeCompare(b.name)),
+				people: [...column.people].sort((a, b) => !!a.ops - !!b.ops || b.spv - a.spv || a.name.localeCompare(b.name)),
 				state: state(column.start, end, now),
 			};
 		});
