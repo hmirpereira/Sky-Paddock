@@ -296,6 +296,27 @@
 					z-index: 2;
 				}
 
+				// a point of the charts: a small mark and its name
+				.targets>.fix {
+					z-index: 1;
+					padding-left: 6px;
+					transform: translate(0, -50%);
+					font-family: 'Star4000 Small';
+					font-size: 10pt;
+					color: av.$av-light-blue;
+
+					&::before {
+						content: '';
+						position: absolute;
+						left: -3px;
+						top: 50%;
+						margin-top: -3px;
+						border-left: 3px solid transparent;
+						border-right: 3px solid transparent;
+						border-bottom: 6px solid av.$av-light-blue;
+					}
+				}
+
 				.airport {
 					transform: translate(8px, -50%);
 
@@ -390,9 +411,10 @@
 					&.closest { box-shadow: inset 4px 0 0 av.$av-yellow; }
 					&.closest .number { color: av.$av-yellow; }
 
-					>div { top: 4px; }
+					>div { top: 6px; }
 
-					.big { font-size: 15pt; line-height: 25px; }
+					// room above the capitals: with 25px the cell cut the top of the Star4000 Large letters
+					.big { font-size: 15pt; line-height: 29px; }
 
 					.small {
 						overflow: hidden;
@@ -400,10 +422,14 @@
 						font-family: 'Star4000 Small';
 						font-size: 12pt;
 						line-height: 17px;
+						margin-top: -6px;
 						color: av.$av-light-blue;
 					}
 
-					>.dist { top: 10px; font-size: 17pt; line-height: 32px; }
+					// no route: the line under it stands alone, in the middle of the row
+					.big:empty+.small { margin-top: 10px; }
+
+					>.dist { top: 12px; font-size: 17pt; line-height: 32px; }
 				}
 
 				.tail { display: none; }

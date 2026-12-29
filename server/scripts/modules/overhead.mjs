@@ -15,6 +15,7 @@ import { plainText } from './utils/text.mjs';
 import { KM_PER_NM } from './utils/units.mjs';
 import { airportPoint, loadAirportCity } from './utils/local-place.mjs';
 import { workMode } from './utils/work-mode.mjs';
+import runwayPhase from './utils/runway-phase.mjs';
 import { tailCode } from './utils/airline-tails.mjs';
 import { placer } from './utils/label-place.mjs';
 
@@ -521,6 +522,23 @@ class Overhead extends WeatherDisplay {
 			const p = place(ac.lat, ac.lon);
 			taken.push([p.x - 9, p.y - 11, 18, 22]);
 		});
+		// the names of the points of the charts (where the holds are and where the arrival routes meet), where there is room
+		const fixes = Object.values(this.airport?.approaches ?? {}).flatMap(({ holds = [], routes = [] }) => [
+			...holds.map((hold) => [hold.fix, hold.lat, hold.lon]),
+			...routes.map((route) => route[route.length - 1]),
+		]);
+		new Map(fixes.map(([name, lat, lon]) => [name, place(lat, lon)])).forEach((p, name) => {
+			const [x, y, w, h] = [p.x + 5, p.y - 7, name.length * 9 + 4, 14];
+			if (Math.hypot(x + w - RADAR_RADIUS, y + h / 2 - RADAR_RADIUS) > RADAR_RADIUS - 4) return;
+			if (taken.some(([tx, ty, tw, th]) => x < tx + tw && tx < x + w && y < ty + th && ty < y + h)) return;
+			taken.push([x, y, w, h]);
+			const fix = document.createElement('div');
+			fix.className = 'fix';
+			fix.style.left = `${p.x}px`;
+			fix.style.top = `${p.y}px`;
+			fix.textContent = name;
+			scope.append(fix);
+		});
 		// each box a little off its aircraft, joined by a line (utils/label-place.mjs); the closest first, so it gets the nearest place
 		const labelPlace = placer({
 			left: 2, right: 2 * RADAR_RADIUS - 2, top: 2, bottom: 2 * RADAR_RADIUS - 2,
@@ -564,7 +582,7 @@ class Overhead extends WeatherDisplay {
 				number: flightText(ac),
 				type: [ac.type, airline].filter(Boolean).join(' '),
 				route: routeText(ac),
-				city: cityText(ac, here),
+				city: runwayPhase(this.airport?.map?.runways?.[0], ac) || cityText(ac, here),
 				value: shortAltitude(ac),
 				speed: Number.isFinite(ac.gs) ? `${Math.round(ac.gs * KM_PER_NM)} km/h` : '',
 				dist: `${ac.dist.toFixed(0)}`,

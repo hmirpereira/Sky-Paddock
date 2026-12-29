@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.76.0** (2026-12-29, work version 0.76.0 beta): Overhead radar with the approach and arrival routes of both runways and the names of their points, *Final*/*Departing* in the list, list text no longer cut at the top and centred in its rows; new design rule for lines and subtitles.
 - **1.75.0** (2026-12-29, work version W0.75.0 beta): new work mode screen **Happy New Year**, on by default there: on 31 December a countdown on split flaps with a plane flying from one year to the next, from midnight and on 1 January "Feliz Ano Novo" with fireworks.
 - **1.74.1** (2026-12-29, work version W0.74.1 beta): new Overhead radar (bigger scope with north and distances, labels joined to their aircraft, list like the Gates page with tail, route, city, altitude, speed and distance); runways and approaches drawn in the right place; every aircraft box on the airport plan is joined by a line.
 - **1.74.0** (28/12/2026, work version W0.74.0 beta): new Disruptions screen (Aviation group, on by default in work mode): weather now and forecast for FRA, MUC, ZRH and GVA, the next flight from Porto, and a band when a French ATC strike is in the news.
