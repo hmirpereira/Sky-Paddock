@@ -1,6 +1,7 @@
-// Overhead Ground: where the box of each aircraft goes so that none covers another; far from its aircraft when the near places
-// are taken, and then joined to it by a line (no DOM here: tests/unit/label-place.test.mjs). Boxes are [x, y, width, height]
-const DISTANCES = [0, 10, 24, 42, 64, 92, 126, 168, 220, 300];
+// Overhead Ground: where the box of each aircraft goes so that none covers another: always a little off its aircraft and joined to it by a
+// line, and clear of what the map shows when there is a place for that (no DOM here: tests/unit/label-place.test.mjs).
+// Boxes are [x, y, width, height]
+const DISTANCES = [14, 24, 32, 46, 64, 92, 126, 168, 220, 300];
 // right and left first, then the diagonals, then above and below
 const ANGLES = [0, 180, -35, 215, 35, 145, -65, -115, 65, 115, -90, 90].map((a) => (a * Math.PI) / 180);
 
@@ -19,8 +20,9 @@ const leader = ({ x, y, r }, box) => {
 	return d > r + 5 ? [x + ((x2 - x) * r) / d, y + ((y2 - y) * r) / d, x2, y2] : null;
 };
 
-// placer({ left, right, top, bottom }, boxes already there): place({ x, y, r }, w, h) gives { box, line } or null (no room at all)
-const placer = (bounds, taken) => {
+// placer({ left, right, top, bottom }, boxes already there, map boxes better left uncovered): place({ x, y, r }, w, h) gives { box, line } or
+// null (no room at all)
+const placer = (bounds, taken, map = []) => {
 	const lines = [];
 	const free = (box) => box[0] >= bounds.left && box[0] + box[2] <= bounds.right && box[1] >= bounds.top && box[1] + box[3] <= bounds.bottom
 		&& !taken.some((other) => overlaps(box, other))
@@ -34,17 +36,25 @@ const placer = (bounds, taken) => {
 			anchor.y + Math.sin(a) * (anchor.r + d + h / 2) - h / 2,
 			w, h,
 		]));
-		let box = near.find((b) => free(b) && clean(anchor, leader(anchor, b))) ?? near.find(free);
-		if (!box) {
-			// anywhere at all, the closest first
+		// always with a line (a box on a diagonal can end up touching its aircraft: not that one)
+		const lined = (b) => free(b) && leader(anchor, b);
+		const tidy = (b) => lined(b) && clean(anchor, leader(anchor, b));
+		// anywhere at all, the closest first (only built when no place beside the aircraft will do)
+		const away = (b) => Math.hypot(b[0] + w / 2 - anchor.x, b[1] + h / 2 - anchor.y);
+		const anywhere = () => {
 			const all = [];
 			for (let x = bounds.left; x + w <= bounds.right; x += 6) for (let y = bounds.top; y + h <= bounds.bottom; y += 6) all.push([x, y, w, h]);
-			const away = (b) => Math.hypot(b[0] + w / 2 - anchor.x, b[1] + h / 2 - anchor.y);
-			box = all.sort((a, b) => away(a) - away(b)).find(free);
+			return all.sort((a, b) => away(a) - away(b));
+		};
+		// a longer line is better than one that runs across another box
+		let box = near.find((b) => tidy(b) && !map.some((other) => overlaps(b, other))) ?? near.find(tidy);
+		if (!box) {
+			const all = anywhere();
+			box = all.find(tidy) ?? near.find(lined) ?? all.find(lined) ?? near.find(free) ?? all.find(free);
 		}
 		if (!box) return null;
 		const line = leader(anchor, box);
-		taken.push(box);
+		taken.push([box[0] - 3, box[1] - 3, w + 6, h + 6]); // the next box keeps a little air
 		if (line) lines.push(line);
 		return { box, line };
 	};

@@ -121,19 +121,25 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 
 	// Overhead: the radar in the left half, the list of aircraft (with the route) in the right one; the airport plan across the canvas
 	#overhead-html .main.overhead {
+		// work mode has the width for the tails and for bigger columns
 		.overhead-page.radar {
-			.scope { left: 70px; top: 15px; }
+			.scope { left: 40px; }
 
 			.list {
-				left: 400px;
-				width: 410px;
+				left: 356px;
+				width: 464px;
 
-				.callsign { left: 14px; }
-				.alt { left: 135px; }
-				.dist { left: 222px; right: auto; width: 60px; text-align: right; }
-				.route { display: block; left: 315px; }
+				.tail { display: block; position: absolute; left: 10px; top: 12px; width: 36px; height: 26px; object-fit: contain; filter: url(#tail-outline); }
+				.column-headers .callsign { left: 56px; }
+				.callsign { left: 56px; width: 124px; }
+				.way { left: 188px; width: 130px; }
+				.alt { left: 326px; width: 84px; }
+				.dist { right: 12px; }
 
-				.overhead-row { font-size: 20pt; }
+				.overhead-row .big { font-size: 18pt; }
+				.overhead-row .small,
+				.overhead-row .way .small { font-size: 13pt; }
+				.overhead-row>.dist { font-size: 20pt; }
 			}
 
 			.map-credit { right: 34px; }

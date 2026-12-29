@@ -9,6 +9,8 @@ const tailCode = (iata, callsign) => {
 	if (AIRLINE_TAILS.includes(iata)) return iata;
 	const icao = /^([A-Z]{3})\d/.exec(callsign ?? '')?.[1];
 	const at = ICAO_CODES.indexOf(icao);
+	// Ryanair UK flies with the Ryanair tail
+	if (icao === 'RUK') return 'FR';
 	return at < 0 ? null : AIRLINE_TAILS[at];
 };
 

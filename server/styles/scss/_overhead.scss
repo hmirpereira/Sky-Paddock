@@ -166,85 +166,58 @@
 			}
 		}
 
-		// page 2: radar and list
+		// page 2: radar and list. A large scope with labels joined to their aircraft by a line, and the list in alternating bands like the Gates page
 		.overhead-page.radar {
+			// the usual 3 px shadow and colour fringe smudge small text
+			.scope *,
+			.list,
+			.list *,
+			.map-credit {
+				@include u.text-shadow(1px, 0.5px);
+				--fringe-left: 0 0 0 transparent;
+				--fringe-right: 0 0 0 transparent;
+			}
+
 			// the credit in the bottom right corner of the whole box, as the one of the ground plan
 			.map-credit {
 				position: absolute;
 				right: 8px;
-				bottom: 4px;
+				bottom: 0;
 				z-index: 5;
 				font-family: 'Star4000 Small';
-				font-size: 9pt;
+				font-size: 8pt;
 				color: av.$av-light-blue;
+				opacity: 0.7;
+			}
+
+			.trend {
+				display: inline-block;
+				width: 0;
+				height: 0;
+				margin-left: 3px;
+				border-left: 4px solid transparent;
+				border-right: 4px solid transparent;
+
+				&.up { border-bottom: 7px solid #4fd07a; }
+				&.down { border-top: 7px solid av.$av-yellow; }
 			}
 
 			.scope {
-				// approach tracks of the runways (in the targets layer, so they are redrawn with it)
-				.approach {
-					position: absolute;
-					left: 0;
-					top: 0;
-					// only what is inside the circle of the radar is drawn
-					clip-path: circle(50% at 50% 50%);
-					width: 280px;
-					height: 280px;
-					pointer-events: none;
-
-					.track,
-					.missed {
-						fill: none;
-						stroke: av.$av-light-blue;
-						stroke-width: 1.5;
-					}
-
-					.missed {
-						stroke-dasharray: 4 3;
-					}
-
-					// the arrival routes (STAR): thin and dashed
-					.star {
-						fill: none;
-						stroke: av.$av-light-blue;
-						stroke-width: 1;
-						stroke-dasharray: 2 2;
-						opacity: 0.7;
-					}
-
-					// the runways (thin, grey), the holding racetracks (thin, solid)
-					.runway {
-						fill: none;
-						stroke: rgba(200, 210, 230, 0.7);
-						stroke-width: 2;
-					}
-
-					.hold {
-						fill: none;
-						stroke: av.$av-light-blue;
-						stroke-width: 1;
-						opacity: 0.8;
-					}
-
-					.fix {
-						fill: av.$av-light-blue;
-						font-family: 'Star4000 Small';
-						font-size: 8px;
-					}
-				}
-
 				position: absolute;
-				left: 22px;
-				top: 15px;
-				width: 280px;
-				height: 280px;
+				left: 14px;
+				top: 5px;
+				width: 300px;
+				height: 300px;
+				border-radius: 50%;
 
-				// the map behind the rings: faint, inside the 50 km circle
+				// the map behind the rings, inside the 50 km circle
 				.map {
 					position: absolute;
 					inset: 0;
 					border-radius: 50%;
 					overflow: hidden;
-					opacity: 0.4;
+					opacity: 0.22;
+					background: #06102e;
 
 					img {
 						position: absolute;
@@ -253,38 +226,74 @@
 					}
 				}
 
+				// approach tracks of the runways (in the targets layer, so they are redrawn with it), faint: the aircraft come first
+				.approach {
+					position: absolute;
+					left: 0;
+					top: 0;
+					// only what is inside the circle of the radar is drawn
+					clip-path: circle(50% at 50% 50%);
+					width: 300px;
+					height: 300px;
+					pointer-events: none;
+
+					polyline { fill: none; stroke: av.$av-light-blue; }
+					.track { stroke-width: 1.5; opacity: 0.8; }
+					.missed { stroke-width: 1; stroke-dasharray: 4 3; opacity: 0.45; }
+					.star { stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.25; }
+					.hold { stroke-width: 1; opacity: 0.3; }
+					.runway { stroke: white; stroke-width: 3; }
+				}
+
 				.ring {
 					position: absolute;
-					border: 2px solid rgba(169, 196, 239, 0.45);
+					border: 1px solid rgba(169, 196, 239, 0.35);
 					border-radius: 50%;
 				}
 
-				// 10, 25 and 50 km (radius 140 px = 50 km)
-				.r1 { left: 112px; top: 112px; width: 56px; height: 56px; }
-				.r2 { left: 70px; top: 70px; width: 140px; height: 140px; }
-				.r3 { left: 0; top: 0; width: 280px; height: 280px; border-color: rgba(169, 196, 239, 0.8); }
+				// 10, 25 and 50 km (radius 150 px = 50 km)
+				.r1 { left: 120px; top: 120px; width: 58px; height: 58px; }
+				.r2 { left: 75px; top: 75px; width: 148px; height: 148px; }
+				.r3 { left: 0; top: 0; width: 296px; height: 296px; border: 2px solid av.$av-light-blue; }
 
-				.ring-label {
+				.ring-label,
+				.north {
 					position: absolute;
+					font-family: 'Star4000 Small';
 					font-size: 11pt;
 					color: av.$av-light-blue;
 				}
 
-				.l1 { left: 171px; top: 128px; }
-				.l2 { left: 212px; top: 128px; }
+				.north { left: 145px; top: 3px; color: white; }
+				.l1 { left: 176px; top: 132px; }
+				.l2 { left: 217px; top: 105px; }
+				.l3 { left: 257px; top: 61px; }
 
 				.home {
 					position: absolute;
-					left: 136px;
-					top: 136px;
+					left: 146px;
+					top: 146px;
 					width: 8px;
 					height: 8px;
 					border-radius: 50%;
 					background: white;
 				}
 
+				.leaders {
+					position: absolute;
+					left: 0;
+					top: 0;
+					width: 300px;
+					height: 300px;
+					z-index: 1;
+
+					.leader { stroke: #c8d4f0; stroke-width: 2; }
+					.leader.closest { stroke: av.$av-yellow; }
+				}
+
 				.targets>div {
 					position: absolute;
+					z-index: 2;
 				}
 
 				.airport {
@@ -305,10 +314,10 @@
 					// its shape painted in one colour
 					.plane {
 						position: absolute;
-						left: -11px;
-						top: -11px;
-						width: 22px;
-						height: 22px;
+						left: -12px;
+						top: -12px;
+						width: 24px;
+						height: 24px;
 						background: #6ec6ff;
 						mask: url(/images/overhead-plane.png) center / contain no-repeat;
 					}
@@ -320,43 +329,21 @@
 
 					.label {
 						position: absolute;
-						left: 10px;
-						top: -6px;
-						width: 62px;
-
-						&.left {
-							left: -72px;
-							text-align: right;
-						}
-
-						font-size: 10pt;
-						line-height: 14px;
+						height: 40px;
+						box-sizing: border-box;
+						padding: 4px 4px 0;
+						background: rgba(0, 8, 32, 0.85);
+						border-left: 2px solid #6ec6ff;
 						white-space: nowrap;
+						line-height: 17px;
 
-						.logo {
-							display: block;
-							height: 16px;
-							max-width: 48px;
-							// 8-bit drawings: scaled up without smoothing
-							image-rendering: pixelated;
-						}
-
-						&.left .logo {
-							margin-left: auto;
-						}
-
-						.route {
-							color: av.$av-light-blue;
-						}
+						.flight { font-family: 'Star4000 Large'; font-size: 12pt; }
+						.height { font-family: 'Star4000 Small'; font-size: 12pt; color: av.$av-light-blue; }
 					}
 
-					&.closest .plane:not(.lh) {
-						background-color: av.$av-yellow;
-					}
-
-					&.closest .label {
-						color: av.$av-yellow;
-					}
+					&.closest .plane:not(.lh) { background-color: av.$av-yellow; }
+					&.closest .label { border-left-color: av.$av-yellow; }
+					&.closest .flight { color: av.$av-yellow; }
 
 					.dot {
 						position: absolute;
@@ -371,45 +358,60 @@
 
 			.list {
 				position: absolute;
-				left: 330px;
-				top: 0;
-				width: 290px;
+				left: 326px;
+				top: 4px;
+				width: 304px;
+				white-space: nowrap;
+
+				.column-headers,
+				.overhead-row {
+					position: relative;
+
+					>div {
+						position: absolute;
+						overflow: hidden;
+					}
+				}
 
 				.column-headers {
-					position: relative;
-					height: 30px;
-					background: av.$av-column-header;
-
-					// the column headers of every aviation list (Gates, Departures, Cancellations): Star4000 Small 24 pt, yellow, 4 px up
-					div {
-						position: absolute;
-						top: -4px;
-						font-family: 'Star4000 Small';
-						font-size: 24pt;
-						color: av.$av-yellow;
-						@include u.text-shadow();
-					}
+					height: 24px;
+					line-height: 24px;
+					background: rgba(0, 0, 0, 0.35);
+					font-family: 'Star4000 Small';
+					font-size: 16pt;
+					color: av.$av-light-blue;
 				}
 
 				.overhead-row {
-					position: relative;
-					height: 40px;
+					height: 50px;
 					font-family: 'Star4000 Large';
-					font-size: 20pt;
 
-					div {
-						position: absolute;
-						top: 6px;
+					&:nth-child(odd) { background: rgba(255, 255, 255, 0.07); }
+					&.closest { box-shadow: inset 4px 0 0 av.$av-yellow; }
+					&.closest .number { color: av.$av-yellow; }
+
+					>div { top: 4px; }
+
+					.big { font-size: 15pt; line-height: 25px; }
+
+					.small {
+						overflow: hidden;
+						text-overflow: ellipsis;
+						font-family: 'Star4000 Small';
+						font-size: 12pt;
+						line-height: 17px;
+						color: av.$av-light-blue;
 					}
+
+					>.dist { top: 10px; font-size: 17pt; line-height: 32px; }
 				}
 
-				.callsign { left: 10px; }
-				.alt { left: 140px; }
-				.dist { right: 10px; text-align: right; }
-				// the route (work mode only, which has the width: _work-wide.scss)
-				.route { display: none; }
-
-				.overhead-row .callsign { color: av.$av-yellow; }
+				.tail { display: none; }
+				.callsign { left: 8px; width: 90px; }
+				.way { left: 100px; width: 84px; }
+				.overhead-row .way .small { font-size: 10pt; }
+				.alt { left: 186px; width: 78px; }
+				.dist { right: 8px; text-align: right; }
 			}
 		}
 	

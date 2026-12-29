@@ -24,7 +24,7 @@ const RANGE_KM = 50;
 // the aircraft move: asked again when the first page is shown and the last answer is older than this
 const REFRESH_MS = 60 * 1000;
 const M_PER_FT = 0.3048;
-const RADAR_RADIUS = 140; // px, keep in sync with _overhead.scss
+const RADAR_RADIUS = 150; // px, keep in sync with _overhead.scss
 // the radar background: map tiles (CARTO Dark Matter, from the Pi, which keeps the key and a cache) around home, drawn faint behind the rings
 const MAP_ZOOM = 9;
 const MAP_URL = (x, y) => `http://127.0.0.1:8095/tiles/dark_all/${MAP_ZOOM}/${x}/${y}.png`;
@@ -51,16 +51,11 @@ const holdingPattern = ({
 		return [lat + north / 111.32, lon + east / (111.32 * Math.cos(toRad(lat)))];
 	});
 };
-// airline logos drawn above the flight number on the radar, by ICAO airline code (the first
-// three letters of the callsign): add the code here and the file as images/overhead-logos/<CODE>.png
-// (drawn at 48 x 16 px, transparent background). Only codes listed here are asked for.
-const RADAR_LOGOS = ['AUA', 'DLH', 'EZY', 'RYR', 'SWR', 'TAP'];
 // other callsign prefixes flying under the same brand
-const LOGO_ALIASES = { CLH: 'DLH', EJU: 'EZY', EZS: 'EZY' };
-const LOGO_H = 16;
+const CALLSIGN_ALIASES = { CLH: 'DLH', EJU: 'EZY', EZS: 'EZY' };
 const airlineCode = (callsign) => {
 	const code = /^([A-Z]{3})\d/.exec(callsign ?? '')?.[1] ?? null;
-	return LOGO_ALIASES[code] ?? code;
+	return CALLSIGN_ALIASES[code] ?? code;
 };
 // flight number (LH1176) from the Pi service; aircraft whose callsign does not give it
 // (letters in it, like RYR10UB, or no airline known) show the callsign instead
@@ -87,7 +82,15 @@ const bearing = (a, b) => {
 const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];
 const metres = (ac) => Math.round((ac.alt * M_PER_FT) / 10) * 10;
 const altitudeText = (ac) => (ac.ground ? 'Ground' : `${metres(ac).toLocaleString('en-US')} m`);
-const shortAltitude = (ac) => (ac.ground ? 'GND' : metres(ac).toLocaleString('en-US'));
+// (an aircraft about to touch down can report a little under zero)
+const shortAltitude = (ac) => (ac.ground ? 'GND' : Math.max(0, metres(ac)).toLocaleString('en-US'));
+// climbing or descending, as a small triangle drawn in CSS (the Star4000 fonts have no arrows)
+const trendOf = (ac) => (!ac.ground && ac.vrate > 300 && 'up') || (!ac.ground && ac.vrate < -300 && 'down') || '';
+// the other end of the flight (the route above says which way), or that the route is not known
+const cityText = (ac, here) => {
+	if (!ac.from?.iata || !ac.to?.iata) return 'Unknown';
+	return plainText((ac.to.iata === here ? ac.from.city : ac.to.city) ?? '').replace(/ Island$/, '');
+};
 
 // airport plan: lat/lon box around the runways, aprons and buildings
 const planBounds = (airport) => {
@@ -140,6 +143,7 @@ const LIST_BOX = {
 	x: 10, y: 166, w: 262, h: 128,
 };
 const LIST_ROWS = 6;
+const LIST_ROWS_RADAR = 5;
 const clock = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 
 // the width of the plan: the whole 16:9 canvas in work mode (_work-wide.scss), else the 4:3 screen
@@ -335,9 +339,23 @@ class Overhead extends WeatherDisplay {
 			const p = project(ac.lat, ac.lon);
 			taken.push(isGroup(ac) ? [p.x - 17, p.y - 17, 34, 34] : [p.x - 8, p.y - 10, 16, 20]);
 		});
+		// what the map shows: the boxes go on the empty ground when they can
+		const around = (points, pad) => {
+			const xs = points.map(([lat, lon]) => project(lat, lon).x);
+			const ys = points.map(([lat, lon]) => project(lat, lon).y);
+			return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) - Math.min(...xs) + 2 * pad, Math.max(...ys) - Math.min(...ys) + 2 * pad];
+		};
+		// a runway or a taxiway is long and slanted: one small box every few px along it
+		const along = (way) => way.slice(1).flatMap((end, i) => Array.from({ length: 12 }, (_, n) => around([[0, 1].map((k) => way[i][k] + ((end[k] - way[i][k]) * n) / 12)], 4)));
+		const drawn = [
+			...(map.buildings ?? []).map((w) => around(w, 2)),
+			...[...(map.runways ?? []), ...(map.taxiways ?? [])].flatMap(along),
+			...stands.map(([, lat, lon]) => around([[lat, lon]], 8)),
+			...(this.airport.taxiwayLabels ?? []).map(([, lat, lon]) => around([[lat, lon]], 9)),
+		];
 		const place = placer({
 			left: edge, right: planWidth() - edge, top: 0, bottom: PLAN_H,
-		}, taken);
+		}, taken, drawn);
 		const leaders = [];
 		const targets = onAirport.map((ac) => {
 			const p = project(ac.lat, ac.lon);
@@ -461,7 +479,7 @@ class Overhead extends WeatherDisplay {
 		// grey, the approach solid, the missed approach dashed, the holds as racetracks (right turns, 1 minute, 230 kt)
 		const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 		svg.setAttribute('class', 'approach');
-		svg.setAttribute('viewBox', '0 0 280 280');
+		svg.setAttribute('viewBox', `0 0 ${2 * RADAR_RADIUS} ${2 * RADAR_RADIUS}`);
 		const plot = (points, cls) => {
 			const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
 			pl.setAttribute('class', cls);
@@ -478,10 +496,10 @@ class Overhead extends WeatherDisplay {
 			holds.forEach((hold) => plot(holdingPattern(hold), 'hold'));
 		});
 		if (svg.childElementCount) scope.append(svg);
-		// labels must not overlap each other, the ring numbers, the home dot or the airport name:
-		// the closest aircraft first, then by distance; a label goes to the right of its aircraft,
-		// or to the left, or is left out (the arrow is always drawn). Boxes are [x, y, width, height].
-		const labels = [[170, 130, 24, 14], [210, 130, 24, 14], [136, 136, 8, 8]];
+		// the airport of the settings, marked and named
+		// what no label may cover: the compass letter, the ring distances, the home dot, the airport name and every aircraft
+		const rings = { l1: [172, 132, 30, 16], l2: [213, 105, 30, 16], l3: [255, 60, 30, 16] };
+		const taken = [[142, 4, 16, 18], [144, 144, 12, 12], ...Object.values(rings)];
 		if (this.airport?.lat !== undefined) {
 			const spot = place(this.airport.lat, this.airport.lon);
 			const airport = document.createElement('div');
@@ -492,52 +510,73 @@ class Overhead extends WeatherDisplay {
 			airport.textContent = this.airport.name ?? '';
 			scope.append(airport);
 			const nameW = (this.airport.name ?? '').length * 9 + 10;
-			labels.push([spot.x < RADAR_RADIUS ? spot.x - 8 - nameW : spot.x + 8, spot.y - 10, nameW, 20]);
+			const [x, y, w, h] = [spot.x < RADAR_RADIUS ? spot.x - 8 - nameW : spot.x + 8, spot.y - 10, nameW, 20];
+			taken.push([x, y, w, h]);
+			// a ring distance under the airport name is left out
+			Object.entries(rings).forEach(([name, [rx, ry, rw, rh]]) => {
+				page.querySelector(`.ring-label.${name}`).hidden = x < rx + rw && rx < x + w && y < ry + rh && ry < y + h;
+			});
 		}
-
-		const LABEL_W = 62;
-		// flight number, and the route under it when known; a logo, when there is one, goes above
-		const free = (x, y, h) => x >= 0 && x + LABEL_W <= 280 && y >= 0 && y + h <= 280
-			&& labels.every(([lx, ly, lw, lh]) => x >= lx + lw || lx >= x + LABEL_W || y >= ly + lh || ly >= y + h);
-		// every arrow is kept clear first, so no label covers another aircraft
 		this.radarAircraft.forEach((ac) => {
 			const p = place(ac.lat, ac.lon);
-			labels.push([p.x - 6, p.y - 10, 12, 20]);
+			taken.push([p.x - 9, p.y - 11, 18, 22]);
 		});
+		// each box a little off its aircraft, joined by a line (utils/label-place.mjs); the closest first, so it gets the nearest place
+		const labelPlace = placer({
+			left: 2, right: 2 * RADAR_RADIUS - 2, top: 2, bottom: 2 * RADAR_RADIUS - 2,
+		}, taken);
+		const leaders = [];
+		const listed = this.radarAircraft.slice(0, LIST_ROWS_RADAR);
 		this.radarAircraft.forEach((ac) => {
 			const p = place(ac.lat, ac.lon);
-			const route = routeText(ac);
-			const code = airlineCode(ac.callsign);
-			const logo = RADAR_LOGOS.includes(code) ? LOGO_H : 0;
-			const top = p.y - 6 - logo;
-			const h = (route ? 28 : 14) + logo;
-			// places tried in turn: right, left, then the same a little higher or lower, then further away
-			let spot = null;
-			if (!ac.ground) {
-				const L = -10 - LABEL_W;
-				spot = [[10, 0], [L, 0], [10, -h + 6], [L, -h + 6], [10, h - 6], [L, h - 6], [10, -2 * h], [L, -2 * h], [10, 2 * h], [L, 2 * h]]
-					.map(([dx, dy]) => [p.x + dx, top + dy]).find(([x, y]) => free(x, y, h)) ?? null;
-				if (spot) labels.push([...spot, LABEL_W, h]);
-			}
-			const side = spot && spot[0] < p.x ? 'left' : 'right';
 			const target = document.createElement('div');
 			target.className = `target${ac === this.closest ? ' closest' : ''}${ac.ground ? ' ground' : ''}`;
 			target.style.left = `${p.x}px`;
 			target.style.top = `${p.y}px`;
 			// aircraft on the ground: a dot at the airport, without a label
-			const label = spot ? `<div class="label ${side}" style="left:${spot[0] - p.x}px; top:${spot[1] - p.y}px">${logo ? `<img class="logo" src="images/overhead-logos/${code}.png" alt="">` : ''}`
-				+ `<div class="flight">${escapeHtml(flightText(ac))}</div>${route ? `<div class="route">${escapeHtml(route)}</div>` : ''}</div>` : '';
+			let label = '';
+			// only the ones in the list have a box, so a busy sky stays readable; the others are just their plane
+			if (!ac.ground && listed.includes(ac)) {
+				const flight = flightText(ac) ?? '';
+				const alt = `${shortAltitude(ac)} m`;
+				const w = Math.max(flight.length * 9, alt.length * 9 + 10) + 10;
+				const spot = labelPlace({ x: p.x, y: p.y, r: 15 }, w, 40);
+				if (spot) {
+					label = `<div class="label" style="left:${spot.box[0] - p.x}px; top:${spot.box[1] - p.y}px; width:${w}px">`
+						+ `<div class="flight">${escapeHtml(flight)}</div><div class="height">${escapeHtml(alt)}<span class="trend ${trendOf(ac)}"></span></div></div>`;
+					if (spot.line) {
+						const [x1, y1, x2, y2] = spot.line.map((v) => v.toFixed(1));
+						leaders.push(`<line class="leader${ac === this.closest ? ' closest' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`);
+					}
+				}
+			}
 			target.innerHTML = ac.ground ? '<div class="dot"></div>'
 				: `<div class="plane${isLufthansa(ac) ? ' lh' : ''}" style="transform: rotate(${Number(ac.track) || 0}deg)"></div>${label}`;
 			scope.append(target);
 		});
+		page.querySelector('.scope .leaders').innerHTML = leaders.join('');
 
-		const lines = this.radarAircraft.slice(0, workMode() ? 6 : 7).map((ac) => this.fillTemplate('overhead-row', {
-			callsign: flightText(ac),
-			alt: shortAltitude(ac),
-			dist: `${ac.dist.toFixed(0)}`,
-			route: routeText(ac),
-		}));
+		const here = this.airport?.name;
+		const lines = listed.map((ac) => {
+			// work mode has the width for the airline's name, without the words that only make it long
+			const airline = workMode() ? plainText(ac.airline ?? '').replace(/\b(Royal Dutch|Portugal|Europe|Air ?lines?|Airways|International|UK)\b/gi, '').trim() : '';
+			const row = this.fillTemplate('overhead-row', {
+				number: flightText(ac),
+				type: [ac.type, airline].filter(Boolean).join(' '),
+				route: routeText(ac),
+				city: cityText(ac, here),
+				value: shortAltitude(ac),
+				speed: Number.isFinite(ac.gs) ? `${Math.round(ac.gs * KM_PER_NM)} km/h` : '',
+				dist: `${ac.dist.toFixed(0)}`,
+			});
+			if (ac === this.closest) row.classList.add('closest');
+			row.querySelector('.trend').className = `trend ${trendOf(ac)}`;
+			const tail = row.querySelector('.tail');
+			const iata = tailCode(ac.iataAirline, ac.callsign ?? '');
+			if (iata) tail.src = `images/airlines/${iata}.png`;
+			else tail.style.visibility = 'hidden';
+			return row;
+		});
 		const list = page.querySelector('.overhead-lines');
 		list.innerHTML = '';
 		list.append(...lines);
