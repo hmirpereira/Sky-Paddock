@@ -432,11 +432,11 @@
 					>.dist { top: 12px; font-size: 17pt; line-height: 32px; }
 				}
 
-				.tail { display: none; }
-				.callsign { left: 8px; width: 90px; }
-				.way { left: 100px; width: 84px; }
+				.tail { position: absolute; left: 7px; top: 15px; width: 26px; height: 19px; object-fit: contain; filter: url(#tail-outline); }
+				.callsign { left: 36px; width: 76px; }
+				.way { left: 115px; width: 81px; }
 				.overhead-row .way .small { font-size: 10pt; }
-				.alt { left: 186px; width: 78px; }
+				.alt { left: 198px; width: 68px; }
 				.dist { right: 8px; text-align: right; }
 			}
 		}
