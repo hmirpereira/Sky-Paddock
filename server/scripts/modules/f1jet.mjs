@@ -51,6 +51,9 @@ const STALE_MIN = 15;
 const staleMinutes = (jet) => (jet.airborne && jet.position?.at ? Math.round(DateTime.now().diff(DateTime.fromISO(jet.position.at), 'minutes').minutes) : 0);
 const ago = (minutes) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, '0')}m`);
 
+// the signal was lost high up with no destination known: the jet did not land there, the time kept as "landed" is only the last one heard
+const signalLost = (jet) => !jet.airborne && !jet.flight?.to && jet.position?.altitudeFt > 10000;
+
 class F1Jet extends WeatherDisplay {
 	constructor(elemId, defaultActive) {
 		super(elemId, 'Verstappen Jet', defaultActive);
@@ -109,21 +112,24 @@ class F1Jet extends WeatherDisplay {
 		page.querySelector('.reg').textContent = jet.registration;
 		page.querySelector('.type').textContent = TYPES[jet.type] ?? jet.type ?? '';
 		const status = page.querySelector('.status');
-		status.textContent = jet.airborne ? 'IN FLIGHT' : 'PARKED';
+		const lost = signalLost(jet);
+		const parked = lost ? 'NO SIGNAL' : 'PARKED';
+		status.textContent = jet.airborne ? 'IN FLIGHT' : parked;
 		status.classList.toggle('airborne', !!jet.airborne);
 
 		// boarding pass: airports, cities, times (Lisbon), duration and date
-		[['from', flight.from, flight.departed], ['to', flight.to, jet.airborne ? null : flight.landed]].forEach(([side, airport, time]) => {
+		[['from', flight.from, flight.departed], ['to', flight.to, jet.airborne || lost ? null : flight.landed]].forEach(([side, airport, time]) => {
 			const end = page.querySelector(`.end.${side}`);
 			end.querySelector('.code').textContent = code(airport);
 			end.querySelector('.city').textContent = city(airport);
 			end.querySelector('.time').textContent = time ? DateTime.fromISO(time, { zone: LOCAL_TZ }).toFormat('HH:mm') : '--:--';
 		});
-		page.querySelector('.duration').textContent = jet.airborne ? `since ${when(flight.departed)}` : duration(flight.departed, flight.landed);
+		const flown = lost ? 'signal lost' : duration(flight.departed, flight.landed);
+		page.querySelector('.duration').textContent = jet.airborne ? `since ${when(flight.departed)}` : flown;
 		page.querySelector('.date').textContent = flight.departed ? DateTime.fromISO(flight.departed, { zone: LOCAL_TZ }).toFormat('ccc d LLL') : '';
 
 		// dashed line with the jet on it: at the end once landed, at its progress while flying
-		const progress = jet.airborne ? this.progress() : 1;
+		const progress = jet.airborne || lost ? this.progress() : 1;
 		const x = 36 + progress * 198;
 		page.querySelector('.line').innerHTML = `<svg viewBox="0 0 270 44" preserveAspectRatio="none">
 			<line x1="8" y1="22" x2="262" y2="22" stroke="white" stroke-width="3" stroke-dasharray="8 7"/>
@@ -141,6 +147,9 @@ class F1Jet extends WeatherDisplay {
 			const stale = staleMinutes(jet);
 			// no receiver hears it now: say when it was last seen instead of showing an old altitude and speed as current
 			where.textContent = stale > STALE_MIN ? [route, `last seen ${ago(stale)} ago`].filter(Boolean).join('   ') : [route, alt, speed].filter(Boolean).join('   ');
+		} else if (lost) {
+			const alt = (Math.round((jet.position.altitudeFt * 0.3048) / 10) * 10).toLocaleString('en-US');
+			where.textContent = `Last seen ${when(jet.position.at)} at ${alt} m`;
 		} else {
 			const place = city(flight.to) || code(flight.to);
 			const since = flight.landed ? DateTime.now().diff(DateTime.fromISO(flight.landed), 'hours').hours : null;
@@ -247,7 +256,7 @@ class F1Jet extends WeatherDisplay {
 		this.elem.querySelector('.map-svg').innerHTML = `<svg viewBox="0 0 ${MAP_W} ${MAP_H}"><rect class="sea" width="${MAP_W}" height="${MAP_H}"/>${land.join('')}${line}${marks.join('')}${plane}</svg>`;
 		this.elem.querySelector('.map-route').textContent = jet.airborne
 			? `${code(flight.from)}-${code(flight.to)}  since ${when(flight.departed)}${staleMinutes(jet) > STALE_MIN ? `  seen ${ago(staleMinutes(jet))} ago` : ''}`
-			: `${code(flight.from)}-${code(flight.to)}  ${duration(flight.departed, flight.landed)}`;
+			: `${code(flight.from)}-${code(flight.to)}  ${signalLost(jet) ? 'signal lost' : duration(flight.departed, flight.landed)}`;
 	}
 }
 
