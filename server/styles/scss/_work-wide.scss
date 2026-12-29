@@ -119,45 +119,6 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 		padding: 10px 36px 12px; // the cells keep clear of the header, the bottom line and the overscan of the sides
 	}
 
-	// Overhead: the radar in the left half, the list of aircraft (with the route) in the right one; the airport plan across the canvas
-	#overhead-html .main.overhead {
-		// work mode has the width for the tails and for bigger columns
-		.overhead-page.radar {
-			.scope { left: 40px; }
-
-			.list {
-				left: 356px;
-				width: 464px;
-
-				.tail { display: block; position: absolute; left: 10px; top: 12px; width: 36px; height: 26px; object-fit: contain; filter: url(#tail-outline); }
-				.column-headers .callsign { left: 56px; }
-				.callsign { left: 56px; width: 124px; }
-				.way { left: 188px; width: 130px; }
-				.alt { left: 326px; width: 84px; }
-				.dist { right: 12px; }
-
-				.overhead-row .big { font-size: 18pt; }
-				.overhead-row .small,
-				.overhead-row .way .small { font-size: 13pt; }
-				.overhead-row>.dist { font-size: 20pt; }
-			}
-
-			.map-credit { right: 34px; }
-		}
-
-		.overhead-page.ground {
-			.group-list { left: 34px; }
-			.north { left: 34px; }
-			.plan-credit { right: 34px; }
-
-			.plan,
-			.plan-targets,
-			svg {
-				width: 854px;
-			}
-		}
-	}
-
 	// the page counter of the bottom bar, clear of the overscan
 	.source-footer .page {
 		right: 34px;
@@ -225,4 +186,54 @@ body.work-mode #divTwc.wide .weather-display .header {
 body.work-mode #divTwc.wide:not(:is(#{l.$aviation})) .weather-display .header {
 	position: relative;
 	left: -(l.$side);
+}
+
+// Overhead: the radar in the left half, the list of aircraft (with the route) in the right one; the airport plan across the canvas
+#divTwc.wide #overhead-html .main.overhead {
+	// the width allows the tails and bigger columns
+	.overhead-page.radar {
+		.scope { left: 40px; }
+
+		.list {
+			left: 356px;
+			width: 464px;
+
+			.tail { display: block; position: absolute; left: 10px; top: 12px; width: 36px; height: 26px; object-fit: contain; filter: url(#tail-outline); }
+			.column-headers .callsign { left: 56px; }
+			.callsign { left: 56px; width: 124px; }
+			.way { left: 188px; width: 130px; }
+			.alt { left: 326px; width: 84px; }
+			.dist { right: 12px; }
+
+			.overhead-row .big { font-size: 18pt; }
+			.overhead-row .small,
+			.overhead-row .way .small { font-size: 13pt; }
+			.overhead-row>.dist { font-size: 20pt; }
+		}
+
+		.map-credit { right: 34px; }
+	}
+
+	.overhead-page.ground {
+		.group-list { left: 34px; }
+		.north { left: 34px; }
+		.plan-credit { right: 34px; }
+
+		.plan,
+		.plan-targets,
+		svg {
+			width: 854px;
+		}
+	}
+}
+
+// the other mode keeps the 640 px container with its padding: the overhead screen reaches out over it
+body:not(.work-mode) #divTwc.wide #overhead-html .main.overhead {
+	width: 854px;
+	margin-left: -(l.$side);
+
+	.overhead-page.closest {
+		width: 640px;
+		margin: 0 auto;
+	}
 }

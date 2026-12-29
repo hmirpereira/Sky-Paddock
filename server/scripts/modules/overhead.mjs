@@ -147,8 +147,9 @@ const LIST_ROWS = 6;
 const LIST_ROWS_RADAR = 5;
 const clock = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
 
-// the width of the plan: the whole 16:9 canvas in work mode (_work-wide.scss), else the 4:3 screen
-const planWidth = () => (workMode() ? 854 : 640);
+// a 16:9 screen (always so in work mode) uses its whole width (_work-wide.scss)
+const fullWidth = () => !!document.querySelector('#divTwc')?.classList.contains('wide');
+const planWidth = () => (fullWidth() ? 854 : 640);
 const PLAN_H = 310;
 // the plan is turned so the longest runway lies across the page, which fills the wide screen
 // best; returns the projection and the turn in degrees (clockwise) for the north mark and the arrows
@@ -314,14 +315,14 @@ class Overhead extends WeatherDisplay {
 		const listBox = page.querySelector('.group-list');
 		listBox.style.display = list.length ? '' : 'none';
 		if (list.length) {
-			taken.push([workMode() ? 34 : LIST_BOX.x, LIST_BOX.y, LIST_BOX.w, LIST_BOX.h]);
+			taken.push([fullWidth() ? 34 : LIST_BOX.x, LIST_BOX.y, LIST_BOX.w, LIST_BOX.h]);
 			const rows = list.slice(0, LIST_ROWS).map((ac) => `<div class="row${ac.parked ? ' parked' : ''}">`
 				+ `<div class="flight">${escapeHtml(flightText(ac))}</div><div class="stand">${escapeHtml(ac.parked ? ac.stand ?? '' : ac.groupStand)}</div>`
 				+ `<div class="since">${escapeHtml(clock(ac.since))}</div></div>`);
 			if (list.length > LIST_ROWS) rows[LIST_ROWS - 1] = `<div class="row more">+${list.length - LIST_ROWS + 1} more</div>`;
 			listBox.querySelector('.rows').innerHTML = rows.join('');
 		}
-		const edge = workMode() ? 30 : 0; // work mode: clear of the TV's overscan
+		const edge = fullWidth() ? 30 : 0; // 16:9: clear of the TV's overscan
 		const free = (x, y, w, h) => x >= edge && x + w <= planWidth() - edge && y >= 0 && y + h <= PLAN_H
 			&& taken.every(([tx, ty, tw, th]) => x >= tx + tw || tx >= x + w || y >= ty + th || ty >= y + h);
 		const take = (box) => {
@@ -332,7 +333,7 @@ class Overhead extends WeatherDisplay {
 
 		// aircraft: arrow in the direction it points, and a box with the airline tail, the flight number and the stand or taxiway.
 		// Every box is shown: one that finds no room beside its aircraft goes further off, joined by a line (utils/label-place.mjs)
-		taken.push([edge + (workMode() ? 4 : 14), 10, 30, 50], [planWidth() - edge - 250, PLAN_H - 18, 250, 18]);
+		taken.push([edge + (fullWidth() ? 4 : 14), 10, 30, 50], [planWidth() - edge - 250, PLAN_H - 18, 250, 18]);
 		// the group's aircraft first, so their boxes get the nearest places
 		const onAirport = [...this.onAirport].sort((a, b) => isGroup(b) - isGroup(a));
 		// every arrow is kept clear first, so no box covers an aircraft (the group's have a ring around them)
