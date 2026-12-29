@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // gives it, so there are no numbers to keep contiguous (a hole in the numbering used to crash the
 // navigation). A new screen only needs its elemId here; the order of the imports in main.mjs does not matter.
 const DEFAULT_ORDER = [
-	'birthday', 'merry-christmas', 'hazards', 'current-weather', 'hourly', 'hourly-graph',
+	'birthday', 'merry-christmas', 'new-year', 'hazards', 'current-weather', 'hourly', 'hourly-graph',
 	'travel', 'regional-forecast', 'extended-forecast', 'almanac',
 	'radar', 'pollen', 'work-schedule', 'team-today',
 	'departures', 'disruptions', 'cancellations', 'overhead', 'metar', 'flyover',
@@ -439,7 +439,7 @@ const registerDisplay = (display) => {
 const DISPLAY_GROUPS = [
 	{ title: 'Weather', ids: null },
 	{ title: 'Aviation', ids: ['work-schedule', 'departures', 'disruptions', 'cancellations', 'overhead', 'metar', 'flyover'] },
-	{ title: 'Work', ids: ['birthday', 'merry-christmas', 'team-today'] },
+	{ title: 'Work', ids: ['birthday', 'merry-christmas', 'new-year', 'team-today'] },
 	{ title: 'News', ids: ['news', 'fuel'] },
 	{ title: 'Media', ids: ['plex', 'plex-now'] },
 	{ title: 'Formula 1', ids: ['f1-last-race', 'f1-photo', 'f1-grid', 'f1-telemetry', 'f1-standings', 'f1-next-race', 'f1-jet'] },

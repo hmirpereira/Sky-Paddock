@@ -28,6 +28,7 @@ $av-yellow: #ffad00;
 #disruptions-html,
 #flyover-html,
 #merry-christmas-html,
+#new-year-html,
 #work-schedule-html {
 	background-image: url(/images/BackGround1_1_aviation.png);
 
@@ -54,7 +55,8 @@ $av-yellow: #ffad00;
 .wide.team-today #container,
 .wide.disruptions #container,
 .wide.flyover #container,
-.wide.merry-christmas #container {
+.wide.merry-christmas #container,
+.wide.new-year #container {
 	background: url(/images/BackGround1_1_wide_aviation.png);
 }
 

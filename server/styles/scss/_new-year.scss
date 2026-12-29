@@ -1,0 +1,176 @@
+@use 'shared/_utils'as u;
+@use 'aviation-theme'as av;
+
+// Happy New Year (work mode only, 31 December and 1 January): a departures board, with fireworks from midnight.
+// Page px (the 854 x 480 canvas of the work mode); the script font is the one of _merry-christmas.scss
+.weather-display .main.new-year.main {
+	overflow: hidden;
+	background-color: av.$av-row-2;
+
+	.greeting-stage {
+		@include av.av-rows-background;
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.burst {
+		position: absolute;
+		animation: firework 3s ease-out infinite;
+	}
+
+	.wish {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		white-space: nowrap;
+		font-family: 'Star4000 Large';
+		@include u.text-shadow(3px, 1.5px);
+
+		.greeting {
+			font-family: 'Berkshire Swash';
+			font-size: 36pt;
+			line-height: 58px;
+			color: av.$av-yellow;
+		}
+
+		// the split flaps: a dark tile for each digit, with the hinge across the middle
+		.year {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			margin-top: 12px;
+		}
+
+		.flap {
+			position: relative;
+			width: 72px;
+			height: 112px;
+			border-radius: 8px;
+			background: linear-gradient(#1c2440 0 50%, #10162b 50% 100%);
+			box-shadow: 0 4px 0 rgba(0, 0, 0, 0.6);
+			font-size: 54pt;
+			line-height: 116px;
+			text-align: center;
+			color: white;
+
+			&::after {
+				content: '';
+				position: absolute;
+				left: 0;
+				right: 0;
+				top: 55px;
+				height: 2px;
+				background: rgba(0, 0, 0, 0.75);
+			}
+		}
+
+		.sep {
+			width: 24px;
+			font-size: 48pt;
+			text-align: center;
+			color: av.$av-light-blue;
+		}
+
+		.units,
+		.flight {
+			font-family: 'Star4000 Small';
+			color: av.$av-light-blue;
+			@include u.text-shadow(1px, 0.5px);
+		}
+
+		.units {
+			display: none;
+		}
+
+		.flight {
+			display: none;
+		}
+
+		.more {
+			margin-top: 20px;
+			text-align: center;
+			font-size: 14pt;
+			line-height: 24px;
+			color: av.$av-light-blue;
+		}
+	}
+}
+
+// 31 December: the countdown with its units and the flight to the new year; the fireworks and the wishes wait for midnight
+.weather-display .main.new-year.main.eve {
+	.burst,
+	.more {
+		display: none;
+	}
+
+	// each unit under its pair of flaps (two flaps and the gap between them: 150 px; a colon and its gaps: 36 px)
+	.units {
+		display: flex;
+		gap: 36px;
+		margin-top: 10px;
+		font-size: 16pt;
+		line-height: 26px;
+
+		span {
+			width: 150px;
+			text-align: center;
+		}
+	}
+
+	.flight {
+		display: flex;
+		align-items: center;
+		gap: 18px;
+		margin-top: 26px;
+		font-size: 20pt;
+		line-height: 32px;
+
+		.to {
+			color: av.$av-yellow;
+		}
+	}
+
+	.path {
+		position: relative;
+		width: 440px;
+		height: 32px;
+		border-top: 0;
+		background: repeating-linear-gradient(90deg, rgba(169, 196, 239, 0.6) 0 8px, transparent 8px 16px) center / 100% 3px no-repeat;
+
+		.flown {
+			position: absolute;
+			left: 0;
+			top: calc(50% - 2px);
+			width: calc(var(--flown) * 100%);
+			height: 4px;
+			background: av.$av-yellow;
+		}
+
+		// the plane of the radar, turned to fly to the right
+		.plane {
+			position: absolute;
+			left: calc(var(--flown) * 100% - 17px);
+			top: -1px;
+			width: 34px;
+			height: 34px;
+			background: url(/images/overhead-plane.png) center / contain no-repeat;
+			transform: rotate(90deg);
+		}
+	}
+}
+
+@keyframes firework {
+	0% { transform: scale(0.15); opacity: 0; }
+	15% { opacity: 1; }
+	65% { transform: scale(0.92); opacity: 1; }
+	100% { transform: scale(1); opacity: 0; }
+}
+
+// the title on one line, like the Merry Christmas one
+.weather-display#new-year-html .header .title.dual .top {
+	white-space: nowrap;
+}

@@ -54,6 +54,7 @@ What the page does with an empty address and nothing remembered. The browser kee
 | Today's Team (`team-today`) | off | on |
 | Birthday | never | on (only shows on a day with a birthday) |
 | Merry Christmas | never | on (only shows on 24 and 25 December) |
+| Happy New Year | never | on (only shows on 31 December and 1 January) |
 | Fuel Cost | on (only shows on a Pi with stations) | off (not a work mode screen) |
 | Flyover | on | on (only shows in the 2 days before a flyover) |
 | Units | km/h, C, km, hPa, 24-hour | the same |

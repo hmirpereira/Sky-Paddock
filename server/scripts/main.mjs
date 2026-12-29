@@ -21,6 +21,7 @@ import './modules/disruptions.mjs';
 import './modules/birthday.mjs';
 import './modules/team-today.mjs';
 import './modules/merry-christmas.mjs';
+import './modules/new-year.mjs';
 import './modules/flyover.mjs';
 import './modules/fuel.mjs';
 import './modules/overhead.mjs';

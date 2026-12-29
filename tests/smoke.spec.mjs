@@ -1274,7 +1274,7 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
 		});
 		if (mode === 'work') {
-			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'disruptions', 'flyover', 'merry-christmas', 'metar', 'overhead', 'team-today', 'work-schedule']);
+			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'disruptions', 'flyover', 'merry-christmas', 'metar', 'new-year', 'overhead', 'team-today', 'work-schedule']);
 		} else {
 			expect(on).toContain('hazards');
 			expect(on).toContain('plex');
@@ -1282,6 +1282,7 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			expect(on).not.toContain('status');
 			expect(on).not.toContain('birthday');
 			expect(on).not.toContain('merry-christmas');
+			expect(on).not.toContain('new-year');
 		}
 	});
 });
@@ -1373,6 +1374,40 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 				// eslint-disable-next-line no-await-in-loop
 				await page.clock.runFor(8000);
 			}
+		}
+	});
+});
+
+// the New Year screen (work mode): a countdown on 31 December, the wishes from midnight and on 1 January
+[
+	['counts down on 31 December', '2026-12-31T12:00:00Z', /^(12:00:00|11:59:\d\d)$/],
+	['counts down in the evening', '2026-12-31T21:30:00Z', /^02:(30:00|29:\d\d)$/],
+	['wishes on 1 January', '2027-01-01T12:00:00Z', /^2027$/],
+	['turns into the wishes at midnight', '2026-12-31T23:59:00Z', /^00:00:\d\d$/],
+	['not shown on 30 December', '2026-12-30T12:00:00Z', null],
+].forEach(([name, date, text]) => {
+	test(`New Year: ${name}`, async ({ page, record }) => {
+		test.skip(record, 'it does not ask the sites');
+		test.setTimeout(120_000);
+		await page.setViewportSize({ width: 1920, height: 1080 });
+		await openRotation(page, piResponses(Date.parse(date)), ['new-year', 'news'], WORK, null, Date.parse(date));
+		if (!text) {
+			expect(await shownScreen(page)).not.toBe('new-year');
+			return;
+		}
+		expect(await shownScreen(page)).toBe('new-year');
+		const year = page.locator('#new-year-html .year');
+		await expect(year).toHaveText(text);
+		const title = await page.locator('#new-year-html .title .top').evaluate((el) => el.offsetHeight / parseFloat(getComputedStyle(el).fontSize));
+		expect(title).toBeLessThan(2);
+		await page.clock.runFor(2000);
+		if (process.env.SHOT) {
+			await page.waitForTimeout(400); // the flaps finish turning
+			await page.screenshot({ path: `${process.env.SHOT}-${date.slice(0, 10)}-${date.slice(11, 13)}.png` });
+		}
+		if (date.includes('T23:59')) {
+			await page.clock.runFor(60_000);
+			await expect(year).toHaveText('2027');
 		}
 	});
 });
