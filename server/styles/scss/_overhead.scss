@@ -168,10 +168,10 @@
 
 		// page 2: radar and list. A large scope with labels joined to their aircraft by a line, and the list in alternating bands like the Gates page
 		.overhead-page.radar {
-			// the usual 3 px shadow and colour fringe smudge small text
+			// the usual 3 px shadow and colour fringe smudge small text; the big text of the list keeps them, like every other screen
 			.scope *,
-			.list,
-			.list *,
+			.list .column-headers *,
+			.list .small,
 			.map-credit {
 				@include u.text-shadow(1px, 0.5px);
 				--fringe-left: 0 0 0 transparent;
@@ -358,7 +358,7 @@
 						white-space: nowrap;
 						line-height: 17px;
 
-						.flight { font-family: 'Star4000 Large'; font-size: 12pt; }
+						.flight { font-family: 'Star4000'; font-size: 13pt; }
 						.height { font-family: 'Star4000 Small'; font-size: 12pt; color: av.$av-light-blue; }
 					}
 
@@ -405,7 +405,7 @@
 
 				.overhead-row {
 					height: 50px;
-					font-family: 'Star4000 Large';
+					font-family: 'Star4000';
 
 					&:nth-child(odd) { background: rgba(255, 255, 255, 0.07); }
 					&.closest { box-shadow: inset 4px 0 0 av.$av-yellow; }
