@@ -61,7 +61,7 @@ const copyStatic = () => ({
 	name: 'sky-paddock-static',
 	apply: 'build',
 	closeBundle() {
-		['images', 'robots.txt', 'manifest.json', 'sw.js'].forEach((item) => {
+		['images', 'robots.txt', 'manifest.json', 'sw.js', 'flyovers.json'].forEach((item) => {
 			cpSync(resolve(server, item), resolve(out, item), { recursive: true });
 		});
 	},

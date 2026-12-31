@@ -6,7 +6,7 @@ import WeatherDisplay from './weatherdisplay.mjs';
 import { registerDisplay } from './navigation.mjs';
 import fillFooter from './utils/footer.mjs';
 import {
-	flyoverFor, flyoverDay, countdown, routePosition, portoTime,
+	flyoverFor, flyoverDay, countdown, routePosition, portoTime, addFlyovers,
 } from './utils/flyover.mjs';
 import { LOCAL_TZ } from './utils/shifts.mjs';
 
@@ -24,6 +24,8 @@ class Flyover extends WeatherDisplay {
 	async getData(_weatherParameters) {
 		if (!super.getData(_weatherParameters)) return;
 
+		// without the file the screen still has the passes written in the code
+		addFlyovers(await fetch('flyovers.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => []));
 		this.flyover = flyoverFor(now());
 		if (!this.flyover) {
 			// no screens left, as well as no data, so that the start of the rotation does not wait for this one

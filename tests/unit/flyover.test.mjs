@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DateTime } from 'luxon';
 import {
-	FLYOVERS, flyoverFor, flyoverDay, countdown, routePosition,
+	FLYOVERS, addFlyovers, flyoverFor, flyoverDay, countdown, routePosition,
 } from '../../server/scripts/modules/utils/flyover.mjs';
 
 const lisbon = (iso) => DateTime.fromISO(iso, { zone: 'Europe/Lisbon' });
@@ -43,4 +43,15 @@ test('the place of the aircraft along the route', () => {
 	assert.equal(at('2026-12-24T11:17'), 3);
 	assert.equal(at('2026-12-24T11:29'), 6);
 	assert.equal(at('2026-12-24T11:30'), null);
+});
+
+test('flyovers.json adds good passes, replaces the same date and ignores the rest', () => {
+	const before = FLYOVERS.length;
+	const pass = (date, time) => ({ date, stops: [['Aveiro', '10:00'], ['Porto', time]] });
+	addFlyovers([pass('2027-03-28', '10:05'), null, { date: '2027-03-29', stops: [['Braga', '10:00']] }, pass('2027-03-30', '25:00')]);
+	addFlyovers([pass('2027-03-28', '10:09')]);
+	addFlyovers('nonsense');
+	assert.equal(FLYOVERS.length, before + 1);
+	assert.equal(flyoverFor(lisbon('2027-03-27T09:00')).stops[1][1], '10:09');
+	FLYOVERS.pop();
 });

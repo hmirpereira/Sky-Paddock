@@ -9,6 +9,16 @@ export const FLYOVERS = [{
 	],
 }];
 
+// the passes found by the script on hp-server arrive in flyovers.json: anything odd in it is ignored
+const good = ({ date, stops } = {}) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(stops) && stops.length <= 7
+	&& stops.every(([place, time]) => /^[A-Za-z .'-]{2,14}$/.test(place) && /^([01]\d|2[0-3]):[0-5]\d$/.test(time))
+	&& stops.some(([place]) => place === 'Porto');
+
+export const addFlyovers = (list) => (Array.isArray(list) ? list : []).filter((f) => f && good(f)).forEach((flyover) => {
+	const same = FLYOVERS.findIndex(({ date }) => date === flyover.date);
+	FLYOVERS.splice(same < 0 ? FLYOVERS.length : same, same < 0 ? 0 : 1, flyover);
+});
+
 export const portoTime = ({ stops }) => stops.find(([place]) => place === 'Porto')[1];
 
 // now: a luxon DateTime in Lisbon time; undefined when there is nothing to announce
