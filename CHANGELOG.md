@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.76.5** (31 December 2026, work version W0.76.5 beta): the group's flights (LH, LX, OS) stand out on the Overhead radar and are always in its list.
 - **1.76.4** (30 December 2026, work version W0.76.4 beta): the flight list of Overhead has the font, shadow and colour fringe of the other screens.
 - **1.76.3** (29 December 2026, work version W0.76.3 beta): Overhead uses the whole 16:9 width in personal mode too (radar and airport plan), as in work mode.
 - **1.76.2** (29 December 2026, work version W0.76.2 beta): Verstappen Jet: when the signal is lost high up and the destination is unknown, the screen says NO SIGNAL with the last sighting, instead of PARKED.

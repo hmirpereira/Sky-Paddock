@@ -366,6 +366,31 @@
 					&.closest .label { border-left-color: av.$av-yellow; }
 					&.closest .flight { color: av.$av-yellow; }
 
+					// the group's flights (LH, LX, OS): the ring and the box of the airport plan
+					&.group {
+						z-index: 3;
+
+						&::before {
+							content: '';
+							position: absolute;
+							left: -17px;
+							top: -17px;
+							width: 34px;
+							height: 34px;
+							box-sizing: border-box;
+							border: 2px solid av.$av-yellow;
+							border-radius: 50%;
+							background: rgba(0, 0, 0, 0.6);
+						}
+
+						.plane:not(.lh) { background-color: white; }
+						.label { background: av.$av-yellow; border-left-color: av.$av-yellow; }
+						.label .flight,
+						.label .height { color: av.$av-row-2; text-shadow: none; }
+						.label .trend.up { border-bottom-color: av.$av-row-2; }
+						.label .trend.down { border-top-color: av.$av-row-2; }
+					}
+
 					.dot {
 						position: absolute;
 						left: -3px;
@@ -430,6 +455,20 @@
 					.big:empty+.small { margin-top: 10px; }
 
 					>.dist { top: 12px; font-size: 17pt; line-height: 32px; }
+
+					// the group's flights: a yellow row, like their cards on Cancellations
+					&.group,
+					&.group:nth-child(odd) {
+						background: av.$av-yellow;
+						box-shadow: inset 0 -3px 0 av.$av-row-2; // apart from the next yellow row
+
+						>div,
+						.number,
+						.small { color: av.$av-row-2; text-shadow: none; }
+
+						.trend.up { border-bottom-color: av.$av-row-2; }
+						.trend.down { border-top-color: av.$av-row-2; }
+					}
 				}
 
 				.tail { position: absolute; left: 7px; top: 15px; width: 26px; height: 19px; object-fit: contain; filter: url(#tail-outline); }

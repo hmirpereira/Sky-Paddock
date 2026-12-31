@@ -545,11 +545,14 @@ class Overhead extends WeatherDisplay {
 			left: 2, right: 2 * RADAR_RADIUS - 2, top: 2, bottom: 2 * RADAR_RADIUS - 2,
 		}, taken);
 		const leaders = [];
-		const listed = this.radarAircraft.slice(0, LIST_ROWS_RADAR);
-		this.radarAircraft.forEach((ac) => {
+		// the group's flights are always in the list, whatever their distance, and get their boxes first
+		const groupFirst = [...this.radarAircraft].sort((a, b) => isGroup(b) - isGroup(a));
+		const picked = new Set(groupFirst.slice(0, LIST_ROWS_RADAR));
+		const listed = this.radarAircraft.filter((ac) => picked.has(ac));
+		groupFirst.forEach((ac) => {
 			const p = place(ac.lat, ac.lon);
 			const target = document.createElement('div');
-			target.className = `target${ac === this.closest ? ' closest' : ''}${ac.ground ? ' ground' : ''}`;
+			target.className = `target${ac === this.closest ? ' closest' : ''}${ac.ground ? ' ground' : ''}${isGroup(ac) ? ' group' : ''}`;
 			target.style.left = `${p.x}px`;
 			target.style.top = `${p.y}px`;
 			// aircraft on the ground: a dot at the airport, without a label
@@ -589,6 +592,7 @@ class Overhead extends WeatherDisplay {
 				dist: `${ac.dist.toFixed(0)}`,
 			});
 			if (ac === this.closest) row.classList.add('closest');
+			if (isGroup(ac)) row.classList.add('group');
 			row.querySelector('.trend').className = `trend ${trendOf(ac)}`;
 			const tail = row.querySelector('.tail');
 			const iata = tailCode(ac.iataAirline, ac.callsign ?? '');
