@@ -8,10 +8,12 @@ const CHECK_EVERY_MS = 15000;
 let line = [];
 let lastCheck = 0;
 
-// one line of the round for a track name, or none when nothing plays (the line is drawn like a headline, with its label)
+// one line of the round for a track name, or none when nothing plays (like a headline, but the label stays and only the name crawls)
 const musicLine = (track) => {
 	const text = plainText(track).trim();
-	return text ? [{ news: true, source: 'Now Playing:', text }] : [];
+	return text ? [{
+		news: true, fixedLabel: true, source: 'Now Playing:', text,
+	}] : [];
 };
 
 const check = async () => {

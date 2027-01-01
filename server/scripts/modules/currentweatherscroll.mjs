@@ -177,7 +177,7 @@ const allScreens = () => {
 };
 
 // a headline or an IPMA warning: its label, then the text, which crawls to the left until its end is shown.
-// In a headline the whole line crawls; in a warning only the text does, so its label stays in view.
+// In a headline the whole line crawls; in a warning or the Now Playing line only the text does, so its label stays in view.
 const drawNews = (item) => {
 	const layers = drawCondition(item.text, false, item);
 	// measure on the screen being shown (hidden screens have no size)
@@ -219,18 +219,21 @@ const drawCondition = (text, warning = false, news = null) => {
 		newLayer.className = warning ? 'text-layer warning' : 'text-layer';
 		const content = document.createElement('div');
 		content.className = 'text-content';
-		if (news?.alert) {
+		if (news?.alert || news?.fixedLabel) {
 			// "AVISO LARANJA  Precipitacao, ate TER 10 NOV 16:45": the label in the colour of the warning level
+			// ("Now Playing:" has the same layout, with the look of a headline's source)
 			newLayer.classList.add('alert');
+			if (news.fixedLabel) newLayer.classList.add('news');
 			const label = document.createElement('span');
-			label.className = `alert-label level-${news.level}`;
-			label.textContent = news.label;
+			label.className = news.fixedLabel ? 'news-source' : `alert-label level-${news.level}`;
+			// the space stays with the label, so it is still there while the name crawls
+			label.textContent = news.fixedLabel ? `${news.source} ` : news.label;
 			// the text sits in a window of its own: when it is too long only it crawls, the label stays
 			const frame = document.createElement('span');
 			frame.className = 'alert-window';
 			const crawler = document.createElement('span');
 			crawler.className = 'alert-text';
-			crawler.textContent = ` ${text}`;
+			crawler.textContent = news.fixedLabel ? text : ` ${text}`;
 			frame.appendChild(crawler);
 			content.append(label, frame);
 		} else if (news) {
