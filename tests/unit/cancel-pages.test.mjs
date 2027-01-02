@@ -28,3 +28,7 @@ test('only group flights, or none at all', () => {
 	assert.deepEqual(shown(['LH 1', 'OS 2']), [[['LH 1', 'OS 2'], []]]);
 	assert.deepEqual(shown([]), []);
 });
+
+test('the flights of one airline stay together, the airlines in the order of their first flight', () => {
+	assert.deepEqual(shown(['FR 1', 'TP 1', 'LX 1', 'FR 2', 'LH 1', 'TP 2', 'LX 2']), [[['LX 1', 'LX 2', 'LH 1'], ['FR 1', 'FR 2', 'TP 1', 'TP 2']]]);
+});

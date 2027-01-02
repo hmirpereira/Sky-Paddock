@@ -340,13 +340,13 @@ class WorkSchedule extends WeatherDisplay {
 			}
 			// the Pi adds the stand and the ETA of the arriving aircraft to the flight ("S32", "05:55"); empty until they are known
 			div('.stands', f.stand ?? '');
-			const eta = div('.etas', f.eta ?? '');
+			// (-1) or (+1) after an ETA of the day before or of the next day (etaDay, from the Pi)
+			const eta = div('.etas', f.eta && f.etaDay ? `${f.eta} (${f.etaDay > 0 ? '+' : ''}${f.etaDay})` : f.eta ?? '');
 			// minutes to the arrival in small under the ETA ("T-45"), as of the moment the page is drawn; nothing once it has passed.
 			// Under 20 minutes it is orange and blinks slowly, under 10 red and faster
-			// An ETA after the departure time is the arrival of the evening before (the aircraft stayed overnight): no countdown
-			const at = DateTime.fromISO(`${day.date}T${f.eta}`, { zone: LOCAL_TZ });
+			const at = DateTime.fromISO(`${day.date}T${f.eta}`, { zone: LOCAL_TZ }).plus({ days: f.etaDay ?? 0 });
 			const mins = Math.ceil(at.diffNow('minutes').minutes);
-			if (!later && at.isValid && mins >= 0 && !(f.time && f.eta > f.time)) {
+			if (!later && at.isValid && mins >= 0) {
 				const left = document.createElement('div');
 				left.className = 'left';
 				if (mins < 20) left.classList.add(mins < 10 ? 'now' : 'soon');

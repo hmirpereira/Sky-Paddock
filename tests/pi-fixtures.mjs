@@ -116,7 +116,7 @@ const gates = {
 			flights: [{
 				number: 'LX2067', time: '18:05', stand: 'S30', eta: '17:10', arrival: 'LX2066', ramp: 'OLGA',
 			}, {
-				number: 'OS492', time: '19:40', eta: '22:41', arrival: 'OS491',
+				number: 'OS492', time: '19:40', eta: '22:41', etaDay: -1, arrival: 'OS491',
 			}],
 		},
 	],
