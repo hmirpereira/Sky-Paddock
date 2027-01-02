@@ -52,6 +52,10 @@ class Metro extends WeatherDisplay {
 			due: d.due,
 		}));
 		this.elem.querySelector('.metro-rows').replaceChildren(...rows);
+		// a strike warning over the table, when the service sends one (nothing is reserved on a normal day)
+		const notice = plainText(this.data.notice ?? '');
+		this.elem.querySelector('.metro-notice').textContent = notice;
+		this.elem.querySelector('.main.metro').classList.toggle('strike', !!notice);
 		// "Updated 12:57", as on the Departures screen
 		fillFooter(this.elem, [], 0, 1, this.data.updated ? DateTime.fromISO(this.data.updated).setZone(ZONE) : null);
 

@@ -285,21 +285,52 @@ let shownScreen = { id: null, at: 0 };
 
 const isAviation = (index) => AVIATION.includes(displays[index]?.elemId);
 
+// work mode: the Gates (the Work Schedule, which shows only its Gates pages there) come back between every two other screens, for the
+// staff; the rotation of the others goes on from the one shown before them
+const GATES = 'work-schedule';
+let beforeGates = null;
+
+const ready = (index) => displays[index]?.status === STATUS.loaded && displays[index].timing.totalScreens > 0;
+
+const show = (index, direction) => {
+	const newDisplay = displays[index];
+	// hide all displays
+	hideAllCanvases();
+	// show the new display and navigate to an appropriate display
+	if (direction < 0) newDisplay.showCanvas(msg.command.lastFrame);
+	if (direction > 0) newDisplay.showCanvas(msg.command.firstFrame);
+	noteShown(newDisplay);
+};
+
 // find the next or previous available display
 const loadDisplay = (direction) => {
 	const totalDisplays = displays.length;
-	const curIdx = currentDisplayIndex();
-	let idx;
+	let curIdx = currentDisplayIndex();
+	// -1 when the Gates do not come between the screens: not work mode, or nothing to show on them
+	let gates = workMode() ? displays.findIndex((d) => d.elemId === GATES) : -1;
+	if (!ready(gates)) gates = -1;
+	if (gates >= 0) {
+		if (curIdx !== gates) {
+			beforeGates = curIdx;
+			show(gates, direction);
+			return;
+		}
+		curIdx = beforeGates ?? gates;
+	}
+	let idx = currentDisplayIndex();
 	for (let i = 0; i < totalDisplays; i += 1) {
 		// convert form simple 0-10 to start at current display index +/-1 and wrap
-		idx = wrap(curIdx + (i + 1) * direction, totalDisplays);
-		if (displays[idx].status === STATUS.loaded && displays[idx].timing.totalScreens > 0) break;
+		const next = wrap(curIdx + (i + 1) * direction, totalDisplays);
+		if (next !== gates && ready(next)) {
+			idx = next;
+			break;
+		}
 	}
 	// if new display index is less than current display a wrap occurred, test for reload timeout
 	if (idx <= curIdx && refreshCheck()) return;
 	if (direction > 0 && isAviation(curIdx) && !isAviation(idx)) {
 		// the aviation screens are over: go round again while a shift is near, up to 2 passes
-		const first = displays.findIndex((d, i) => isAviation(i) && d.status === STATUS.loaded && d.timing.totalScreens > 0);
+		const first = displays.findIndex((d, i) => i !== gates && isAviation(i) && ready(i));
 		// work mode: always, whatever the time (the shifts are not shown there); otherwise only near a shift
 		const soon = workMode() || shiftSoon(displays.find((d) => d.elemId === 'work-schedule')?.days ?? [], DateTime.now().setZone(LOCAL_TZ));
 		if (soon && aviationPass < AVIATION_PASSES && first >= 0) {
@@ -311,13 +342,7 @@ const loadDisplay = (direction) => {
 	} else if (!isAviation(curIdx)) {
 		aviationPass = 1;
 	}
-	const newDisplay = displays[idx];
-	// hide all displays
-	hideAllCanvases();
-	// show the new display and navigate to an appropriate display
-	if (direction < 0) newDisplay.showCanvas(msg.command.lastFrame);
-	if (direction > 0) newDisplay.showCanvas(msg.command.firstFrame);
-	noteShown(newDisplay);
+	show(idx, direction);
 };
 
 // get the current display index or value

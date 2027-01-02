@@ -16,52 +16,98 @@
 			top: 14px;
 		}
 
+		// the columns, the same for the headings, the next train and the following ones
 		.metro-head,
 		.metro-row {
-			display: flex;
+			display: grid;
+			// these widths are for the 640 px page; work mode has wider ones (_work-wide.scss)
+			grid-template-columns: 100px 1fr 105px 125px;
 			align-items: center;
-			padding: 0 10px;
+			padding: 0 14px;
 
-			.time { flex: none; width: 110px; }
-			.to { flex: 1; white-space: nowrap; overflow: hidden; }
-			.via { flex: none; width: 120px; text-align: center; }
-			.due { flex: none; width: 100px; text-align: right; }
+			white-space: nowrap;
+
+			// three dots: the Star4000 fonts have no ellipsis letter
+			.to { overflow: hidden; text-overflow: '...'; }
+			.via { text-align: center; }
+			.due { text-align: right; }
 		}
 
 		.metro-head {
-			height: 22px;
-			font-family: 'Star4000 Small';
-			font-size: 17px;
+			// read from across the room
+			height: 26px;
+			font-family: 'Star4000';
+			font-size: 21px;
 			color: av.$av-light-blue;
 		}
 
 		.metro-row {
-			height: 36px;
-			margin-bottom: 2px;
+			height: 35px;
+			margin-bottom: 3px;
 			background-color: av.$av-row-1;
-			font-size: 26px;
+			font-size: 27px;
 
 			// the font sits high in its line: down 2 px, to be in the middle of the row
 			>span {
 				position: relative;
 				top: 2px;
-				line-height: 34px;
+				line-height: 31px;
 			}
 
-			.via { font-size: 22px; }
+			.via { font-size: 23px; color: av.$av-light-blue; }
+			.due { color: av.$av-yellow; }
 
 			&.template { display: none; }
 
-			// the next train
+			// the next train: a big block, the minutes left as large as the screen allows
 			&:first-child {
-				height: 56px;
+				height: 82px;
+				margin-bottom: 8px;
 				background-color: av.$av-yellow;
 				color: av.$av-row-2;
 				text-shadow: none;
-				font-size: 34px;
 
-				>span { line-height: 48px; }
-				.via { font-size: 24px; }
+				>span { line-height: 56px; }
+				.time { font-size: 34px; }
+				.to { font-size: 30px; }
+				.via { font-size: 26px; color: av.$av-row-2; }
+				.due { font-size: 38px; color: av.$av-row-2; }
+			}
+		}
+	}
+}
+
+// a strike: a red band over the table, and lower rows so that the five departures stay
+.weather-display .main.metro.main {
+	.metro-notice { display: none; }
+
+	&.strike {
+		.metro-notice {
+			display: block;
+			// one line, or two for a long warning (three dates on the narrow page): never cut
+			margin-bottom: 4px;
+			padding: 5px 14px 3px;
+			white-space: normal;
+			text-align: center;
+			line-height: 27px;
+			font-size: 23px;
+			background-color: #b3141d;
+		}
+
+		.metro-row {
+			height: 27px;
+			margin-bottom: 2px;
+			font-size: 24px;
+
+			.via { font-size: 21px; }
+
+			>span { line-height: 23px; }
+
+			&:first-child {
+				height: 54px;
+				margin-bottom: 4px;
+
+				>span { line-height: 38px; }
 			}
 		}
 	}

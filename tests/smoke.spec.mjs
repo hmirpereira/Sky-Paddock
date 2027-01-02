@@ -483,7 +483,27 @@ test("Today's Team follows the Gates, also with an older saved order", async ({ 
 		// eslint-disable-next-line no-await-in-loop
 		await page.waitForTimeout(150);
 	}
-	expect(seen).toEqual(['work-schedule', 'team-today', 'metar']);
+	// work mode: the Gates come back between the others
+	expect(seen).toEqual(['work-schedule', 'team-today', 'work-schedule', 'metar']);
+});
+
+test('work mode: the Gates come back after every other screen', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	test.setTimeout(120_000);
+	await openRotation(page, piResponses(readMeta().time), ['work-schedule', 'departures', 'cancellations', 'news'], WORK);
+	const seen = [];
+	for (let steps = 0; steps < 150 && seen.length < 11; steps += 1) {
+		// eslint-disable-next-line no-await-in-loop
+		const shown = await shownScreen(page);
+		if (shown !== seen.at(-1)) seen.push(shown);
+		// eslint-disable-next-line no-await-in-loop
+		await page.evaluate(() => document.querySelector('#NavigateNext').click());
+		// eslint-disable-next-line no-await-in-loop
+		await page.waitForTimeout(150);
+	}
+	const others = seen.filter((id) => id !== 'work-schedule');
+	expect(seen.every((id, i) => (id === 'work-schedule') === (i % 2 === 0))).toBe(true);
+	expect([...new Set(others)].sort()).toEqual(['cancellations', 'departures', 'news']);
 });
 
 // work mode (a break room): with every screen turned on, only the screens for it are shown, and of the Work Schedule only the Gates page, of everybody's gates
@@ -1631,3 +1651,45 @@ test('Fuel Cost: up next week and the pumps, inside the safe area', async ({ pag
 		expect(clear).toEqual([true, true, true]);
 	});
 });
+
+// the widest the next train gets: two digits of minutes and the longest destination, all on one line of its block
+test('Next Metro: the next train stays on one line when it is 59 minutes away', async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const now = readMeta().time;
+	const pi = piResponses(now);
+	pi['/metro.json'].departures = [59, 79].map((minutes) => ({ time: new Date(now + minutes * 60_000).toISOString(), to: 'Estádio do Dragão', via: '15:00' }));
+	await openRotation(page, pi, ['metro'], WORK);
+	const due = page.locator('#metro-html .metro-rows .due').first();
+	await expect(due).toHaveText(/^5\d min$/);
+	expect(await due.evaluate((e) => e.scrollWidth <= e.clientWidth && e.offsetHeight <= e.parentElement.offsetHeight)).toBe(true);
+	// and the destination is not cut
+	expect(await page.locator('#metro-html .metro-rows .to').first().evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
+// finished, on now and still to come are three different panels
+test("Today's Team: a finished shift does not look like one still to come", async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const pi = piResponses(readMeta().time);
+	const shift = (name, start, end) => ({
+		name, code: 'CM8', start, end, own: null, spv: false,
+	});
+	pi['/schedule.json'].days[0].team = [shift('Amadeu', '03:30', '11:30'), shift('Carla', '11:00', '17:00'), shift('Elsa', '18:00', '23:00')];
+	await openRotation(page, pi, ['team-today'], WORK);
+	const panels = await page.locator('#team-today-html .team-column').evaluateAll((all) => all.map((e) => `${e.className} ${getComputedStyle(e).backgroundColor}`));
+	expect(panels.map((p) => p.split(' ')[1])).toEqual(['done', 'now', 'next']);
+	expect(new Set(panels.map((p) => p.slice(p.indexOf('rgb')))).size).toBe(3);
+});
+
+['Metro strike reported. Check before you go.', 'Metro strike on 30 Dec, 31 Dec and 1 Jan. Check before you go. Minimum service only.'].forEach((warning) => test(`Next Metro: a strike warning of ${warning.length} letters is whole and all the departures stay`, async ({ page, record }) => {
+	test.skip(record, 'it does not ask the sites');
+	const pi = piResponses(readMeta().time);
+	pi['/metro.json'].notice = warning;
+	await openRotation(page, pi, ['metro'], WORK);
+	const notice = page.locator('#metro-html .metro-notice');
+	await expect(notice).toHaveText(warning);
+	expect(await notice.evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)).toBe(true);
+	const footer = await page.locator('#metro-html .source-footer').boundingBox();
+	const bottoms = await page.locator('#metro-html .metro-rows .metro-row').evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().bottom));
+	expect(bottoms).toHaveLength(5);
+	expect(Math.max(...bottoms)).toBeLessThanOrEqual(footer.y + 4);
+}));

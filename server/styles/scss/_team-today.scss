@@ -5,6 +5,8 @@ $own: #7ee8ff;
 $ops: #7dff7d;
 // a finished shift: a neutral grey (the aviation grey-blue turns pink with the colour fringe of the page)
 $done: #b8c0c8;
+// the heading of the shift that is on now (and its key in the summary)
+$now: #e8f0ff;
 
 // Today's Team (work mode only): a column per shift. Page px of the 854 x 310 main area; the text stays 30 px in from the sides (overscan)
 .weather-display .main.team-today.main {
@@ -30,16 +32,30 @@ $done: #b8c0c8;
 		// one or two shifts only: not stretched over the whole screen
 		max-width: 260px;
 		min-width: 0;
-		border-left: 1px solid #25408f;
+		// a gap between the shifts: each column is its own panel
+		margin: 0 2px;
+		background-color: #0a1552;
 
-		&.now { background-color: #12308a; }
-		&:last-child { border-right: 1px solid #25408f; }
+		// who is working now: a lit panel under a white heading
+		&.now {
+			background-color: #17399e;
+
+			.head { background-color: $now; color: av.$av-row-2; text-shadow: none; }
+			.head .start { color: av.$av-row-2; }
+		}
 
 		&.crowded {
 			flex: 2 1 0;
 			max-width: 520px;
 		}
-		&.done { color: $done; }
+		// a finished shift: no panel and no heading band, only an outline (a shift still to come keeps both)
+		&.done {
+			color: $done;
+			background-color: transparent;
+			box-shadow: inset 0 0 0 1px #25408f;
+
+			.head { background-color: transparent; border-bottom: 1px solid #25408f; }
+		}
 	}
 
 	.head {
@@ -113,8 +129,15 @@ $done: #b8c0c8;
 
 	// a finished shift: the marks keep their colour (the legend stays true) but fade
 	.done .person.own,
-	.done .person.ops,
-	.done .person.spv span { opacity: 0.7; }
+	.done .person.ops { opacity: 0.7; }
+
+	// a supervisor who has gone: only the outline, so the eye finds the one on shift first
+	.done .person.spv span {
+		background-color: transparent;
+		color: $done;
+		box-shadow: inset 0 0 0 2px av.$av-yellow;
+		opacity: 0.7;
+	}
 
 	.team-summary {
 		position: absolute;
@@ -123,15 +146,16 @@ $done: #b8c0c8;
 		bottom: 6px;
 		display: flex;
 		justify-content: center;
-		gap: 34px;
+		gap: 28px;
 		font-family: 'Star4000';
-		font-size: 19px;
+		font-size: 17px;
 		line-height: 24px;
 		text-transform: uppercase;
 
 		b { font-weight: normal; color: av.$av-yellow; }
 		i { font-style: normal; }
-		.key-now { padding: 0 8px; background-color: #12308a; }
+		// the same white edge as the heading of the shift on now, without outshining the names
+		.key-now { padding: 0 8px; background-color: #17399e; box-shadow: inset 0 4px 0 $now; }
 		.key-own { padding: 0 8px; box-shadow: inset 0 0 0 2px $own; }
 		.key-ops { padding: 0 8px; box-shadow: inset 0 0 0 2px $ops; }
 		.key-spv { padding: 0 8px; background-color: av.$av-yellow; color: av.$av-row-2; text-shadow: none; }

@@ -106,6 +106,15 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 	// Next Metro: the whole width, inside the safe area
 	#metro-html .main.metro {
 		.metro-board { left: 34px; width: 786px; }
+		.metro-head,
+		.metro-row { grid-template-columns: 120px 1fr 140px 180px; }
+
+		.metro-row:first-child {
+			.time { font-size: 40px; }
+			.to { font-size: 35px; }
+			.via { font-size: 28px; }
+			.due { font-size: 46px; }
+		}
 	}
 
 	// Disruptions: the whole width, inside the safe area

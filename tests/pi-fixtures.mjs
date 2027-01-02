@@ -55,7 +55,7 @@ const metro = (now) => ({
 	stop: 'Aeroporto',
 	via: 'Trindade',
 	updated: iso(now - 30 * MIN),
-	departures: [6, 26, 46, 66, 86, 106, 126].map((minutes, i) => ({ time: iso(now + minutes * MIN), to: i % 3 ? 'Estádio do Dragão' : 'Trindade', via: '14:01' })),
+	departures: [6, 26, 46, 66, 86, 106, 126].map((minutes, i) => ({ time: iso(now + minutes * MIN), to: i % 3 ? 'Estádio do Dragão' : 'Trindade', via: new Date(now + (minutes + 28) * MIN).toLocaleTimeString('en-GB', { timeZone: 'Europe/Lisbon', hour: '2-digit', minute: '2-digit' }) })),
 });
 
 // small airport plan near Lisbon (lines of [lat, lon]), as the Pi serves the real one
