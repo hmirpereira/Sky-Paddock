@@ -514,7 +514,7 @@ test('work mode shows only the work screens, News and the weather screens that a
 		await page.waitForTimeout(100);
 	}
 	// the work screens are always there; the others can only be the weather screens and News (work-mode allowed list, utils/work-mode.mjs)
-	const allowed = ['work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover', 'news', 'hazards', 'current-weather', 'hourly-graph',
+	const allowed = ['work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover', 'metro', 'news', 'hazards', 'current-weather', 'hourly-graph',
 		'travel', 'regional-forecast', 'extended-forecast', 'almanac', 'radar', 'pollen'];
 	expect(['cancellations', 'departures', 'extended-forecast', 'metar', 'overhead', 'work-schedule'].every((screen) => seen.has(screen))).toBe(true);
 	expect([...seen].every((screen) => allowed.includes(screen))).toBe(true);
@@ -952,7 +952,7 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 
 // nothing on top of anything, on every aviation screen and the News, in both modes, on every page: the boxes of the letters (the line box less the room the font
 // keeps above and below the letters) and of the pictures of a screen do not overlap; the header (the clock, the two lines of the title) is a design of its own
-['work', 'personal'].forEach((mode) => ['work-schedule', 'team-today', 'departures', 'cancellations', 'overhead', 'news', 'birthday'].filter((id) => mode === 'work' || id !== 'birthday').forEach((id) => {
+['work', 'personal'].forEach((mode) => ['work-schedule', 'team-today', 'departures', 'cancellations', 'overhead', 'news', 'birthday', 'metro'].filter((id) => mode === 'work' || id !== 'birthday').forEach((id) => {
 	test(`${id} (${mode}): no text or picture is on top of another, on any page`, async ({ page, record }) => {
 		test.skip(record, 'it does not ask the sites');
 		test.setTimeout(180_000);
@@ -1274,7 +1274,7 @@ test('address: short names, mode=work, screens= and clean=true; the permalink is
 			scan: true, vignette: true, dark: '3.00', wide: true, kiosk: false,
 		});
 		if (mode === 'work') {
-			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'disruptions', 'flyover', 'merry-christmas', 'metar', 'new-year', 'overhead', 'team-today', 'work-schedule']);
+			expect(on).toEqual(['birthday', 'cancellations', 'current-weather', 'departures', 'disruptions', 'flyover', 'merry-christmas', 'metar', 'metro', 'new-year', 'overhead', 'team-today', 'work-schedule']);
 		} else {
 			expect(on).toContain('hazards');
 			expect(on).toContain('plex');

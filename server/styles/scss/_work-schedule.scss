@@ -409,11 +409,13 @@
 }
 
 // the subtitle (second line of the title) a little smaller than the title itself, like the F1 screens
+#metro-html .header .title.dual .bottom,
 #work-schedule-html .header .title.dual .bottom {
 	font-size: 20pt;
 }
 
 // work mode: the "Today" / "Tomorrow" under "Gates" smaller still
+.work-mode #metro-html .header .title.dual .bottom,
 .work-mode #work-schedule-html .header .title.dual .bottom {
 	font-size: 15pt;
 }

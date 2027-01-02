@@ -103,6 +103,11 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 		.cancellations-total { left: 34px; }
 	}
 
+	// Next Metro: the whole width, inside the safe area
+	#metro-html .main.metro {
+		.metro-board { left: 34px; width: 786px; }
+	}
+
 	// Disruptions: the whole width, inside the safe area
 	#disruptions-html .main.disruptions .board {
 		left: 34px;
@@ -139,6 +144,7 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 		}
 	}
 
+	#metro-html .header .title.dual,
 	#work-schedule-html .header .title.dual {
 		.top { top: -1px; }
 		.bottom { top: 34px; }

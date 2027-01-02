@@ -14,6 +14,7 @@
 		"pollen": "loaded",
 		"work-schedule": "loaded",
 		"metar": "loaded",
+		"metro": "loaded",
 		"departures": "loaded",
 		"cancellations": "loaded",
 		"birthday": "disabled",

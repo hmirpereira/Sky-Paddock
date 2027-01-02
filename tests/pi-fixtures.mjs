@@ -50,6 +50,14 @@ const cancelled = (now) => ({
 	],
 });
 
+const metro = (now) => ({
+	line: 'E',
+	stop: 'Aeroporto',
+	via: 'Trindade',
+	updated: iso(now - 30 * MIN),
+	departures: [6, 26, 46, 66, 86, 106, 126].map((minutes, i) => ({ time: iso(now + minutes * MIN), to: i % 3 ? 'Estádio do Dragão' : 'Trindade', via: '14:01' })),
+});
+
 // small airport plan near Lisbon (lines of [lat, lon]), as the Pi serves the real one
 const airportPlan = {
 	name: 'LIS',
@@ -295,6 +303,7 @@ const health = (now) => ({ generated: iso(now), problems: [] });
 const piResponses = (now) => ({
 	'/flights.json': flights(now),
 	'/cancelled.json': cancelled(now),
+	'/metro.json': metro(now),
 	'/overhead.json': overhead(now),
 	'/schedule.json': schedule(now),
 	'/f1jet.json': f1jet(now),

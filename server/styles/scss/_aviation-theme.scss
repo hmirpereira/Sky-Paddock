@@ -27,6 +27,7 @@ $av-yellow: #ffad00;
 #team-today-html,
 #disruptions-html,
 #flyover-html,
+#metro-html,
 #merry-christmas-html,
 #new-year-html,
 #work-schedule-html {
@@ -55,6 +56,7 @@ $av-yellow: #ffad00;
 .wide.team-today #container,
 .wide.disruptions #container,
 .wide.flyover #container,
+.wide.metro #container,
 .wide.merry-christmas #container,
 .wide.new-year #container {
 	background: url(/images/BackGround1_1_wide_aviation.png);
@@ -62,6 +64,7 @@ $av-yellow: #ffad00;
 
 .weather-display .main.departures.main,
 .weather-display .main.cancellations.main,
+.weather-display .main.metro.main,
 .weather-display .main.work-schedule.main {
 	// the rows may end above the bottom bar (the Gates rows stop 13 px short): the dark of the last row fills what is left, so the page behind does not show
 	background-color: $av-row-2;

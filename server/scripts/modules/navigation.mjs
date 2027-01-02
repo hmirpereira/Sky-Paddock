@@ -28,7 +28,7 @@ const DEFAULT_ORDER = [
 	'travel', 'regional-forecast', 'extended-forecast', 'almanac',
 	'radar', 'pollen', 'work-schedule', 'team-today',
 	'departures', 'disruptions', 'cancellations', 'overhead', 'metar', 'flyover',
-	'news', 'fuel', 'f1-last-race', 'f1-grid', 'f1-telemetry',
+	'metro', 'news', 'fuel', 'f1-last-race', 'f1-grid', 'f1-telemetry',
 	'f1-standings', 'f1-next-race', 'f1-jet', 'f1-photo',
 	'plex', 'plex-now', 'status',
 ];
@@ -439,7 +439,7 @@ const registerDisplay = (display) => {
 const DISPLAY_GROUPS = [
 	{ title: 'Weather', ids: null },
 	{ title: 'Aviation', ids: ['work-schedule', 'departures', 'disruptions', 'cancellations', 'overhead', 'metar', 'flyover'] },
-	{ title: 'Work', ids: ['birthday', 'merry-christmas', 'new-year', 'team-today'] },
+	{ title: 'Work', ids: ['birthday', 'merry-christmas', 'new-year', 'team-today', 'metro'] },
 	{ title: 'News', ids: ['news', 'fuel'] },
 	{ title: 'Media', ids: ['plex', 'plex-now'] },
 	{ title: 'Formula 1', ids: ['f1-last-race', 'f1-photo', 'f1-grid', 'f1-telemetry', 'f1-standings', 'f1-next-race', 'f1-jet'] },

@@ -7,9 +7,9 @@ import { ignoresStored } from './url-settings.mjs';
 const WEATHER_SCREENS = ['hazards', 'current-weather', 'hourly-graph', 'travel', 'extended-forecast', 'almanac'];
 // the screens that exist only in work mode (Birthday: on the day somebody of the roster has a birthday; Merry Christmas: 24 and 25 December)
 const WORK_ONLY_SCREENS = ['birthday', 'merry-christmas', 'new-year'];
-const WORK_SCREENS = ['birthday', 'merry-christmas', 'new-year', 'work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover', 'news', ...WEATHER_SCREENS];
+const WORK_SCREENS = ['birthday', 'merry-christmas', 'new-year', 'work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover', 'metro', 'news', ...WEATHER_SCREENS];
 // the ones that are on by default in work mode (the other allowed ones are there, switched off)
-const WORK_DEFAULT_ON = ['birthday', 'merry-christmas', 'new-year', 'current-weather', 'work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover'];
+const WORK_DEFAULT_ON = ['birthday', 'merry-christmas', 'new-year', 'current-weather', 'work-schedule', 'team-today', 'departures', 'cancellations', 'disruptions', 'overhead', 'metar', 'flyover', 'metro'];
 
 const workMode = () => !!settings.workMode?.value;
 
