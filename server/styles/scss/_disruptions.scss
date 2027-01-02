@@ -14,9 +14,10 @@ $quiet: #8d9bbd;
 	&.main {
 		overflow: hidden;
 		background-color: av.$av-row-2;
-		font-family: 'Star4000 Large';
+		font-family: 'Star4000';
 		color: white;
 		white-space: nowrap;
+		@include u.text-shadow();
 
 		.board {
 			position: absolute;
@@ -25,9 +26,10 @@ $quiet: #8d9bbd;
 			top: 4px;
 		}
 
-		// the usual 3 px shadow and colour fringe make two lines look written on top of each other
-		.board,
-		.board * {
+		// the usual 3 px shadow and colour fringe smudge small text; the big text keeps them, like every other screen
+		.columns *,
+		.strike i,
+		.small {
 			@include u.text-shadow(1px, 0.5px);
 			--fringe-left: 0 0 0 transparent;
 			--fringe-right: 0 0 0 transparent;
@@ -91,10 +93,11 @@ $quiet: #8d9bbd;
 
 		// what is fine is quiet; white, yellow and red are for what matters
 		.big {
-			overflow: hidden;
+			// clipped at the sides only: a tight line must never cut the top of the letters
+			overflow-x: clip;
 			text-overflow: ellipsis;
-			font-size: 24px;
-			line-height: 28px;
+			font-size: 22px;
+			line-height: 23px;
 
 			&.normal { color: av.$av-light-blue; }
 			&.watch { color: av.$av-yellow; }
@@ -103,7 +106,7 @@ $quiet: #8d9bbd;
 
 		// the weather words have 14 letters at most (utils/disruptions.mjs) to fit their column
 		.now .big,
-		.later .big { font-size: 22px; }
+		.later .big { font-size: 20px; }
 
 		.next .big { color: white; }
 
@@ -111,8 +114,8 @@ $quiet: #8d9bbd;
 
 		.small {
 			overflow: hidden;
-			margin-top: 2px;
-			line-height: 18px;
+			margin-top: 0;
+			line-height: 16px;
 			color: av.$av-light-blue;
 		}
 
@@ -162,7 +165,7 @@ $quiet: #8d9bbd;
 body:not(.work-mode) .weather-display .main.disruptions.main {
 	.big,
 	.now .big,
-	.later .big { font-size: 17px; }
+	.later .big { font-size: 17px; line-height: 18px; }
 	.small { font-size: 13px; }
 	.place .iata { font-size: 28px; }
 	.place .level { left: 66px; right: 3px; font-size: 15px; }

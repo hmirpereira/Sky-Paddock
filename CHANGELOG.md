@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.76.8** (2 January 2027, work version W0.76.8 beta): Gates lists the group's flights (LH, LX, OS) of the FLIC page that nobody has in the team file, as "Sem equipa definida"; Disruptions has the font, shadow and colour fringe of the other screens, closer lines and letters no longer cut at the top.
 - **1.76.7** (1 January 2027, work version W0.76.7 beta): in the bottom line the `Now Playing:` label stays in place and only a track name that is too long crawls.
 - **1.76.6** (31 December 2026, work version W0.76.6 beta): the Flyover screen also reads passes from flyovers.json, which a script on the home server fills around Easter, Christmas and New Year.
 - **1.76.5** (31 December 2026, work version W0.76.5 beta): the group's flights (LH, LX, OS) stand out on the Overhead radar and are always in its list.
