@@ -28,3 +28,7 @@ test('too many of the group to stay (a strike): paged like the rest, none lost',
 	const total = shown([...many('LH', 20), 'FR 1']).flat(2).reduce((sum, g) => sum + Number(g.split(':')[1]), 0);
 	assert.equal(total, 21);
 });
+
+test('the codes of one airline make one group', () => {
+	assert.deepEqual(shown(['U2 1', 'EC 2', 'DS 3']), [[['U2:3']]]);
+});

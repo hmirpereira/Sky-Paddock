@@ -25,9 +25,46 @@ const el = (className, text = '') => {
 	return node;
 };
 
-// the names when the service does not send one
+// the names of the airlines that fly from Porto: the FLIC page of the airport gives only the code
 const AIRLINE_NAMES = {
-	LH: 'Lufthansa', LX: 'Swiss', OS: 'Austrian',
+	'4Y': 'Discover',
+	AC: 'Air Canada',
+	AD: 'Azul',
+	AF: 'Air France',
+	AT: 'Royal Air Maroc',
+	AY: 'Finnair',
+	AZ: 'ITA Airways',
+	BA: 'British Airways',
+	BT: 'airBaltic',
+	DY: 'Norwegian',
+	EI: 'Aer Lingus',
+	EK: 'Emirates',
+	EN: 'Air Dolomiti',
+	EW: 'Eurowings',
+	FR: 'Ryanair',
+	HV: 'Transavia',
+	IB: 'Iberia',
+	KL: 'KLM',
+	LG: 'Luxair',
+	LH: 'Lufthansa',
+	LO: 'LOT',
+	LS: 'Jet2',
+	LX: 'Swiss',
+	NI: 'Portugalia',
+	OS: 'Austrian',
+	S4: 'Azores Airlines',
+	SK: 'SAS',
+	SN: 'Brussels Airlines',
+	TK: 'Turkish Airlines',
+	TP: 'TAP',
+	TS: 'Air Transat',
+	U2: 'easyJet',
+	UA: 'United',
+	UX: 'Air Europa',
+	V7: 'Volotea',
+	VY: 'Vueling',
+	W6: 'Wizz Air',
+	WK: 'Edelweiss',
 };
 
 // the title of an airline: its tail, its name and a line to the end of the column

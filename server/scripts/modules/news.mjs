@@ -14,6 +14,7 @@ import {
 import { plainText } from './utils/text.mjs';
 import fillFooter from './utils/footer.mjs';
 import f1Title from './utils/f1-title.mjs';
+import { workMode } from './utils/work-mode.mjs';
 
 const NEWS_TZ = 'Europe/Lisbon';
 const ROWS_PER_PAGE = 3;
@@ -39,7 +40,8 @@ class News extends WeatherDisplay {
 		const data = await newsFresh();
 		// the most recent first, at most two from each source, so both F1 sources get a place
 		const perSource = {};
-		const f1 = (data.f1 ?? []).filter((item) => {
+		// no Formula 1 in work mode (the break room): neither its page nor its logos in the bottom bar
+		const f1 = (workMode() ? [] : data.f1 ?? []).filter((item) => {
 			perSource[item.source] = (perSource[item.source] ?? 0) + 1;
 			return perSource[item.source] <= 2;
 		}).slice(0, F1_ROWS);
@@ -50,7 +52,7 @@ class News extends WeatherDisplay {
 			this.setStatus(STATUS.noData);
 			return;
 		}
-		this.sources = data.sources ?? [];
+		this.sources = (data.sources ?? []).filter((source) => !workMode() || !isF1Source(source));
 		this.pages = [];
 		for (let i = 0; i < items.length; i += ROWS_PER_PAGE) this.pages.push({ items: items.slice(i, i + ROWS_PER_PAGE) });
 		if (aviation.length) this.pages.push({ aviation: true, items: aviation });

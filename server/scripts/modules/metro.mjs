@@ -52,8 +52,8 @@ class Metro extends WeatherDisplay {
 			due: d.due,
 		}));
 		this.elem.querySelector('.metro-rows').replaceChildren(...rows);
-		const updated = this.data.updated ? [`Last updated ${clock(this.data.updated)}`] : [];
-		fillFooter(this.elem, updated);
+		// "Updated 12:57", as on the Departures screen
+		fillFooter(this.elem, [], 0, 1, this.data.updated ? DateTime.fromISO(this.data.updated).setZone(ZONE) : null);
 
 		this.finishDraw();
 	}

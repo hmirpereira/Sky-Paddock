@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.76.12** (2 January 2027, work version W0.76.12 beta): the Cancellations screen names the airline when the source gives only the code; in work mode News has no F1 page; a gate with no team says "No team assigned, Contact duty SPV"; Next Metro says "Updated" like Departures.
 - **1.76.11** (2 January 2027, work version W0.76.11 beta): new Next Metro screen with the next departures of line E from the airport (Pi only; on by default in work mode, off otherwise).
 - **1.76.10** (2 January 2027, work version W0.76.10 beta): the Cancellations screen has a title for each airline with its flights under it, in one column when they fit and two when they do not, with more room round the text.
 - **1.76.9** (2 January 2027, work version W0.76.9 beta): the Gates page marks an ETA of the day before with (-1) and one of the next day with (+1); the Cancellations screen keeps the flights of one airline together.

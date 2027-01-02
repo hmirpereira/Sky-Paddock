@@ -325,8 +325,11 @@ class WorkSchedule extends WeatherDisplay {
 				});
 			};
 			// a flight of the group that the team file has nobody for (the Pi adds it from the FLIC page with an empty "with")
-			if (!staff.length) crewLine(['Sem equipa definida']);
-			else if (workMode()) crewLine(staff);
+			if (!staff.length) {
+				crewLine(['No team assigned']);
+				// who to ask, in small under it
+				div('.crew', 'Contact duty SPV').className = 'hint';
+			} else if (workMode()) crewLine(staff);
 			else if (staff.length <= 2) staff.forEach((name) => crewLine([name]));
 			else for (let i = 0; i < staff.length; i += 2) crewLine(staff.slice(i, i + 2));
 			// a star to the right of the names of a gate that the Pi marks (who makes a starred team is set on the Pi, not here)

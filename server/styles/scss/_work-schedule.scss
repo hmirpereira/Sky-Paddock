@@ -284,6 +284,13 @@
 					}
 				}
 
+				.crew .hint {
+					font-family: 'Star4000 Small';
+					font-size: 14pt;
+					line-height: 14px;
+					color: #b5d0ff;
+				}
+
 				.crew {
 					position: relative;
 					font-size: 14pt; // every name the same size, alone on a line or two on a line (a gate of three or more), so that long names are not cut

@@ -7,11 +7,17 @@ const TITLE = 30;
 const ROW = 32;
 const HEIGHT = 260;
 
+// codes of the same airline (easyJet Europe and Switzerland, Ryanair UK, Wizz Air Malta, Transavia France)
+const FAMILY = {
+	EC: 'U2', DS: 'U2', RK: 'FR', W4: 'W6', TO: 'HV',
+};
+
 // the flights of one airline together, the airlines in the order of their first flight, each in the order given
 const groups = (flights) => {
 	const byCode = new Map();
 	flights.forEach((f) => {
-		const code = f.number.slice(0, 2);
+		const prefix = f.number.slice(0, 2);
+		const code = FAMILY[prefix] ?? prefix;
 		if (!byCode.has(code)) byCode.set(code, []);
 		byCode.get(code).push(f);
 	});

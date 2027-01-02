@@ -1114,7 +1114,7 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	const screen = page.locator('#cancellations-html');
 	const boxes = screen.locator('.cancellations-row');
 	// a title per airline, the group's first; six flights do not fit in one column
-	await expect(screen.locator('.cancellations-airline .name')).toHaveText(['Lufthansa', 'Swiss', 'UA', 'FR', 'EC', 'TP']);
+	await expect(screen.locator('.cancellations-airline .name')).toHaveText(['Lufthansa', 'Swiss', 'United', 'Ryanair', 'easyJet', 'TAP']);
 	await expect(screen.locator('.cancellations-row .flight')).toHaveText(['LH1179', 'LX2067', 'UA145', 'FR5047', 'EC9044', 'TP1934']);
 	await expect(screen.locator('.cancellations-row.ours')).toHaveCount(2);
 	await expect(screen.locator('.check')).toHaveCount(2);
