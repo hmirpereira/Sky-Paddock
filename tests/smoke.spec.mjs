@@ -1087,6 +1087,9 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	expect(shown).toEqual({
 		key: 5, ops: ['Extra 0', 'Valdemar4:30'], heads: ['CM8', 'CV8', 'CV8', 'CN8', 'CV8', 'CN8', 'CN8'], people: 31, total: '31', own: '9h', spv: 'Baltasar', widths: true, sizes: 1, wideHeads: 0, cut: 0,
 	});
+	// the sky of a heading follows the shift code
+	await expect(page.locator('#team-today-html .team-column').first()).toHaveClass(/sky-night/);
+	await expect(page.locator('#team-today-html .team-column').nth(1)).toHaveClass(/sky-day/);
 	if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${mode}.png` });
 }));
 

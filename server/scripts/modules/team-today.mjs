@@ -13,6 +13,10 @@ import { plainText } from './utils/text.mjs';
 import { LOCAL_TZ, teamDay } from './utils/shifts.mjs';
 import { columns, onNow, ownLabel } from './utils/team.mjs';
 
+// the sky of a shift's heading, by its code: CM is the night (it starts at 3:30), CV the day, CN ends with the sunset; without a code, the day
+const SKIES = { M: 'night', V: 'day', N: 'dusk' };
+const sky = (codes) => SKIES[codes[0]?.[1]] ?? 'day';
+
 const SERVICE_URL = 'http://127.0.0.1:8095/schedule.json';
 
 const el = (tag, className, text = '') => {
@@ -90,7 +94,7 @@ class TeamToday extends WeatherDisplay {
 		container.replaceChildren(...list.map((column) => {
 			// a crowded shift gets the width of two columns, for its two columns of names
 			const crowded = lines(column) > 10;
-			const box = el('div', `team-column ${column.state}${crowded ? ' crowded' : ''}`);
+			const box = el('div', `team-column ${column.state} sky-${sky(column.codes)}${crowded ? ' crowded' : ''}`);
 			const head = el('div', 'head');
 			// the shift code big and the start time small; a Pi that sends no codes yet shows the start alone
 			const { codes, start } = column;

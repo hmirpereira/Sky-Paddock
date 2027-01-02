@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.76.14** (2 January 2027, work version W0.76.14 beta): on Today's Team each shift heading is a pixel-art sky by its code (night, day, sunset), with names on plates and no frame round the columns.
 - **1.76.13** (2 January 2027, work version W0.76.13 beta): new look for Today's Team (three shift states) and Next Metro (next train in a large block), a metro strike warning from the news, and in work mode the Gates come back after every other screen.
 - **1.76.12** (2 January 2027, work version W0.76.12 beta): the Cancellations screen names the airline when the source gives only the code; in work mode News has no F1 page; a gate with no team says "No team assigned, Contact duty SPV"; Next Metro says "Updated" like Departures.
 - **1.76.11** (2 January 2027, work version W0.76.11 beta): new Next Metro screen with the next departures of line E from the airport (Pi only; on by default in work mode, off otherwise).
