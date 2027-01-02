@@ -2,6 +2,7 @@
 
 One line per version, newest first (the subject of its commit; the details are in the README). Add the new version here when publishing.
 
+- **1.76.10** (2 January 2027, work version W0.76.10 beta): the Cancellations screen has a title for each airline with its flights under it, in one column when they fit and two when they do not, with more room round the text.
 - **1.76.9** (2 January 2027, work version W0.76.9 beta): the Gates page marks an ETA of the day before with (-1) and one of the next day with (+1); the Cancellations screen keeps the flights of one airline together.
 - **1.76.8** (2 January 2027, work version W0.76.8 beta): Gates lists the group's flights (LH, LX, OS) of the FLIC page that nobody has in the team file, as "Sem equipa definida"; Disruptions has the font, shadow and colour fringe of the other screens, closer lines and letters no longer cut at the top.
 - **1.76.7** (1 January 2027, work version W0.76.7 beta): in the bottom line the `Now Playing:` label stays in place and only a track name that is too long crawls.

@@ -1,7 +1,7 @@
 @use 'shared/_utils'as u;
 @use 'aviation-theme'as av;
 
-// Cancellations: the group's flights as yellow cards, the others in small rows. Page px of the 310 px main area; set widths, not
+// Cancellations: a title per airline with its flights under it, the group's in yellow. Page px of the 310 px main area; set widths, not
 // "right", because the city names are measured when the screen is drawn, before the page has its size
 .weather-display .main.cancellations {
 	&.main {
@@ -10,123 +10,61 @@
 		color: white;
 		@include u.text-shadow();
 
+		// one or two columns of airlines; the heights of a title and of a row are also in utils/cancel-pages.mjs
 		.cancellations-board {
 			position: absolute;
 			left: 12px;
 			width: 616px;
-			top: 8px;
+			top: 14px;
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 10px;
+
+			&.single { grid-template-columns: 1fr; }
 		}
 
+		.cancellations-column { min-width: 0; }
+
 		.tail {
+			flex: none;
+			width: 32px;
+			height: 23px;
 			object-fit: contain;
 			filter: url(#tail-outline); // a thin white outline (index.ejs)
 		}
 
-		.check,
-		.day {
-			font-family: 'Star4000 Small';
-			text-transform: uppercase;
-		}
-
-		.cancellations-cards {
-			display: grid;
-			grid-template-columns: 1fr 1fr;
-			gap: 8px 10px;
-
-			&.single { grid-template-columns: 1fr; }
-			&:not(:empty) { margin-bottom: 10px; }
-		}
-
-		.cancellations-row.card {
-			position: relative;
-			height: 112px;
-			min-width: 0;
-			background-color: av.$av-yellow;
-			color: av.$av-row-2;
-			text-shadow: none;
-
-			.tail {
-				position: absolute;
-				left: 12px;
-				top: 12px;
-				width: 56px;
-				height: 39px;
-			}
-
-			.flight {
-				position: absolute;
-				left: 80px;
-				top: 8px;
-				font-size: 34px;
-				line-height: 48px;
-			}
-
-			.time {
-				position: absolute;
-				right: 12px;
-				top: 8px;
-				font-size: 34px;
-				line-height: 48px;
-				color: #a00000;
-			}
-
-			.bottom {
-				position: absolute;
-				left: 12px;
-				right: 12px;
-				bottom: 6px;
-				display: flex;
-				align-items: baseline;
-				gap: 10px;
-
-				.city {
-					flex: 1;
-					font-size: 32px;
-					line-height: 44px;
-				}
-
-				.check,
-				.day { font-size: 19px; }
-
-				.day:empty { display: none; }
-			}
-		}
-
-		// two rows of cards: a little lower
-		.cancellations-cards.double .cancellations-row.card {
-			height: 86px;
-
-			.tail { top: 7px; }
-			.flight,
-			.time { top: 2px; line-height: 44px; }
-			.bottom { bottom: 1px; }
-			.bottom .city { line-height: 38px; }
-		}
-
-		.cancellations-rows {
-			display: grid;
-			grid-auto-flow: column;
-			grid-template-columns: 616px;
-			column-gap: 10px;
-		}
-
-		.cancellations-rows .cancellations-row {
+		.cancellations-airline {
 			display: flex;
 			align-items: center;
 			gap: 10px;
-			height: 34px;
-			margin-bottom: 2px;
+			height: 30px;
 			padding: 0 8px;
-			box-sizing: border-box;
+
+			.name {
+				flex: none;
+				font-size: 24px;
+				line-height: 28px;
+				color: av.$av-yellow;
+				white-space: pre;
+			}
+
+			.rule {
+				flex: 1;
+				height: 2px;
+				background-color: av.$av-light-blue;
+			}
+		}
+
+		.cancellations-row {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			height: 30px;
+			margin-bottom: 2px;
+			padding: 0 8px 0 50px;
 			min-width: 0;
 			background-color: av.$av-row-1;
 			font-size: 24px;
-
-			.tail {
-				flex: none;
-				width: 32px;
-				height: 23px;
-			}
 
 			.time {
 				flex: none;
@@ -136,21 +74,20 @@
 
 			.city {
 				flex: 0 1 auto;
-				font-size: 24px;
-				line-height: 34px;
+				line-height: 30px;
 			}
 
 			.check {
 				flex: none;
-				font-family: 'Star4000 Large';
 				color: av.$av-yellow;
 			}
 
 			.day {
 				flex: none;
 				margin-left: auto;
+				font-family: 'Star4000 Small';
 				font-size: 17px;
-				color: white;
+				text-transform: uppercase;
 			}
 
 			.flight {
@@ -164,7 +101,7 @@
 				--fringe-right: 0 0 0 transparent;
 			}
 
-			// too many of the group for cards: their rows are yellow
+			// the group's flights are yellow
 			&.ours {
 				background-color: av.$av-yellow;
 				color: av.$av-row-2;
@@ -174,7 +111,14 @@
 				.check,
 				.day,
 				.flight { color: av.$av-row-2; }
+				.flight { text-shadow: none; }
 			}
+		}
+
+		// the font sits high in its line: down 2 px, to be in the middle of the row
+		.cancellations-row >* {
+			position: relative;
+			top: 2px;
 		}
 
 		.cancellations-row.gone >* { opacity: 0.65; }

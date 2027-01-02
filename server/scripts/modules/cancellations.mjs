@@ -25,41 +25,34 @@ const el = (className, text = '') => {
 	return node;
 };
 
-const tailImage = (number) => {
-	const airline = number.slice(0, 2);
+// the names when the service does not send one
+const AIRLINE_NAMES = {
+	LH: 'Lufthansa', LX: 'Swiss', OS: 'Austrian',
+};
+
+// the title of an airline: its tail, its name and a line to the end of the column
+const airlineTitle = ({ code, flights }) => {
+	const title = el('cancellations-airline');
 	const img = document.createElement('img');
 	img.className = 'tail';
 	img.alt = '';
-	if (AIRLINE_TAILS.includes(airline)) img.src = `images/airlines/${airline}.png`;
+	if (AIRLINE_TAILS.includes(code)) img.src = `images/airlines/${code}.png`;
 	else img.style.visibility = 'hidden';
-	return img;
+	title.append(img, el('name', plainText(AIRLINE_NAMES[code] || flights[0].airline || code)), el('rule'));
+	return title;
 };
 
-// a card (the group's flights) or a small row (the others)
-const flightBox = (flight, today, card) => {
+const flightRow = (flight, today) => {
 	const time = DateTime.fromISO(flight.scheduled).setZone(AIRPORT_TZ);
-	const later = !time.hasSame(today, 'day');
-	const day = later && time.hasSame(today.plus({ days: 1 }), 'day') && card ? 'tomorrow' : (later && time.toFormat('ccc')) || '';
-	const box = el(`cancellations-row${card ? ' card' : ''}${isOurs(flight) ? ' ours' : ''}${time < today ? ' gone' : ''}`);
-	// as on the Gates page: LH1175, without the space
-	const number = el('flight', flight.number.replace(' ', ''));
-	const clock = el('time', ConversionHelpers.formatTime(time));
+	const day = time.hasSame(today, 'day') ? '' : time.toFormat('ccc');
+	const row = el(`cancellations-row${isOurs(flight) ? ' ours' : ''}${time < today ? ' gone' : ''}`);
 	// the airport by its short code (FRA); the city only when there is none
-	const city = el('city', plainText(flight.destination || flight.destinationName || ''));
-	if (card) {
-		const bottom = el('bottom');
-		bottom.append(city);
-		// AeroDataBox is not sure about the cancellation
-		if (flight.uncertain) bottom.append(el('check', 'unconfirmed'));
-		bottom.append(el('day', day));
-		box.append(tailImage(flight.number), number, clock, bottom);
-	} else {
-		box.append(tailImage(flight.number), clock, city);
-		// no room for the word in a row: a question mark
-		if (flight.uncertain) box.append(el('check', '?'));
-		box.append(el('day', day), number);
-	}
-	return box;
+	row.append(el('time', ConversionHelpers.formatTime(time)), el('city', plainText(flight.destination || flight.destinationName || '')));
+	// AeroDataBox is not sure about the cancellation
+	if (flight.uncertain) row.append(el('check', '?'));
+	// as on the Gates page: LH1175, without the space
+	row.append(el('day', day), el('flight', flight.number.replace(' ', '')));
+	return row;
 };
 
 class Cancellations extends WeatherDisplay {
@@ -99,7 +92,7 @@ class Cancellations extends WeatherDisplay {
 
 		this.lastUpdate = response.lastUpdate ? DateTime.fromISO(response.lastUpdate).setZone(AIRPORT_TZ) : null;
 
-		this.pages = pages(this.flights, workMode() ? 2 : 1);
+		this.pages = pages(this.flights);
 		this.timing.totalScreens = this.pages.length;
 
 		this.calcNavTiming();
@@ -112,16 +105,14 @@ class Cancellations extends WeatherDisplay {
 
 		const pageIndex = Math.min(Math.max(this.screenIndex, 0), this.pages.length - 1);
 		const today = DateTime.now().setZone(AIRPORT_TZ);
-		const { cards, rows } = this.pages[pageIndex];
-
-		const cardList = this.elem.querySelector('.cancellations-cards');
-		cardList.classList.toggle('single', cards.length === 1);
-		cardList.classList.toggle('double', cards.length > 2);
-		cardList.replaceChildren(...cards.map((flight) => flightBox(flight, today, true)));
-		const rowList = this.elem.querySelector('.cancellations-rows');
-		// read down the first column, then the second
-		rowList.style.gridTemplateRows = `repeat(${Math.ceil(rows.length / (workMode() ? 2 : 1))}, 36px)`;
-		rowList.replaceChildren(...rows.map((flight) => flightBox(flight, today, false)));
+		const board = this.elem.querySelector('.cancellations-board');
+		// two columns keep their width, also on a last page that only fills one
+		board.classList.toggle('single', this.pages.length === 1 && this.pages[0].length === 1);
+		board.replaceChildren(...this.pages[pageIndex].map((groups) => {
+			const column = el('cancellations-column');
+			column.append(...groups.flatMap((group) => [airlineTitle(group), ...group.flights.map((flight) => flightRow(flight, today))]));
+			return column;
+		}));
 		this.elem.querySelector('.cancellations-total').textContent = `${this.flights.length} cancelled`;
 
 		fillFooter(this.elem, [], pageIndex, this.pages.length, this.lastUpdate);

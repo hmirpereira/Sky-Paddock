@@ -2,31 +2,60 @@
 const GROUP = ['LH', 'LX', 'OS'];
 const isOurs = (flight) => GROUP.includes(flight.number.slice(0, 2));
 
-// lines of small rows that fit under no card, one row of cards and two rows of cards
-const LINES = [7, 4, 2];
-// cards are two across, so more than this many of the group cannot all stay (a strike)
-const MAX_CARDS = 4;
-
-// pages of even size, none longer than `size`
-const chunk = (list, size) => {
-	const per = Math.ceil(list.length / Math.ceil(list.length / size));
-	return Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, (i + 1) * per));
-};
+// heights in page px, as in _cancellations.scss: the title of an airline, a flight, and the room of a column
+const TITLE = 30;
+const ROW = 32;
+const HEIGHT = 260;
 
 // the flights of one airline together, the airlines in the order of their first flight, each in the order given
-const byAirline = (list) => {
-	const codes = list.map((f) => f.number.slice(0, 2));
-	return [...list].sort((a, b) => codes.indexOf(a.number.slice(0, 2)) - codes.indexOf(b.number.slice(0, 2)));
+const groups = (flights) => {
+	const byCode = new Map();
+	flights.forEach((f) => {
+		const code = f.number.slice(0, 2);
+		if (!byCode.has(code)) byCode.set(code, []);
+		byCode.get(code).push(f);
+	});
+	return [...byCode].map(([code, list]) => ({ code, flights: list }));
+};
+const height = (list) => list.reduce((sum, g) => sum + TITLE + g.flights.length * ROW, 0);
+
+// the groups down one column after the other; room(i) is the height of column i. A group that does not fit goes on in the next
+// column, with its title again
+const flow = (list, room) => {
+	const columns = [[]];
+	let left = room(0);
+	list.forEach(({ code, flights }) => {
+		let rest = flights;
+		while (rest.length) {
+			const fits = Math.floor((left - TITLE) / ROW);
+			if (fits < 1) {
+				columns.push([]);
+				left = room(columns.length - 1);
+			} else {
+				columns.at(-1).push({ code, flights: rest.slice(0, fits) });
+				left -= TITLE + Math.min(fits, rest.length) * ROW;
+				rest = rest.slice(fits);
+			}
+		}
+	});
+	return columns;
 };
 
-// [{ cards, rows }]: the group's flights are cards that stay on every page and the others take turns in the rows under them,
-// `columns` across. With too many of the group for cards, they come first in the rows and are paged like the rest
-const pages = (flights, columns = 2) => {
-	const ours = byAirline(flights.filter(isOurs));
-	const others = byAirline(flights.filter((f) => !isOurs(f)));
-	if (ours.length > MAX_CARDS) return chunk([...ours, ...others], LINES[0] * columns).map((rows) => ({ cards: [], rows }));
-	if (!others.length) return ours.length ? [{ cards: ours, rows: [] }] : [];
-	return chunk(others, LINES[Math.ceil(ours.length / 2)] * columns).map((rows) => ({ cards: ours, rows }));
+// pages of columns of { code, flights }: one column when everything fits in it, two per page otherwise. The group's airlines come
+// first and stay on every page (top of the first column), unless they leave no room for the others (a strike)
+const pages = (flights) => {
+	const ours = groups(flights.filter(isOurs));
+	const others = groups(flights.filter((f) => !isOurs(f)));
+	const all = [...ours, ...others];
+	if (!all.length) return [];
+	if (height(all) <= HEIGHT) return [[all]];
+	const pinned = others.length && height(ours) <= HEIGHT - TITLE - ROW ? ours : [];
+	const columns = flow(pinned.length ? others : all, (i) => (i % 2 ? HEIGHT : HEIGHT - height(pinned)));
+	return Array.from({ length: Math.ceil(columns.length / 2) }, (_, i) => {
+		const page = columns.slice(i * 2, i * 2 + 2);
+		page[0] = [...pinned, ...page[0]];
+		return page;
+	});
 };
 
 export { isOurs, pages };

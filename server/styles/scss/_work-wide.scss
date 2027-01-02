@@ -100,7 +100,6 @@ body.work-mode #divTwc.wide:is(#{l.$aviation}) {
 	// Cancellations: two columns of rows, inside the safe area
 	#cancellations-html .main.cancellations {
 		.cancellations-board { left: 34px; width: 786px; }
-		.cancellations-rows { grid-template-columns: repeat(2, 388px); }
 		.cancellations-total { left: 34px; }
 	}
 

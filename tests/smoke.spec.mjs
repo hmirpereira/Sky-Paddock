@@ -1113,10 +1113,10 @@ test('METAR: the cloud chart box fills its tile', async ({ page, record }) => {
 	await openRotation(page, pi, ['cancellations'], mode === 'work' ? WORK : PERSONAL_TV);
 	const screen = page.locator('#cancellations-html');
 	const boxes = screen.locator('.cancellations-row');
-	// the group's two as cards, then the others by time
-	await expect(screen.locator('.cancellations-row.card .flight')).toHaveText(['LH1179', 'LX2067']);
-	await expect(screen.locator('.cancellations-rows .flight')).toHaveText(['UA145', 'FR5047', 'EC9044', 'TP1934']);
-	await expect(screen.locator('.cancellations-rows .city').first()).toHaveText('EWR');
+	// a title per airline, the group's first; six flights do not fit in one column
+	await expect(screen.locator('.cancellations-airline .name')).toHaveText(['Lufthansa', 'Swiss', 'UA', 'FR', 'EC', 'TP']);
+	await expect(screen.locator('.cancellations-row .flight')).toHaveText(['LH1179', 'LX2067', 'UA145', 'FR5047', 'EC9044', 'TP1934']);
+	await expect(screen.locator('.cancellations-row.ours')).toHaveCount(2);
 	await expect(screen.locator('.check')).toHaveCount(2);
 	await expect(screen.locator('.cancellations-row.gone')).toHaveCount(1);
 	await expect(screen.locator('.cancellations-total')).toHaveText('6 cancelled');
